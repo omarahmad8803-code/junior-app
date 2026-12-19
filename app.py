@@ -30,6 +30,12 @@ def get_sups(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
+    /* ===== ثابت للعمود اللي فيه الصور بس — أول عمود فوق خالص ===== */
+    div[data-testid="stMainBlockContainer"] > div > div[data-testid="stHorizontalBlock"] > div:first-child {
+        position: sticky !important;
+        top: 20px !important;
+        align-self: flex-start !important;
+    }
     h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; text-align: center !important; }
     p, label, span, div { color: #1F2937 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
     div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; text-align: center !important; }
@@ -48,7 +54,6 @@ st.markdown("""
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
 
-# ===== نافذة التعديل — بتطلع فوق الصفحة =====
 @st.dialog("تعديل قماش")
 def edit_fab_dialog():
     fab = load(FAB_FILE, fab_cols)
@@ -99,6 +104,7 @@ if "edit_fab" in st.session_state and st.session_state.edit_fab is not None:
 if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None:
     edit_yarn_dialog()
 
+# ===== العمود اللي في الصورة — هو بس اللي ثابت =====
 left, main = st.columns([1, 3])
 
 with left:
@@ -115,7 +121,6 @@ with left:
 
 with main:
     tab1, tab2, tab3 = st.tabs(["قماش", "غزل", "تقارير"])
-
     with tab1:
         st.subheader("إضافة قماش")
         fab = load(FAB_FILE, fab_cols)
@@ -142,7 +147,6 @@ with main:
                 cols[8].write(f"{float(r['آخر المدة']):,.0f}")
                 if cols[9].button("تعديل", key=f"ef_{idx}", use_container_width=True): st.session_state.edit_fab = int(idx); st.rerun()
                 if cols[10].button("حذف", key=f"df_{idx}", use_container_width=True): fab = fab.drop(idx).reset_index(drop=True); save(fab, FAB_FILE); st.success("تم الحذف"); st.rerun()
-
     with tab2:
         st.subheader("إضافة غزل")
         yarn = load(YARN_FILE, yarn_cols)
@@ -168,7 +172,6 @@ with main:
                 cols[7].write(f"{float(r['آخر المدة']):,.0f}")
                 if cols[8].button("تعديل", key=f"ey_{idx}", use_container_width=True): st.session_state.edit_yarn = int(idx); st.rerun()
                 if cols[9].button("حذف", key=f"dy_{idx}", use_container_width=True): yarn = yarn.drop(idx).reset_index(drop=True); save(yarn, YARN_FILE); st.success("تم الحذف"); st.rerun()
-
     with tab3:
         st.subheader("تقارير المصنع")
         fab = load(FAB_FILE, fab_cols); yarn = load(YARN_FILE, yarn_cols)
