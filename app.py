@@ -2,13 +2,49 @@ import streamlit as st
 import pandas as pd
 import os
 
-st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide")
-st.title("JUNIOR - مصنع ملابس أطفالي")
-st.write("البرنامج بيشتغل عند الكل في نفس الوقت - أي تعديل بيبان للكل")
+st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
+
+# ============ الشكل الخيالي ============
+st.markdown("""
+<style>
+    .stApp { background: linear-gradient(180deg, #FFF7ED 0%, #FDF2F8 50%, #EFF6FF 100%); }
+    .main-title {
+        text-align: center;
+        background: linear-gradient(90deg, #7C3AED, #EC4899, #F97316);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        font-size: 48px; font-weight: 900; margin-bottom: 0px;
+    }
+    .subtitle { text-align: center; color: #6B7280; font-size: 18px; margin-top: 0px; }
+    div[data-testid="stTabs"] button { font-size: 18px; font-weight: 700; padding: 10px 22px; border-radius: 12px; }
+    div[data-testid="stForm"] {
+        background: white; padding: 24px; border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.08); border: 1px solid #F3E8FF;
+    }
+    div.stButton > button {
+        border-radius: 12px; font-weight: 800; font-size: 16px;
+        height: 48px; border: none;
+        background: linear-gradient(90deg, #7C3AED, #EC4899); color: white;
+        box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+    }
+    div.stButton > button:hover { transform: scale(1.02); color: white; }
+    div[data-testid="stMetric"] {
+        background: white; padding: 16px; border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(0,0,0,0.07); border-top: 4px solid #EC4899;
+    }
+    div[data-testid="stDataFrame"] { border-radius: 16px; overflow: hidden; }
+    .info-box {
+        background: #FEF3C7; border-right: 5px solid #F59E0B;
+        padding: 12px 16px; border-radius: 12px; font-weight: 700; color: #92400E;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown('<div class="main-title">👶 JUNIOR</div>', unsafe_allow_html=True)
+st.markdown('<div class="subtitle">مصنع ملابس أطفالي • البرنامج بيشتغل عند الكل في نفس الوقت</div>', unsafe_allow_html=True)
+st.markdown("---")
 
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
-
 fab_cols = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة"]
 yarn_cols = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة"]
 
@@ -36,14 +72,15 @@ def get_cats(df):
     cats = [str(x).strip() for x in df["الصنف"].dropna().unique().tolist()]
     return sorted([c for c in cats if c != ""])
 
-tab1, tab2, tab3 = st.tabs(["أرصدة قماش", "أرصدة غزل", "تقارير"])
+tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
 with tab1:
-    st.subheader("أرصدة قماش")
+    st.subheader("🧵 أرصدة قماش")
     fab = load(FAB_FILE, fab_cols)
     cats = get_cats(fab)
     cat_options = cats + ["+ صنف جديد ..."]
     with st.form("fab_form"):
+        st.markdown("**➕ تسجيل صنف جديد**")
         c1,c2,c3,c4 = st.columns(4)
         sup = c1.text_input("المورد")
         code = c2.text_input("الكود")
@@ -51,13 +88,13 @@ with tab1:
         color = c4.text_input("اللون")
         new_cat = ""
         if cat_choice == "+ صنف جديد ...":
-            new_cat = st.text_input("اكتب الصنف الجديد بايدك")
+            new_cat = st.text_input("✨ اكتب الصنف الجديد بايدك")
         c5,c6,c7,c8 = st.columns(4)
         opening = c5.number_input("أول المدة", value=0.0)
         inc = c6.number_input("وارد", value=0.0)
         out = c7.number_input("صرف", value=0.0)
         rolls = c8.number_input("أتواب", value=0, step=1)
-        ok = st.form_submit_button("إضافة قماش وحساب الرصيد")
+        ok = st.form_submit_button("✨ إضافة قماش وحساب الرصيد")
         if ok:
             item = new_cat.strip() if cat_choice == "+ صنف جديد ..." else cat_choice
             if sup and code and item:
@@ -71,7 +108,7 @@ with tab1:
                 st.warning("اكمل المورد والكود والصنف")
     st.dataframe(fab, use_container_width=True)
     if not fab.empty:
-        st.subheader("تعديل / حذف - قماش")
+        st.subheader("✏️ تعديل / 🗑️ حذف - قماش")
         idx = st.selectbox("اختار الصنف اللي هتعدله او تحذفه", fab.index.tolist(), format_func=lambda i: f"{fab.loc[i,'الكود']} - {fab.loc[i,'الصنف']} - {fab.loc[i,'اللون']}", key="sel_fab")
         e1, e2 = st.columns(2)
         with e1:
@@ -87,7 +124,7 @@ with tab1:
         if "edit_fab" in st.session_state and st.session_state.edit_fab is not None and st.session_state.edit_fab in fab.index:
             ei = st.session_state.edit_fab
             r = fab.loc[ei]
-            st.info(f"بتعدل دلوقتي: {r['الكود']} - {r['الصنف']} - {r['اللون']}")
+            st.markdown(f'<div class="info-box">بتعدل دلوقتي: {r["الكود"]} - {r["الصنف"]} - {r["اللون"]}</div>', unsafe_allow_html=True)
             with st.form("edit_fab_form"):
                 ec1,ec2,ec3,ec4 = st.columns(4)
                 e_sup = ec1.text_input("المورد", value=str(r["المورد"]))
@@ -120,11 +157,12 @@ with tab1:
                     st.rerun()
 
 with tab2:
-    st.subheader("أرصدة غزل")
+    st.subheader("🧶 أرصدة غزل")
     yarn = load(YARN_FILE, yarn_cols)
     cats_y = get_cats(yarn)
     cat_options_y = cats_y + ["+ صنف جديد ..."]
     with st.form("yarn_form"):
+        st.markdown("**➕ تسجيل صنف جديد**")
         c1,c2,c3,c4 = st.columns(4)
         sup = c1.text_input("المورد ", key="y_sup")
         code = c2.text_input("الكود ", key="y_code")
@@ -132,12 +170,12 @@ with tab2:
         color = c4.text_input("اللون ", key="y_color")
         new_cat_y = ""
         if cat_choice == "+ صنف جديد ...":
-            new_cat_y = st.text_input("اكتب الصنف الجديد بايدك", key="y_newcat")
+            new_cat_y = st.text_input("✨ اكتب الصنف الجديد بايدك", key="y_newcat")
         c5,c6,c7 = st.columns(3)
         opening = c5.number_input("أول المدة ", value=0.0, key="y_open")
         inc = c6.number_input("وارد ", value=0.0, key="y_inc")
         out = c7.number_input("صرف ", value=0.0, key="y_out")
-        ok = st.form_submit_button("إضافة غزل وحساب الرصيد")
+        ok = st.form_submit_button("✨ إضافة غزل وحساب الرصيد")
         if ok:
             item = new_cat_y.strip() if cat_choice == "+ صنف جديد ..." else cat_choice
             if sup and code and item:
@@ -151,7 +189,7 @@ with tab2:
                 st.warning("اكمل المورد والكود والصنف")
     st.dataframe(yarn, use_container_width=True)
     if not yarn.empty:
-        st.subheader("تعديل / حذف - غزل")
+        st.subheader("✏️ تعديل / 🗑️ حذف - غزل")
         idx = st.selectbox("اختار الصف للتعديل او الحذف - غزل", yarn.index.tolist(), format_func=lambda i: f"{yarn.loc[i,'الكود']} - {yarn.loc[i,'الصنف']} - {yarn.loc[i,'اللون']}", key="del_yarn")
         e1, e2 = st.columns(2)
         with e1:
@@ -167,7 +205,7 @@ with tab2:
         if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None and st.session_state.edit_yarn in yarn.index:
             ei = st.session_state.edit_yarn
             r = yarn.loc[ei]
-            st.info(f"بتعدل دلوقتي: {r['الكود']} - {r['الصنف']} - {r['اللون']}")
+            st.markdown(f'<div class="info-box">بتعدل دلوقتي: {r["الكود"]} - {r["الصنف"]} - {r["اللون"]}</div>', unsafe_allow_html=True)
             with st.form("edit_yarn_form"):
                 ec1,ec2,ec3,ec4 = st.columns(4)
                 e_sup = ec1.text_input("المورد", value=str(r["المورد"]))
@@ -199,12 +237,13 @@ with tab2:
                     st.rerun()
 
 with tab3:
-    st.subheader("تقارير المصنع")
+    st.subheader("📊 تقارير المصنع")
     fab = load(FAB_FILE, fab_cols)
     yarn = load(YARN_FILE, yarn_cols)
     total_fab = fab["آخر المدة"].sum() if not fab.empty else 0
     total_rolls = fab["أتواب"].sum() if not fab.empty else 0
     total_yarn = yarn["آخر المدة"].sum() if not yarn.empty else 0
-    st.metric("إجمالي القماش (متر)", total_fab)
-    st.metric("إجمالي الأتواب", total_rolls)
-    st.metric("إجمالي الغزل (كيلو)", total_yarn)
+    k1,k2,k3 = st.columns(3)
+    k1.metric("🧵 إجمالي القماش (متر)", f"{total_fab:,.0f}")
+    k2.metric("📦 إجمالي الأتواب", f"{total_rolls:,.0f}")
+    k3.metric("🧶 إجمالي الغزل (كيلو)", f"{total_yarn:,.0f}")
