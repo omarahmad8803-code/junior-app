@@ -26,15 +26,6 @@ def load(path, cols):
         except: return pd.DataFrame(columns=cols)
     return pd.DataFrame(columns=cols)
 def save(df, path): df.to_csv(path, index=False)
-def get_cats(df):
-    if df.empty or "الصنف" not in df.columns: return []
-    return sorted([str(x).strip() for x in df["الصنف"].dropna().unique().tolist() if str(x).strip() != ""])
-def get_sups(df):
-    if df.empty or "المورد" not in df.columns: return []
-    return sorted([str(x).strip() for x in df["المورد"].dropna().unique().tolist() if str(x).strip() != ""])
-def get_works(df):
-    if df.empty or "اسم الورشة" not in df.columns: return []
-    return sorted([str(x).strip() for x in df["اسم الورشة"].dropna().unique().tolist() if str(x).strip() != ""])
 
 def header_row(titles, widths):
     cols = st.columns(widths)
@@ -43,6 +34,14 @@ def header_row(titles, widths):
     return cols
 def cell(text):
     return f"<div style='white-space:nowrap; overflow:visible; font-size:16px; font-weight:800; text-align:center;'>{text}</div>"
+def search_filter(df, query, cols_to_search):
+    if not query or not query.strip(): return df
+    q = query.strip()
+    mask = pd.Series([False]*len(df), index=df.index)
+    for col in cols_to_search:
+        if col in df.columns:
+            mask = mask | df[col].astype(str).str.contains(q, na=False)
+    return df[mask]
 
 st.markdown("""
 <style>
@@ -62,13 +61,6 @@ st.markdown("""
     div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 17px !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
     input, textarea { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
-    [data-testid="stSelectbox"] { background: white !important; }
-    [data-testid="stSelectbox"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [data-baseweb="select"] { background: white !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
-    [data-baseweb="select"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [data-baseweb="popover"], [data-baseweb="menu"] { background: white !important; }
-    [data-baseweb="popover"] * { color: black !important; background: white !important; }
-    [data-baseweb="menu"] * { color: black !important; background: white !important; }
     div[data-testid="stDialog"] { background: white !important; }
     div[data-testid="stDialog"] * { color: black !important; }
 </style>
@@ -169,8 +161,9 @@ with main:
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,float(rolls),float(ending)]], columns=fab_cols)
                     fab = pd.concat([fab, new], ignore_index=True); save(fab, FAB_FILE); st.success("تمت الإضافة"); st.rerun()
                 else: st.warning("اكمل المورد والكود والصنف")
-        cats = get_cats(fab); show = st.selectbox("اختار الصنف — ابحث هنا", ["الكل"] + cats, key="f1")
-        fab_show = fab if show == "الكل" else fab[fab["الصنف"] == show]
+        # بحث بخانة بيضا — مفيش قايمة سودا
+        q1 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_fab", placeholder="")
+        fab_show = search_filter(fab, q1, ["الصنف","الكود","المورد","اللون"])
         st.divider()
         header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"], [1.3,1.6,1,1,0.9,0.9,0.9,0.9,1,0.9,0.9])
         for idx, r in fab_show.iterrows():
@@ -201,8 +194,8 @@ with main:
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,ending]], columns=yarn_cols)
                     yarn = pd.concat([yarn, new], ignore_index=True); save(yarn, YARN_FILE); st.success("تمت الإضافة"); st.rerun()
                 else: st.warning("اكمل المورد والكود والصنف")
-        cats_y = get_cats(yarn); show_y = st.selectbox("اختار الصنف — ابحث هنا", ["الكل"] + cats_y, key="f2")
-        yarn_show = yarn if show_y == "الكل" else yarn[yarn["الصنف"] == show_y]
+        q2 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_yarn", placeholder="")
+        yarn_show = search_filter(yarn, q2, ["الصنف","الكود","المورد","اللون"])
         st.divider()
         header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة","تعديل","حذف"], [1.3,1.6,1,1,0.9,0.9,0.9,1,0.9,0.9])
         for idx, r in yarn_show.iterrows():
@@ -221,75 +214,50 @@ with main:
     with tab3:
         st.subheader("إضافة ورشة")
         work = load(WORK_FILE, work_cols)
-        works_list = get_works(work)
-        if works_list: w_tabs = st.tabs(["كل الورش"] + works_list)
-        else:
-            w_tabs = [st.container()]; w_tabs[0].write("لسه مفيش ورش — ضيف أول ورشة تحت")
-        with w_tabs[0]:
+        with st.container(border=True):
+            c1,c2,c3 = st.columns(3)
+            w_name = c1.text_input("اسم الورشة", key="w_name", placeholder=""); w_item = c2.text_input("الصنف", key="w_item", placeholder=""); w_color = c3.text_input("اللون", key="w_color", placeholder="")
+            c4,c5,c6 = st.columns(3)
+            w_sent = c4.number_input("الكمية المرسلة", value=0.0, key="w_sent", step=0.01, format="%.2f"); w_rec = c5.number_input("الكمية المستلمة", value=0.0, key="w_rec", step=0.01, format="%.2f"); w_notes = c6.text_input("ملاحظات", key="w_notes", placeholder="")
+            st.info(f"الإجمالي اللي لسه عند الورشة = {fmt(w_sent - w_rec)}")
+            if st.button("إضافة للورشة", use_container_width=True, key="w_add"):
+                if w_name and w_item:
+                    total = w_sent - w_rec
+                    new = pd.DataFrame([[w_name,w_item,w_color,w_sent,w_rec,total,w_notes]], columns=work_cols)
+                    work = pd.concat([work, new], ignore_index=True); save(work, WORK_FILE); st.success("تمت الإضافة للورشة"); st.rerun()
+                else: st.warning("اكمل اسم الورشة والصنف")
+        q3 = st.text_input("🔍 ابحث هنا — اكتب اسم الورشة أو الصنف", key="search_work", placeholder="")
+        work_show = search_filter(work, q3, ["اسم الورشة","الصنف","اللون"])
+        k1,k2,k3 = st.columns(3)
+        k1.metric("إجمالي مرسل", fmt(work_show['الكمية المرسلة'].sum() if not work_show.empty else 0))
+        k2.metric("إجمالي مستلم", fmt(work_show['الكمية المستلمة'].sum() if not work_show.empty else 0))
+        k3.metric("لسه عند الورش", fmt(work_show['الإجمالي'].sum() if not work_show.empty else 0))
+        st.divider()
+        header_row(["اسم الورشة","الصنف","اللون","مرسلة","مستلمة","الإجمالي","ملاحظات","تعديل","حذف"], [1.3,1,1,0.9,0.9,0.9,1.4,0.9,0.9])
+        for idx, r in work_show.iterrows():
             with st.container(border=True):
-                c1,c2,c3 = st.columns(3)
-                w_name = c1.text_input("اسم الورشة", key="w_name", placeholder=""); w_item = c2.text_input("الصنف", key="w_item", placeholder=""); w_color = c3.text_input("اللون", key="w_color", placeholder="")
-                c4,c5,c6 = st.columns(3)
-                w_sent = c4.number_input("الكمية المرسلة", value=0.0, key="w_sent", step=0.01, format="%.2f"); w_rec = c5.number_input("الكمية المستلمة", value=0.0, key="w_rec", step=0.01, format="%.2f"); w_notes = c6.text_input("ملاحظات", key="w_notes", placeholder="")
-                st.info(f"الإجمالي اللي لسه عند الورشة = {fmt(w_sent - w_rec)}")
-                if st.button("إضافة للورشة", use_container_width=True, key="w_add"):
-                    if w_name and w_item:
-                        total = w_sent - w_rec
-                        new = pd.DataFrame([[w_name,w_item,w_color,w_sent,w_rec,total,w_notes]], columns=work_cols)
-                        work = pd.concat([work, new], ignore_index=True); save(work, WORK_FILE); st.success("تمت الإضافة للورشة"); st.rerun()
-                    else: st.warning("اكمل اسم الورشة والصنف")
-            fw = st.selectbox("اختار الورشة — ابحث هنا", ["الكل"] + works_list, key="w_filter")
-            work_show = work if fw == "الكل" else work[work["اسم الورشة"] == fw]
-            k1,k2,k3 = st.columns(3)
-            k1.metric("إجمالي مرسل", fmt(work_show['الكمية المرسلة'].sum() if not work_show.empty else 0))
-            k2.metric("إجمالي مستلم", fmt(work_show['الكمية المستلمة'].sum() if not work_show.empty else 0))
-            k3.metric("لسه عند الورش", fmt(work_show['الإجمالي'].sum() if not work_show.empty else 0))
-            st.divider()
-            header_row(["اسم الورشة","الصنف","اللون","مرسلة","مستلمة","الإجمالي","ملاحظات","تعديل","حذف"], [1.3,1,1,0.9,0.9,0.9,1.4,0.9,0.9])
-            for idx, r in work_show.iterrows():
-                with st.container(border=True):
-                    cols = st.columns([1.3,1,1,0.9,0.9,0.9,1.4,0.9,0.9])
-                    cols[0].markdown(cell(str(r["اسم الورشة"])), unsafe_allow_html=True)
-                    cols[1].markdown(cell(str(r["الصنف"])), unsafe_allow_html=True)
-                    cols[2].markdown(cell(str(r["اللون"])), unsafe_allow_html=True)
-                    cols[3].markdown(cell(fmt(r['الكمية المرسلة'])), unsafe_allow_html=True)
-                    cols[4].markdown(cell(fmt(r['الكمية المستلمة'])), unsafe_allow_html=True)
-                    cols[5].markdown(cell(fmt(r['الإجمالي'])), unsafe_allow_html=True)
-                    cols[6].markdown(cell(str(r["ملاحظات"] or "")), unsafe_allow_html=True)
-                    if cols[7].button("تعديل", key=f"ew_{idx}", use_container_width=True): st.session_state.edit_work = int(idx); st.rerun()
-                    if cols[8].button("حذف", key=f"dw_{idx}", use_container_width=True): work = work.drop(idx).reset_index(drop=True); save(work, WORK_FILE); st.success("تم الحذف"); st.rerun()
-        for wi, wname in enumerate(works_list):
-            with w_tabs[wi+1]:
-                st.write(f"ورشة: {wname}"); w_df = work[work["اسم الورشة"] == wname]
-                k1,k2,k3 = st.columns(3)
-                k1.metric("مرسل", fmt(w_df['الكمية المرسلة'].sum())); k2.metric("مستلم", fmt(w_df['الكمية المستلمة'].sum())); k3.metric("لسه عنده", fmt(w_df['الإجمالي'].sum()))
-                st.dataframe(w_df, use_container_width=True)
+                cols = st.columns([1.3,1,1,0.9,0.9,0.9,1.4,0.9,0.9])
+                cols[0].markdown(cell(str(r["اسم الورشة"])), unsafe_allow_html=True)
+                cols[1].markdown(cell(str(r["الصنف"])), unsafe_allow_html=True)
+                cols[2].markdown(cell(str(r["اللون"])), unsafe_allow_html=True)
+                cols[3].markdown(cell(fmt(r['الكمية المرسلة'])), unsafe_allow_html=True)
+                cols[4].markdown(cell(fmt(r['الكمية المستلمة'])), unsafe_allow_html=True)
+                cols[5].markdown(cell(fmt(r['الإجمالي'])), unsafe_allow_html=True)
+                cols[6].markdown(cell(str(r["ملاحظات"] or "")), unsafe_allow_html=True)
+                if cols[7].button("تعديل", key=f"ew_{idx}", use_container_width=True): st.session_state.edit_work = int(idx); st.rerun()
+                if cols[8].button("حذف", key=f"dw_{idx}", use_container_width=True): work = work.drop(idx).reset_index(drop=True); save(work, WORK_FILE); st.success("تم الحذف"); st.rerun()
     with tab4:
         st.subheader("تقارير المصنع")
         fab = load(FAB_FILE, fab_cols); yarn = load(YARN_FILE, yarn_cols); work = load(WORK_FILE, work_cols)
-        r1,r2,r3 = st.columns(3)
-        rtype = r1.selectbox("نوع التقرير", ["الكل","قماش فقط","غزل فقط","ورش فقط"], key="rep_type")
-        if rtype == "قماش فقط": ac = get_cats(fab); asup = get_sups(fab)
-        elif rtype == "غزل فقط": ac = get_cats(yarn); asup = get_sups(yarn)
-        elif rtype == "ورش فقط": ac = get_cats(work); asup = get_works(work)
-        else: ac = sorted(list(set(get_cats(fab)+get_cats(yarn)+get_cats(work)))); asup = sorted(list(set(get_sups(fab)+get_sups(yarn)+get_works(work))))
-        rcat = r2.selectbox("الصنف — ابحث هنا", ["الكل"]+ac, key="rep_cat")
-        rsup = r3.selectbox("المورد / الورشة — ابحث هنا", ["الكل"]+asup, key="rep_sup")
-        f = fab.copy() if rtype in ["الكل","قماش فقط"] else pd.DataFrame(columns=fab_cols)
-        y = yarn.copy() if rtype in ["الكل","غزل فقط"] else pd.DataFrame(columns=yarn_cols)
-        w = work.copy() if rtype in ["الكل","ورش فقط"] else pd.DataFrame(columns=work_cols)
-        if rcat != "الكل":
-            f = f[f["الصنف"]==rcat] if not f.empty else f; y = y[y["الصنف"]==rcat] if not y.empty else y; w = w[w["الصنف"]==rcat] if not w.empty else w
-        if rsup != "الكل":
-            f = f[f["المورد"]==rsup] if not f.empty else f; y = y[y["المورد"]==rsup] if not y.empty else y; w = w[w["اسم الورشة"]==rsup] if not w.empty else w
+        q4 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو المورد أو الورشة", key="search_rep", placeholder="")
+        f = search_filter(fab, q4, ["الصنف","المورد","الكود"])
+        y = search_filter(yarn, q4, ["الصنف","المورد","الكود"])
+        w = search_filter(work, q4, ["الصنف","اسم الورشة"])
         k1,k2,k3,k4 = st.columns(4)
         k1.metric("قماش", f"{fmt(f['آخر المدة'].sum() if not f.empty else 0)} متر")
         k2.metric("أتواب", fmt(f['أتواب'].sum() if not f.empty else 0))
         k3.metric("غزل", f"{fmt(y['آخر المدة'].sum() if not y.empty else 0)} كيلو")
         k4.metric("عند الورش", fmt(w['الإجمالي'].sum() if not w.empty else 0))
-        if rtype in ["الكل","قماش فقط"]:
-            st.write(f"تقرير القماش — {rcat}"); st.dataframe(f, use_container_width=True)
-        if rtype in ["الكل","غزل فقط"]:
-            st.write(f"تقرير الغزل — {rcat}"); st.dataframe(y, use_container_width=True)
-        if rtype in ["الكل","ورش فقط"]:
-            st.write(f"تقرير الورش — {rcat}"); st.dataframe(w, use_container_width=True)
+        st.write("تقرير القماش"); st.dataframe(f, use_container_width=True)
+        st.write("تقرير الغزل"); st.dataframe(y, use_container_width=True)
+        st.write("تقرير الورش"); st.dataframe(w, use_container_width=True)
