@@ -32,13 +32,18 @@ def get_cats(df):
     cats = [str(x).strip() for x in df["الصنف"].dropna().unique().tolist()]
     return sorted([c for c in cats if c != ""])
 
+def get_suppliers(df):
+    if df.empty or "المورد" not in df.columns:
+        return []
+    s = [str(x).strip() for x in df["المورد"].dropna().unique().tolist()]
+    return sorted([x for x in s if x != ""])
+
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
 s_fab = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
 s_rolls = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
 s_yarn = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
 
-# ===== خانة جونيور على جنب - صورة صغيرة =====
 with st.sidebar:
     st.title("👶 JUNIOR")
     st.write("مصنع ملابس أطفالي")
@@ -48,7 +53,6 @@ with st.sidebar:
     st.metric("🧶 إجمالي الغزل (كيلو)", s_yarn)
     st.info("👧👦 أطفال كتير لابسين من مصنعنا")
 
-# ===== فوق - عنوان + صورة صغيرة على جنب =====
 top1, top2 = st.columns([3, 1])
 with top1:
     st.title("👶 JUNIOR - مصنع ملابس أطفالي")
@@ -231,13 +235,64 @@ with tab2:
                 st.rerun()
 
 with tab3:
-    st.subheader("📊 تقارير المصنع")
+    st.subheader("📊 تقارير المصنع - اختار التقرير اللي عايز تشوفه")
     fab = load(FAB_FILE, fab_cols)
     yarn = load(YARN_FILE, yarn_cols)
-    total_fab = fab["آخر المدة"].sum() if not fab.empty else 0
-    total_rolls = fab["أتواب"].sum() if not fab.empty else 0
-    total_yarn = yarn["آخر المدة"].sum() if not yarn.empty else 0
+
+    # --- اختيار التقرير ---
+    r1, r2, r3 = st.columns(3)
+    report_type = r1.selectbox("1- اختار نوع التقرير", ["الكل", "قماش فقط", "غزل فقط"], key="rep_type")
+    # قايمة الاصناف حسب النوع
+    if report_type == "قماش فقط":
+        all_cats = get_cats(fab)
+        all_sups = get_suppliers(fab)
+    elif report_type == "غزل فقط":
+        all_cats = get_cats(yarn)
+        all_sups = get_suppliers(yarn)
+    else:
+        all_cats = sorted(list(set(get_cats(fab) + get_cats(yarn))))
+        all_sups = sorted(list(set(get_suppliers(fab) + get_suppliers(yarn))))
+    rep_cat = r2.selectbox("2- اختار الصنف", ["الكل - كل الأصناف"] + all_cats, key="rep_cat")
+    rep_sup = r3.selectbox("3- اختار المورد (اختياري)", ["الكل - كل الموردين"] + all_sups, key="rep_sup")
+
+    # --- تجهيز البيانات حسب الاختيار ---
+    if report_type in ["الكل", "قماش فقط"]:
+        f = fab.copy()
+        if rep_cat != "الكل - كل الأصناف":
+            f = f[f["الصنف"] == rep_cat]
+        if rep_sup != "الكل - كل الموردين":
+            f = f[f["المورد"] == rep_sup]
+    else:
+        f = pd.DataFrame(columns=fab_cols)
+
+    if report_type in ["الكل", "غزل فقط"]:
+        y = yarn.copy()
+        if rep_cat != "الكل - كل الأصناف":
+            y = y[y["الصنف"] == rep_cat]
+        if rep_sup != "الكل - كل الموردين":
+            y = y[y["المورد"] == rep_sup]
+    else:
+        y = pd.DataFrame(columns=yarn_cols)
+
+    # --- ارقام التقرير المختار ---
+    tf = f["آخر المدة"].sum() if not f.empty else 0
+    tr = f["أتواب"].sum() if not f.empty else 0
+    ty = y["آخر المدة"].sum() if not y.empty else 0
+    st.info(f"التقرير اللي اخترته: {report_type} | الصنف: {rep_cat} | المورد: {rep_sup}")
     k1,k2,k3 = st.columns(3)
-    k1.metric("🧵 إجمالي القماش (متر)", f"{total_fab:,.0f}")
-    k2.metric("📦 إجمالي الأتواب", f"{total_rolls:,.0f}")
-    k3.metric("🧶 إجمالي الغزل (كيلو)", f"{total_yarn:,.0f}")
+    k1.metric("🧵 قماش في التقرير ده (متر)", f"{tf:,.0f}")
+    k2.metric("📦 أتواب في التقرير ده", f"{tr:,.0f}")
+    k3.metric("🧶 غزل في التقرير ده (كيلو)", f"{ty:,.0f}")
+
+    if report_type in ["الكل", "قماش فقط"]:
+        st.subheader(f"🧵 تقرير القماش - {rep_cat}")
+        if f.empty:
+            st.warning("مفيش بيانات في التقرير ده")
+        else:
+            st.dataframe(f, use_container_width=True)
+    if report_type in ["الكل", "غزل فقط"]:
+        st.subheader(f"🧶 تقرير الغزل - {rep_cat}")
+        if y.empty:
+            st.warning("مفيش بيانات في التقرير ده")
+        else:
+            st.dataframe(y, use_container_width=True)
