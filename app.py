@@ -35,7 +35,6 @@ def get_works(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
-    /* إخفاء الكلام الإنجليش بس — من غير ما نخفي الخانة نفسها */
     [data-testid="InputInstructions"] { display: none !important; }
     .junior-card {
         background: linear-gradient(180deg, #0F766E 0%, #14B8A6 45%, #FFF1E6 100%);
@@ -58,9 +57,8 @@ st.markdown("""
     [data-testid="stSelectbox"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="select"] { background: white !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
     [data-baseweb="select"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [data-baseweb="popover"] { background: white !important; }
+    [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"], [role="option"] { background: white !important; color: black !important; }
     [data-baseweb="popover"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [data-baseweb="menu"] { background: white !important; }
     [data-baseweb="menu"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-testid="stDataFrame"] * { color: black !important; }
     div[data-testid="stDialog"] { background: white !important; }
@@ -130,7 +128,6 @@ if "edit_fab" in st.session_state and st.session_state.edit_fab is not None: edi
 if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None: edit_yarn_dialog()
 if "edit_work" in st.session_state and st.session_state.edit_work is not None: edit_work_dialog()
 
-# ===== العمود على الشمال في الجنب — ظاهر على طول =====
 left, main = st.columns([1, 3])
 with left:
     fab_total = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
