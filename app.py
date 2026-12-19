@@ -30,14 +30,42 @@ def get_sups(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
+    /* ===== العمود الشيك ===== */
+    .junior-card {
+        background: linear-gradient(180deg, #0F766E 0%, #14B8A6 45%, #FFF1E6 100%);
+        border-radius: 24px; padding: 18px 14px 14px 14px;
+        box-shadow: 0 12px 30px rgba(15,118,110,0.25);
+        text-align: center; overflow: hidden;
+    }
+    .junior-card h1 {
+        color: white !important; font-size: 38px !important; letter-spacing: 4px !important;
+        margin: 0 !important; text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .junior-card .sub {
+        color: white !important; font-size: 16px !important; font-weight: 800 !important;
+        background: rgba(255,255,255,0.22); border-radius: 999px;
+        padding: 6px 10px; display: inline-block; margin: 10px 0 14px 0;
+    }
+    .junior-card img {
+        width: 100% !important; height: 240px !important; object-fit: cover !important;
+        border-radius: 18px !important; border: 4px solid white !important;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+    }
+    .junior-card .slogan {
+        color: #0F766E !important; font-size: 16px !important; font-weight: 900 !important;
+        background: white; border-radius: 12px; padding: 8px; margin: 14px 0 10px 0;
+    }
+    .stat {
+        background: white; border-radius: 14px; padding: 10px 6px; margin-top: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center;
+    }
+    .stat span { color: #0F766E !important; font-size: 15px !important; font-weight: 900 !important; }
+    .stat b { color: #111111 !important; font-size: 18px !important; font-weight: 900 !important; }
     h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; text-align: center !important; }
     p, label, span, div { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
-    div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; }
-    div[data-testid="stMetric"] * { color: black !important; text-align: center !important; }
     div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 17px !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
     input { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; }
-    input::placeholder { color: #AAAAAA !important; opacity: 1 !important; }
     [data-testid="stSelectbox"] { background: white !important; }
     [data-testid="stSelectbox"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="select"] { background: white !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
@@ -105,18 +133,23 @@ if "edit_fab" in st.session_state and st.session_state.edit_fab is not None:
 if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None:
     edit_yarn_dialog()
 
-# ===== عمود الصورة في الجنب — على اليمين، والشغل على الشمال =====
+# ===== العمود الشيك في الجنب =====
 main, left = st.columns([3, 1])
 with left:
-    with st.container(border=True):
-        st.markdown("<h1 style='color:#0F766E !important;'>JUNIOR</h1>", unsafe_allow_html=True)
-        st.write("مصنع ملابس أطفالي")
-        st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=600&auto=format&fit=crop", use_container_width=True)
-        st.write("ولادنا لابسين من JUNIOR")
-        st.divider()
-        st.metric("قماش (متر)", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}")
-        st.metric("أتواب", f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}")
-        st.metric("غزل (كيلو)", f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}")
+    fab_total = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
+    rolls_total = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
+    yarn_total = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
+    st.markdown(f"""
+    <div class="junior-card">
+        <h1>JUNIOR</h1>
+        <div class="sub">✦ مصنع ملابس أطفالي ✦</div>
+        <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=600&auto=format&fit=crop" />
+        <div class="slogan">👶 ولادنا لابسين من JUNIOR</div>
+        <div class="stat"><span>🧵 قماش</span><b>{fab_total} متر</b></div>
+        <div class="stat"><span>🧶 أتواب</span><b>{rolls_total}</b></div>
+        <div class="stat"><span>🧶 غزل</span><b>{yarn_total} كيلو</b></div>
+    </div>
+    """, unsafe_allow_html=True)
 
 with main:
     tab1, tab2, tab3 = st.tabs(["قماش", "غزل", "تقارير"])
