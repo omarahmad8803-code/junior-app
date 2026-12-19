@@ -38,20 +38,24 @@ s_fab = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
 s_rolls = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
 s_yarn = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
 
-# ===== خانة جونيور على جنب - واضحة =====
+# ===== خانة جونيور على جنب - صورة صغيرة =====
 with st.sidebar:
     st.title("👶 JUNIOR")
     st.write("مصنع ملابس أطفالي")
-    st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=800&auto=format&fit=crop", caption="ولادنا لابسين من JUNIOR 👧👦")
+    st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=400&auto=format&fit=crop", width=220)
     st.metric("🧵 إجمالي القماش (متر)", s_fab)
     st.metric("📦 إجمالي الأتواب", s_rolls)
     st.metric("🧶 إجمالي الغزل (كيلو)", s_yarn)
-    st.info("👧👦 أطفال كتير لابسين من مصنعنا - لبس العيد والمدارس وكل يوم")
+    st.info("👧👦 أطفال كتير لابسين من مصنعنا")
 
-# ===== باقي الصفحة - صورة اطفال واضحة فوق =====
-st.title("👶 JUNIOR - مصنع ملابس أطفالي")
-st.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1600&auto=format&fit=crop", caption="🌈 أطفال كتير لابسين هدوم من مصنع JUNIOR - أولاد وبنات")
-st.write("نظام المخازن - البرنامج بيشتغل عند الكل في نفس الوقت")
+# ===== فوق - عنوان + صورة صغيرة على جنب =====
+top1, top2 = st.columns([3, 1])
+with top1:
+    st.title("👶 JUNIOR - مصنع ملابس أطفالي")
+    st.write("نظام المخازن - البرنامج بيشتغل عند الكل في نفس الوقت")
+    st.write("🌈 أطفال كتير لابسين هدوم من مصنع JUNIOR - أولاد وبنات")
+with top2:
+    st.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=400&auto=format&fit=crop", width=220)
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
