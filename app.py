@@ -98,14 +98,13 @@ if "edit_fab" in st.session_state and st.session_state.edit_fab is not None:
 if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None:
     edit_yarn_dialog()
 
-# ===== عمود عادي على جنب — مبيختفيش أبدا =====
+# ===== صورة واحدة بس على جنب =====
 left, main = st.columns([1, 3])
 with left:
     with st.container(border=True):
         st.markdown("<h1 style='color:#0F766E !important;'>JUNIOR</h1>", unsafe_allow_html=True)
         st.write("مصنع ملابس أطفالي")
         st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=600&auto=format&fit=crop", use_container_width=True)
-        st.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=600&auto=format&fit=crop", use_container_width=True)
         st.write("ولادنا لابسين من JUNIOR")
         st.divider()
         st.metric("قماش (متر)", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}")
