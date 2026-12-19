@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
-st.set_page_config(page_title="JUNIOR", layout="wide", page_icon="👶")
+st.set_page_config(page_title="JUNIOR Shop", layout="wide", page_icon="🛍️")
 
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
@@ -29,65 +29,49 @@ def get_sups(df):
 
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
-tf = fab0['آخر المدة'].sum() if not fab0.empty else 0
-tr = fab0['أتواب'].sum() if not fab0.empty else 0
-ty = yarn0['آخر المدة'].sum() if not yarn0.empty else 0
-tc = len(fab0) + len(yarn0)
 
-# ===== شكل جديد — هيدر + معرض صور =====
-h1, h2 = st.columns([1.2, 2])
-with h1:
-    st.markdown("# 👶 JUNIOR")
-    st.markdown("### مصنع ملابس أطفالي")
-    st.caption("جودة • ذوق • فرحة ولادنا")
-with h2:
-    g1,g2,g3,g4 = st.columns(4)
-    g1.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=300&auto=format&fit=crop", width=150)
-    g2.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=300&auto=format&fit=crop", width=150)
-    g3.image("https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=300&auto=format&fit=crop", width=150)
-    g4.image("https://images.unsplash.com/photo-1472162072942-cd5147eb3902?q=80&w=300&auto=format&fit=crop", width=150)
+# ===== بانر متجر =====
+st.markdown("""
+<div style="background: linear-gradient(90deg, #FF6B6B, #FFD93D, #6BCB77, #4D96FF, #B983FF); padding: 22px; border-radius: 22px; text-align:center;">
+<h1 style="color:white !important; margin:0; font-size:44px;">🛍️ JUNIOR SHOP</h1>
+<p style="color:white !important; margin:0; font-size:19px; font-weight:800;">مصنع ملابس أطفالي — لبس يفرح ولادنا 🌈</p>
+</div>
+""", unsafe_allow_html=True)
+st.write("")
+# صور أطفال فوق
+p1,p2,p3,p4,p5 = st.columns(5)
+p1.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=300&auto=format&fit=crop", width=130)
+p2.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=300&auto=format&fit=crop", width=130)
+p3.image("https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=300&auto=format&fit=crop", width=130)
+p4.image("https://images.unsplash.com/photo-1472162072942-cd5147eb3902?q=80&w=300&auto=format&fit=crop", width=130)
+p5.image("https://images.unsplash.com/photo-1519340241574-2cec6d8ef0c9?q=80&w=300&auto=format&fit=crop", width=130)
 st.divider()
 
-# ===== 4 كروت ملونة باستيل =====
-c1,c2,c3,c4 = st.columns(4)
-with c1:
+# أرقام على شكل كروت متجر
+a,b,c = st.columns(3)
+with a:
     with st.container(border=True):
-        st.markdown("🧵 **قماش**")
-        st.markdown(f"## {tf:,.0f} متر")
-        st.caption("إجمالي القماش")
-with c2:
+        st.markdown("### 🧵 قماش")
+        st.markdown(f"# {fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f} متر")
+with b:
     with st.container(border=True):
-        st.markdown("📦 **أتواب**")
-        st.markdown(f"## {tr:,.0f} توب")
-        st.caption("إجمالي الأتواب")
-with c3:
+        st.markdown("### 📦 أتواب")
+        st.markdown(f"# {fab0['أتواب'].sum() if not fab0.empty else 0:,.0f} توب")
+with c:
     with st.container(border=True):
-        st.markdown("🧶 **غزل**")
-        st.markdown(f"## {ty:,.0f} كيلو")
-        st.caption("إجمالي الغزل")
-with c4:
-    with st.container(border=True):
-        st.markdown("📋 **عدد الأصناف المسجلة**")
-        st.markdown(f"## {tc} صف")
-        st.caption("قماش + غزل")
-st.divider()
+        st.markdown("### 🧶 غزل")
+        st.markdown(f"# {yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f} كيلو")
 
 tab1, tab2, tab3 = st.tabs(["🧵 قماش", "🧶 غزل", "📊 تقارير"])
 
 with tab1:
-    st.subheader("إضافة قماش جديد")
+    st.subheader("➕ إضافة قماش")
     fab = load(FAB_FILE, fab_cols)
     with st.form("fab_form"):
         c1,c2,c3,c4 = st.columns(4)
-        sup = c1.text_input("المورد")
-        code = c2.text_input("الكود")
-        item = c3.text_input("الصنف — اكتبه بايدك")
-        color = c4.text_input("اللون")
+        sup = c1.text_input("المورد"); code = c2.text_input("الكود"); item = c3.text_input("الصنف"); color = c4.text_input("اللون")
         c5,c6,c7,c8 = st.columns(4)
-        opening = c5.number_input("أول المدة", value=0.0)
-        inc = c6.number_input("وارد", value=0.0)
-        out = c7.number_input("صرف", value=0.0)
-        rolls = c8.number_input("أتواب", value=0, step=1)
+        opening = c5.number_input("أول المدة", value=0.0); inc = c6.number_input("وارد", value=0.0); out = c7.number_input("صرف", value=0.0); rolls = c8.number_input("أتواب", value=0, step=1)
         if st.form_submit_button("➕ إضافة", use_container_width=True):
             if sup and code and item:
                 ending = opening + inc - out
@@ -95,26 +79,27 @@ with tab1:
                 fab = pd.concat([fab, new], ignore_index=True); save(fab, FAB_FILE); st.success("تمت الإضافة"); st.rerun()
             else: st.warning("اكمل المورد والكود والصنف")
     st.divider()
-    st.write("🔍 **فلتر الصنف**")
     cats = get_cats(fab)
-    show = st.selectbox("الصنف", ["الكل"] + cats, key="f1", label_visibility="collapsed")
+    show = st.selectbox("اختار الصنف", ["الكل"] + cats, key="f1")
     fab_show = fab if show == "الكل" else fab[fab["الصنف"] == show]
-    st.write(f"**الجدول — {len(fab_show)} سطر**")
-    # جدول كروت بيضا
-    for idx, r in fab_show.iterrows():
-        with st.container(border=True):
-            cols = st.columns([1.2,1,1,1,1,1,1,1,1.2,0.9,0.9])
-            cols[0].write(f"**{r['المورد']}**")
-            cols[1].write(str(r["الكود"]))
-            cols[2].write(f"🧵 {r['الصنف']}")
-            cols[3].write(str(r["اللون"]))
-            cols[4].write(f"{float(r['أول المدة']):,.0f}")
-            cols[5].write(f"{float(r['وارد']):,.0f}")
-            cols[6].write(f"{float(r['صرف']):,.0f}")
-            cols[7].write(f"{float(r['أتواب']):,.0f}")
-            cols[8].write(f"**{float(r['آخر المدة']):,.0f}**")
-            if cols[9].button("✏️ تعديل", key=f"ef_{idx}"): st.session_state.edit_fab = int(idx); st.rerun()
-            if cols[10].button("🗑️ حذف", key=f"df_{idx}"): fab = fab.drop(idx).reset_index(drop=True); save(fab, FAB_FILE); st.success("تم الحذف"); st.rerun()
+    st.write(f"### 🧵 كروت القماش — {len(fab_show)} كارت")
+    # كارتين جنب بعض — شكل متجر
+    rows = list(fab_show.iterrows())
+    for k in range(0, len(rows), 2):
+        cols = st.columns(2)
+        for j in range(2):
+            if k+j < len(rows):
+                idx, r = rows[k+j]
+                with cols[j]:
+                    with st.container(border=True):
+                        st.markdown(f"## 🧵 {r['الصنف']}")
+                        st.write(f"**المورد:** {r['المورد']} | **الكود:** {r['الكود']} | **اللون:** {r['اللون']}")
+                        st.write(f"أول المدة: {float(r['أول المدة']):,.0f} | وارد: {float(r['وارد']):,.0f} | صرف: {float(r['صرف']):,.0f}")
+                        st.write(f"📦 أتواب: {float(r['أتواب']):,.0f}")
+                        st.markdown(f"### ✅ آخر المدة: {float(r['آخر المدة']):,.0f} متر")
+                        b1,b2 = st.columns(2)
+                        if b1.button("✏️ تعديل", key=f"ef_{idx}", use_container_width=True): st.session_state.edit_fab = int(idx); st.rerun()
+                        if b2.button("🗑️ حذف", key=f"df_{idx}", use_container_width=True): fab = fab.drop(idx).reset_index(drop=True); save(fab, FAB_FILE); st.success("تم الحذف"); st.rerun()
     if "edit_fab" in st.session_state and st.session_state.edit_fab is not None and st.session_state.edit_fab in fab.index:
         ei = st.session_state.edit_fab; r = fab.loc[ei]
         st.info(f"بتعدل: {r['الكود']} — {r['الصنف']}")
@@ -129,7 +114,7 @@ with tab1:
             if s2.form_submit_button("إلغاء", use_container_width=True): st.session_state.edit_fab = None; st.rerun()
 
 with tab2:
-    st.subheader("إضافة غزل جديد")
+    st.subheader("➕ إضافة غزل")
     yarn = load(YARN_FILE, yarn_cols)
     with st.form("yarn_form"):
         c1,c2,c3,c4 = st.columns(4)
@@ -143,15 +128,23 @@ with tab2:
                 yarn = pd.concat([yarn, new], ignore_index=True); save(yarn, YARN_FILE); st.success("تمت الإضافة"); st.rerun()
             else: st.warning("اكمل المورد والكود والصنف")
     cats_y = get_cats(yarn)
-    show_y = st.selectbox("الصنف", ["الكل"] + cats_y, key="f2", label_visibility="collapsed")
+    show_y = st.selectbox("اختار الصنف", ["الكل"] + cats_y, key="f2")
     yarn_show = yarn if show_y == "الكل" else yarn[yarn["الصنف"] == show_y]
-    for idx, r in yarn_show.iterrows():
-        with st.container(border=True):
-            cols = st.columns([1.2,1,1,1,1,1,1,1.2,0.9,0.9])
-            cols[0].write(f"**{r['المورد']}**"); cols[1].write(str(r["الكود"])); cols[2].write(f"🧶 {r['الصنف']}"); cols[3].write(str(r["اللون"]))
-            cols[4].write(f"{float(r['أول المدة']):,.0f}"); cols[5].write(f"{float(r['وارد']):,.0f}"); cols[6].write(f"{float(r['صرف']):,.0f}"); cols[7].write(f"**{float(r['آخر المدة']):,.0f}**")
-            if cols[8].button("✏️ تعديل", key=f"ey_{idx}"): st.session_state.edit_yarn = int(idx); st.rerun()
-            if cols[9].button("🗑️ حذف", key=f"dy_{idx}"): yarn = yarn.drop(idx).reset_index(drop=True); save(yarn, YARN_FILE); st.success("تم الحذف"); st.rerun()
+    rows = list(yarn_show.iterrows())
+    for k in range(0, len(rows), 2):
+        cols = st.columns(2)
+        for j in range(2):
+            if k+j < len(rows):
+                idx, r = rows[k+j]
+                with cols[j]:
+                    with st.container(border=True):
+                        st.markdown(f"## 🧶 {r['الصنف']}")
+                        st.write(f"**المورد:** {r['المورد']} | **الكود:** {r['الكود']} | **اللون:** {r['اللون']}")
+                        st.write(f"أول المدة: {float(r['أول المدة']):,.0f} | وارد: {float(r['وارد']):,.0f} | صرف: {float(r['صرف']):,.0f}")
+                        st.markdown(f"### ✅ آخر المدة: {float(r['آخر المدة']):,.0f} كيلو")
+                        b1,b2 = st.columns(2)
+                        if b1.button("✏️ تعديل", key=f"ey_{idx}", use_container_width=True): st.session_state.edit_yarn = int(idx); st.rerun()
+                        if b2.button("🗑️ حذف", key=f"dy_{idx}", use_container_width=True): yarn = yarn.drop(idx).reset_index(drop=True); save(yarn, YARN_FILE); st.success("تم الحذف"); st.rerun()
     if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None and st.session_state.edit_yarn in yarn.index:
         ei = st.session_state.edit_yarn; r = yarn.loc[ei]
         st.info(f"بتعدل: {r['الكود']} — {r['الصنف']}")
@@ -166,7 +159,7 @@ with tab2:
             if s2.form_submit_button("إلغاء", use_container_width=True): st.session_state.edit_yarn = None; st.rerun()
 
 with tab3:
-    st.subheader("تقارير المصنع")
+    st.subheader("📊 تقارير المصنع")
     fab = load(FAB_FILE, fab_cols); yarn = load(YARN_FILE, yarn_cols)
     r1,r2,r3 = st.columns(3)
     rtype = r1.selectbox("نوع التقرير", ["الكل","قماش فقط","غزل فقط"], key="rep_type")
@@ -189,6 +182,3 @@ with tab3:
         st.write(f"### تقرير القماش — {rcat}"); st.dataframe(f, use_container_width=True)
     if rtype in ["الكل","غزل فقط"]:
         st.write(f"### تقرير الغزل — {rcat}"); st.dataframe(y, use_container_width=True)
-
-st.divider()
-st.caption("JUNIOR — Kids Wear Factory • Made with love for our kids 🌈")
