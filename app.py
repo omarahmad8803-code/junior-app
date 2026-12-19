@@ -19,6 +19,9 @@ def load(path, cols):
             for c in cols:
                 if c not in df.columns:
                     df[c] = ""
+            for c in ["أول المدة","وارد","صرف","أتواب","آخر المدة"]:
+                if c in df.columns:
+                    df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0).astype(float)
             return df
         except:
             return pd.DataFrame(columns=cols)
@@ -35,23 +38,17 @@ def get_cats(df):
 
 tab1, tab2, tab3 = st.tabs(["أرصدة قماش", "أرصدة غزل", "تقارير"])
 
-# ============ قماش ============
 with tab1:
     st.subheader("أرصدة قماش")
     fab = load(FAB_FILE, fab_cols)
-
-    # --- اختيار الصنف ---
     cats = get_cats(fab)
     cat_options = cats + ["+ صنف جديد ..."]
-
     with st.form("fab_form"):
         c1,c2,c3,c4 = st.columns(4)
         sup = c1.text_input("المورد")
         code = c2.text_input("الكود")
-        # اختيار الصنف من اللي سجلتهم قبل كده
         cat_choice = c3.selectbox("الصنف - اختار من اللي سجلتهم", cat_options)
         color = c4.text_input("اللون")
-        # لو صنف جديد اكتبه بايدك
         new_cat = ""
         if cat_choice == "+ صنف جديد ...":
             new_cat = st.text_input("اكتب الصنف الجديد بايدك")
@@ -65,17 +62,14 @@ with tab1:
             item = new_cat.strip() if cat_choice == "+ صنف جديد ..." else cat_choice
             if sup and code and item:
                 ending = opening + inc - out
-                new = pd.DataFrame([[sup,code,item,color,opening,inc,out,rolls,ending]], columns=fab_cols)
+                new = pd.DataFrame([[sup,code,item,color,opening,inc,out,float(rolls),float(ending)]], columns=fab_cols)
                 fab = pd.concat([fab, new], ignore_index=True)
                 save(fab, FAB_FILE)
                 st.success(f"تمت الإضافة - الصنف: {item}")
                 st.rerun()
             else:
                 st.warning("اكمل المورد والكود والصنف")
-
     st.dataframe(fab, use_container_width=True)
-
-    # --- تعديل / حذف قماش ---
     if not fab.empty:
         st.subheader("تعديل / حذف - قماش")
         idx = st.selectbox("اختار الصنف اللي هتعدله او تحذفه", fab.index.tolist(), format_func=lambda i: f"{fab.loc[i,'الكود']} - {fab.loc[i,'الصنف']} - {fab.loc[i,'اللون']}", key="sel_fab")
@@ -90,8 +84,6 @@ with tab1:
                 save(fab, FAB_FILE)
                 st.success("تم الحذف")
                 st.rerun()
-
-        # فورم التعديل
         if "edit_fab" in st.session_state and st.session_state.edit_fab is not None and st.session_state.edit_fab in fab.index:
             ei = st.session_state.edit_fab
             r = fab.loc[ei]
@@ -100,7 +92,6 @@ with tab1:
                 ec1,ec2,ec3,ec4 = st.columns(4)
                 e_sup = ec1.text_input("المورد", value=str(r["المورد"]))
                 e_code = ec2.text_input("الكود", value=str(r["الكود"]))
-                # في التعديل تقدر تختار صنف قديم او تكتب جديد
                 e_cats = get_cats(fab)
                 e_opts = e_cats + ["+ صنف جديد ..."]
                 e_idx = e_cats.index(str(r["الصنف"])) if str(r["الصنف"]) in e_cats else 0
@@ -113,21 +104,13 @@ with tab1:
                 e_open = ec5.number_input("أول المدة", value=float(r["أول المدة"] or 0))
                 e_inc = ec6.number_input("وارد", value=float(r["وارد"] or 0))
                 e_out = ec7.number_input("صرف", value=float(r["صرف"] or 0))
-                e_rolls = ec8.number_input("أتواب", value=int(r["أتواب"] or 0), step=1)
+                e_rolls = ec8.number_input("أتواب", value=float(r["أتواب"] or 0), step=1.0)
                 s1,s2 = st.columns(2)
                 save_e = s1.form_submit_button("💾 حفظ التعديل")
                 cancel_e = s2.form_submit_button("الغاء")
                 if save_e:
                     e_item = e_new.strip() if e_choice == "+ صنف جديد ..." else e_choice
-                    fab.at[ei,"المورد"]=e_sup
-                    fab.at[ei,"الكود"]=e_code
-                    fab.at[ei,"الصنف"]=e_item
-                    fab.at[ei,"اللون"]=e_color
-                    fab.at[ei,"أول المدة"]=e_open
-                    fab.at[ei,"وارد"]=e_inc
-                    fab.at[ei,"صرف"]=e_out
-                    fab.at[ei,"أتواب"]=e_rolls
-                    fab.at[ei,"آخر المدة"]=e_open+e_inc-e_out
+                    fab.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_rolls), float(e_open+e_inc-e_out)]
                     save(fab, FAB_FILE)
                     st.session_state.edit_fab = None
                     st.success("تم التعديل")
@@ -136,13 +119,11 @@ with tab1:
                     st.session_state.edit_fab = None
                     st.rerun()
 
-# ============ غزل ============
 with tab2:
     st.subheader("أرصدة غزل")
     yarn = load(YARN_FILE, yarn_cols)
     cats_y = get_cats(yarn)
     cat_options_y = cats_y + ["+ صنف جديد ..."]
-
     with st.form("yarn_form"):
         c1,c2,c3,c4 = st.columns(4)
         sup = c1.text_input("المورد ", key="y_sup")
@@ -169,7 +150,6 @@ with tab2:
             else:
                 st.warning("اكمل المورد والكود والصنف")
     st.dataframe(yarn, use_container_width=True)
-
     if not yarn.empty:
         st.subheader("تعديل / حذف - غزل")
         idx = st.selectbox("اختار الصف للتعديل او الحذف - غزل", yarn.index.tolist(), format_func=lambda i: f"{yarn.loc[i,'الكود']} - {yarn.loc[i,'الصنف']} - {yarn.loc[i,'اللون']}", key="del_yarn")
@@ -184,7 +164,6 @@ with tab2:
                 save(yarn, YARN_FILE)
                 st.success("تم الحذف")
                 st.rerun()
-
         if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None and st.session_state.edit_yarn in yarn.index:
             ei = st.session_state.edit_yarn
             r = yarn.loc[ei]
@@ -210,14 +189,7 @@ with tab2:
                 cancel_e = s2.form_submit_button("الغاء")
                 if save_e:
                     e_item = e_new.strip() if e_choice == "+ صنف جديد ..." else e_choice
-                    yarn.at[ei,"المورد"]=e_sup
-                    yarn.at[ei,"الكود"]=e_code
-                    yarn.at[ei,"الصنف"]=e_item
-                    yarn.at[ei,"اللون"]=e_color
-                    yarn.at[ei,"أول المدة"]=e_open
-                    yarn.at[ei,"وارد"]=e_inc
-                    yarn.at[ei,"صرف"]=e_out
-                    yarn.at[ei,"آخر المدة"]=e_open+e_inc-e_out
+                    yarn.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_open+e_inc-e_out)]
                     save(yarn, YARN_FILE)
                     st.session_state.edit_yarn = None
                     st.success("تم التعديل")
