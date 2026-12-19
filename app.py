@@ -1,26 +1,58 @@
 import streamlit as st
 import pandas as pd
 import os
-st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👑")
+st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="💎")
 
 st.markdown("""
 <style>
-    .lux-header {
-        background: linear-gradient(135deg, #1E1B4B 0%, #4C1D95 50%, #9D174D 100%);
-        padding: 30px 20px; border-radius: 22px; text-align: center;
-        border: 3px solid #FBBF24; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-        margin-bottom: 16px;
+    /* خلفية 3D خفيفة */
+    .stApp { background: linear-gradient(180deg, #EEF2FF 0%, #FDF2F8 100%) !important; }
+    /* البانر 3D */
+    .hero3d {
+        background: linear-gradient(135deg, #1E1B4B, #7C3AED 45%, #DB2777);
+        padding: 36px 20px; border-radius: 26px; text-align: center;
+        border: 3px solid #FBBF24;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.35), 0 8px 0 #B45309, inset 0 2px 0 rgba(255,255,255,0.4);
+        transform: perspective(1000px) rotateX(2deg);
+        margin-bottom: 22px;
     }
-    .lux-header h1 { color: #FBBF24 !important; font-size: 52px !important; margin: 0 !important; letter-spacing: 1px; }
-    .lux-header p { color: white !important; font-size: 19px !important; font-weight: 600 !important; margin-top: 8px !important; }
-    .lux-card {
-        background: white; border: 2px solid #FBBF24; border-radius: 16px;
-        padding: 14px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    .hero3d h1 {
+        color: #FDE68A !important; font-size: 60px !important; margin: 0 !important;
+        text-shadow: 0 4px 0 #7C2D12, 0 8px 16px rgba(0,0,0,0.5);
     }
-    .lux-card .num { font-size: 30px; font-weight: 900; color: #4C1D95 !important; }
-    .lux-card .lbl { font-size: 15px; font-weight: 800; color: #6B7280 !important; }
-    label { font-size: 17px !important; font-weight: 800 !important; }
-    div.stButton > button { height: 48px !important; font-size: 16px !important; font-weight: 800 !important; border-radius: 12px !important; }
+    .hero3d p { color: white !important; font-size: 21px !important; font-weight: 800 !important; text-shadow: 0 2px 6px rgba(0,0,0,0.5); }
+    /* كارت 3D */
+    .card3d {
+        background: white; border-radius: 20px; padding: 20px; text-align: center;
+        box-shadow: 0 14px 24px rgba(0,0,0,0.15), 0 5px 0 #D1D5DB, inset 0 1px 0 white;
+        border: 1px solid #E5E7EB; transform: perspective(800px) rotateX(1deg);
+    }
+    .card3d .num { font-size: 32px; font-weight: 900; color: #4C1D95 !important; text-shadow: 0 2px 0 #E9D5FF; }
+    .card3d .lbl { font-size: 16px; font-weight: 800; color: #4B5563 !important; }
+    /* الفورم 3D */
+    div[data-testid="stForm"] {
+        background: white !important; border-radius: 22px !important; padding: 26px !important;
+        box-shadow: 0 16px 30px rgba(0,0,0,0.14), 0 6px 0 #C7D2FE !important;
+        border: 1px solid #E5E7EB !important;
+    }
+    label { font-size: 18px !important; font-weight: 800 !important; }
+    /* زرار 3D مجسم */
+    div.stButton > button {
+        border-radius: 14px !important; font-weight: 900 !important; font-size: 17px !important;
+        height: 54px !important; border: none !important;
+        background: linear-gradient(180deg, #A78BFA, #7C3AED) !important; color: white !important;
+        box-shadow: 0 6px 0 #4C1D95, 0 12px 20px rgba(124,58,237,0.35) !important;
+        transform: translateY(0); transition: all 0.1s;
+    }
+    div.stButton > button:active {
+        transform: translateY(5px) !important;
+        box-shadow: 0 1px 0 #4C1D95 !important;
+    }
+    .row3d {
+        background: white; border-radius: 14px; padding: 10px;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.08), 0 3px 0 #E5E7EB;
+        margin-bottom: 8px;
+    }
 </style>
 """, unsafe_allow_html=True)
 
@@ -59,8 +91,8 @@ s_fab = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
 s_rolls = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
 s_yarn = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
 
-st.markdown(f"<div class='lux-header'><h1>👑 JUNIOR 👑</h1><p>مصنع ملابس أطفالي • فخامة • جودة • ذوق راقي</p></div>", unsafe_allow_html=True)
-st.markdown(f"<div style='display:flex;gap:12px;margin-bottom:16px;'><div class='lux-card' style='flex:1'><div class='num'>🧵 {s_fab} متر</div><div class='lbl'>إجمالي القماش</div></div><div class='lux-card' style='flex:1'><div class='num'>📦 {s_rolls} توب</div><div class='lbl'>إجمالي الأتواب</div></div><div class='lux-card' style='flex:1'><div class='num'>🧶 {s_yarn} كيلو</div><div class='lbl'>إجمالي الغزل</div></div></div>", unsafe_allow_html=True)
+st.markdown(f"<div class='hero3d'><h1>💎 JUNIOR 💎</h1><p>مصنع ملابس أطفالي • فخامة 3D • جودة تستاهل ولادنا</p></div>", unsafe_allow_html=True)
+st.markdown(f"<div style='display:flex;gap:14px;margin-bottom:20px;'><div class='card3d' style='flex:1'><div class='num'>🧵 {s_fab} متر</div><div class='lbl'>إجمالي القماش</div></div><div class='card3d' style='flex:1'><div class='num'>📦 {s_rolls} توب</div><div class='lbl'>إجمالي الأتواب</div></div><div class='card3d' style='flex:1'><div class='num'>🧶 {s_yarn} كيلو</div><div class='lbl'>إجمالي الغزل</div></div></div>", unsafe_allow_html=True)
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
