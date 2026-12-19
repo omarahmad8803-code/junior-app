@@ -32,6 +32,12 @@ def get_works(df):
     if df.empty or "اسم الورشة" not in df.columns: return []
     return sorted([str(x).strip() for x in df["اسم الورشة"].dropna().unique().tolist() if str(x).strip() != ""])
 
+def header_row(titles, widths):
+    cols = st.columns(widths)
+    for c, t in zip(cols, titles):
+        c.markdown(f"<div style='background:#0F766E; color:white !important; font-weight:900; font-size:16px; padding:8px 2px; border-radius:10px; text-align:center;'>{t}</div>", unsafe_allow_html=True)
+    return cols
+
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
@@ -166,6 +172,8 @@ with main:
         cats = get_cats(fab); show = st.selectbox("اختار الصنف — ابحث هنا", ["الكل"] + cats, key="f1")
         fab_show = fab if show == "الكل" else fab[fab["الصنف"] == show]
         st.divider()
+        # ===== العناوين فوق هنا =====
+        header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"], [1.2,1,1,1,0.9,0.9,0.9,0.9,1.1,0.9,0.9])
         for idx, r in fab_show.iterrows():
             with st.container(border=True):
                 cols = st.columns([1.2,1,1,1,0.9,0.9,0.9,0.9,1.1,0.9,0.9])
@@ -190,6 +198,8 @@ with main:
                 else: st.warning("اكمل المورد والكود والصنف")
         cats_y = get_cats(yarn); show_y = st.selectbox("اختار الصنف — ابحث هنا", ["الكل"] + cats_y, key="f2")
         yarn_show = yarn if show_y == "الكل" else yarn[yarn["الصنف"] == show_y]
+        st.divider()
+        header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة","تعديل","حذف"], [1.2,1,1,1,0.9,0.9,0.9,1.1,0.9,0.9])
         for idx, r in yarn_show.iterrows():
             with st.container(border=True):
                 cols = st.columns([1.2,1,1,1,0.9,0.9,0.9,1.1,0.9,0.9])
@@ -224,6 +234,8 @@ with main:
             k1.metric("إجمالي مرسل", f"{work_show['الكمية المرسلة'].sum() if not work_show.empty else 0:,.0f}")
             k2.metric("إجمالي مستلم", f"{work_show['الكمية المستلمة'].sum() if not work_show.empty else 0:,.0f}")
             k3.metric("لسه عند الورش", f"{work_show['الإجمالي'].sum() if not work_show.empty else 0:,.0f}")
+            st.divider()
+            header_row(["اسم الورشة","الصنف","اللون","مرسلة","مستلمة","الإجمالي","ملاحظات","تعديل","حذف"], [1.2,1,1,1,1,1,1.4,0.9,0.9])
             for idx, r in work_show.iterrows():
                 with st.container(border=True):
                     cols = st.columns([1.2,1,1,1,1,1,1.4,0.9,0.9])
