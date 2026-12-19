@@ -4,11 +4,9 @@ import os
 
 st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
 
-# ============ شكل جامد يبهر الناس ============
 st.markdown("""
 <style>
     .stApp { background-color: #F1F5F9 !important; }
-    /* البانر اللي فوق */
     .hero {
         background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 45%, #DB2777 100%);
         padding: 28px 28px 24px 28px; border-radius: 24px;
@@ -21,7 +19,6 @@ st.markdown("""
         display: inline-block; background: rgba(255,255,255,0.22); color: #fff !important;
         padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; margin-top: 12px;
     }
-    /* كروت الارقام */
     .kpi-row { display: flex; gap: 14px; margin-bottom: 18px; }
     .kpi {
         flex: 1; background: #fff; border-radius: 18px; padding: 18px 20px;
@@ -29,7 +26,6 @@ st.markdown("""
     }
     .kpi .num { font-size: 32px; font-weight: 900; color: #111827 !important; }
     .kpi .lbl { font-size: 16px; font-weight: 800; color: #4B5563 !important; }
-    /* الفورم */
     div[data-testid="stForm"] {
         background: #FFFFFF !important; padding: 26px; border-radius: 20px;
         box-shadow: 0 8px 28px rgba(0,0,0,0.09); border: 1px solid #E5E7EB;
@@ -42,7 +38,6 @@ st.markdown("""
         border: 2px solid #D1D5DB !important; border-radius: 10px !important;
     }
     div[data-testid="stSelectbox"] div { color: #111827 !important; font-weight: 600 !important; }
-    /* الزرار */
     div.stButton > button {
         border-radius: 14px !important; font-weight: 900 !important; font-size: 18px !important;
         height: 54px !important; border: none !important;
@@ -92,25 +87,17 @@ def get_cats(df):
     cats = [str(x).strip() for x in df["الصنف"].dropna().unique().tolist()]
     return sorted([c for c in cats if c != ""])
 
-# بيانات للبانر
-_fab0 = load(FAB_FILE, fab_cols)
-_yarn0 = load(YARN_FILE, yarn_cols)
-_tf = _fab0["آخر المدة"].sum() if not _fab0.empty else 0
-_tr = _fab0["أتواب"].sum() if not _fab0.empty else 0
-_ty = _yarn0["آخر المدة"].sum() if not _yarn0.empty else 0
+fab0 = load(FAB_FILE, fab_cols)
+yarn0 = load(YARN_FILE, yarn_cols)
+total_fab0 = fab0["آخر المدة"].sum() if not fab0.empty else 0
+total_rolls0 = fab0["أتواب"].sum() if not fab0.empty else 0
+total_yarn0 = yarn0["آخر المدة"].sum() if not yarn0.empty else 0
+s_fab = f"{total_fab0:,.0f}"
+s_rolls = f"{total_rolls0:,.0f}"
+s_yarn = f"{total_yarn0:,.0f}"
 
-st.markdown(f"""
-<div class="hero">
-    <h1>👶 JUNIOR</h1>
-    <p>مصنع ملابس أطفالي • نظام المخازن الذكي</p>
-    <div class="badge">✨ البرنامج بيشتغل عند الكل في نفس الوقت</div>
-</div>
-<div class="kpi-row">
-    <div class="kpi"><div class="num">🧵 {tf:,.0f} متر</div><div class="lbl">إجمالي القماش</div></div>
-    <div class="kpi"><div class="num">📦 {tr:,.0f} توب</div><div class="lbl">إجمالي الأتواب</div></div>
-    <div class="kpi"><div class="num">🧶 {ty:,.0f} كيلو</div><div class="lbl">إجمالي الغزل</div></div>
-</div>
-""".replace("{tf}", f"{_tf:,.0f}").replace("{tr}", f"{_tr:,.0f}").replace("{ty}", f"{_ty:,.0f}"), unsafe_allow_html=True)
+st.markdown("<div class='hero'><h1>👶 JUNIOR</h1><p>مصنع ملابس أطفالي • نظام المخازن الذكي</p><div class='badge'>✨ البرنامج بيشتغل عند الكل في نفس الوقت</div></div>", unsafe_allow_html=True)
+st.markdown("<div class='kpi-row'><div class='kpi'><div class='num'>🧵 " + s_fab + " متر</div><div class='lbl'>إجمالي القماش</div></div><div class='kpi'><div class='num'>📦 " + s_rolls + " توب</div><div class='lbl'>إجمالي الأتواب</div></div><div class='kpi'><div class='num'>🧶 " + s_yarn + " كيلو</div><div class='lbl'>إجمالي الغزل</div></div></div>", unsafe_allow_html=True)
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
