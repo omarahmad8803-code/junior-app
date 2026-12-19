@@ -1,7 +1,28 @@
 import streamlit as st
 import pandas as pd
 import os
-st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
+st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👑")
+
+st.markdown("""
+<style>
+    .lux-header {
+        background: linear-gradient(135deg, #1E1B4B 0%, #4C1D95 50%, #9D174D 100%);
+        padding: 30px 20px; border-radius: 22px; text-align: center;
+        border: 3px solid #FBBF24; box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+        margin-bottom: 16px;
+    }
+    .lux-header h1 { color: #FBBF24 !important; font-size: 52px !important; margin: 0 !important; letter-spacing: 1px; }
+    .lux-header p { color: white !important; font-size: 19px !important; font-weight: 600 !important; margin-top: 8px !important; }
+    .lux-card {
+        background: white; border: 2px solid #FBBF24; border-radius: 16px;
+        padding: 14px; text-align: center; box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .lux-card .num { font-size: 30px; font-weight: 900; color: #4C1D95 !important; }
+    .lux-card .lbl { font-size: 15px; font-weight: 800; color: #6B7280 !important; }
+    label { font-size: 17px !important; font-weight: 800 !important; }
+    div.stButton > button { height: 48px !important; font-size: 16px !important; font-weight: 800 !important; border-radius: 12px !important; }
+</style>
+""", unsafe_allow_html=True)
 
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
@@ -32,19 +53,17 @@ def get_cats(df):
     cats = [str(x).strip() for x in df["الصنف"].dropna().unique().tolist()]
     return sorted([c for c in cats if c != ""])
 
-st.title("👶 JUNIOR - مصنع ملابس أطفالي")
-st.write("نظام المخازن - البرنامج بيشتغل عند الكل في نفس الوقت")
-
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
-k1,k2,k3 = st.columns(3)
-k1.metric("🧵 إجمالي القماش (متر)", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}")
-k2.metric("📦 إجمالي الأتواب", f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}")
-k3.metric("🧶 إجمالي الغزل (كيلو)", f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}")
+s_fab = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
+s_rolls = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
+s_yarn = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
+
+st.markdown(f"<div class='lux-header'><h1>👑 JUNIOR 👑</h1><p>مصنع ملابس أطفالي • فخامة • جودة • ذوق راقي</p></div>", unsafe_allow_html=True)
+st.markdown(f"<div style='display:flex;gap:12px;margin-bottom:16px;'><div class='lux-card' style='flex:1'><div class='num'>🧵 {s_fab} متر</div><div class='lbl'>إجمالي القماش</div></div><div class='lux-card' style='flex:1'><div class='num'>📦 {s_rolls} توب</div><div class='lbl'>إجمالي الأتواب</div></div><div class='lux-card' style='flex:1'><div class='num'>🧶 {s_yarn} كيلو</div><div class='lbl'>إجمالي الغزل</div></div></div>", unsafe_allow_html=True)
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
-# ===== قماش =====
 with tab1:
     st.subheader("🧵 أرصدة قماش")
     fab = load(FAB_FILE, fab_cols)
@@ -59,7 +78,7 @@ with tab1:
         inc = c6.number_input("وارد", value=0.0)
         out = c7.number_input("صرف", value=0.0)
         rolls = c8.number_input("أتواب", value=0, step=1)
-        ok = st.form_submit_button("إضافة قماش وحساب الرصيد")
+        ok = st.form_submit_button("✨ إضافة قماش وحساب الرصيد")
         if ok:
             if sup and code and item:
                 ending = opening + inc - out
@@ -70,7 +89,6 @@ with tab1:
                 st.rerun()
             else:
                 st.warning("اكمل المورد والكود والصنف")
-
     st.subheader("🔍 اختار الصنف اللي عايز تشوفه بس")
     cats = get_cats(fab)
     show_cat = st.selectbox("اختار من الأصناف اللي سجلتها", ["الكل - كل الأصناف"] + cats, key="filter_fab")
@@ -79,10 +97,7 @@ with tab1:
     else:
         fab_show = fab[fab["الصنف"] == show_cat]
         st.success(f"بيعرض صنف: {show_cat} - عدد الصفوف: {len(fab_show)}")
-
-    # --- الجدول + زرارين جنب آخر المدة ---
     st.subheader("الجدول - كل صف جنبه تعديل وحذف")
-    # عنوان الاعمدة
     h = st.columns([1.2,1,1,1,1,1,1,1,1.1,0.7,0.7])
     headers = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"]
     for col, hh in zip(h, headers):
@@ -107,8 +122,6 @@ with tab1:
             save(fab, FAB_FILE)
             st.success("تم الحذف")
             st.rerun()
-
-    # فورم التعديل
     if "edit_fab" in st.session_state and st.session_state.edit_fab is not None and st.session_state.edit_fab in fab.index:
         ei = st.session_state.edit_fab
         r = fab.loc[ei]
@@ -137,7 +150,6 @@ with tab1:
                 st.session_state.edit_fab = None
                 st.rerun()
 
-# ===== غزل =====
 with tab2:
     st.subheader("🧶 أرصدة غزل")
     yarn = load(YARN_FILE, yarn_cols)
@@ -170,7 +182,6 @@ with tab2:
     else:
         yarn_show = yarn[yarn["الصنف"] == show_cat_y]
         st.success(f"بيعرض صنف: {show_cat_y} - عدد الصفوف: {len(yarn_show)}")
-
     st.subheader("الجدول - كل صف جنبه تعديل وحذف")
     h = st.columns([1.2,1,1,1,1,1,1,1.1,0.7,0.7])
     headers = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة","تعديل","حذف"]
@@ -195,7 +206,6 @@ with tab2:
             save(yarn, YARN_FILE)
             st.success("تم الحذف")
             st.rerun()
-
     if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None and st.session_state.edit_yarn in yarn.index:
         ei = st.session_state.edit_yarn
         r = yarn.loc[ei]
