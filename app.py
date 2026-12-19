@@ -1,51 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
-st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶", initial_sidebar_state="expanded")
-
-# صور اطفال كتير لابسين
-KIDS_MAIN = "https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1800&auto=format&fit=crop"
-KIDS_SIDE = "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=800&auto=format&fit=crop"
-KIDS_BG = "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=1800&auto=format&fit=crop"
-
-st.markdown(f"""
-<style>
-    .stApp {{
-        background-image: linear-gradient(rgba(255,255,255,0.86), rgba(255,255,255,0.90)), url('{KIDS_BG}') !important;
-        background-size: cover !important; background-attachment: fixed !important; background-position: center !important;
-    }}
-    /* السايد بار - خانة جونيور على جنب */
-    section[data-testid="stSidebar"] {{
-        background-image: linear-gradient(rgba(30,27,75,0.92), rgba(124,58,237,0.92)), url('{KIDS_SIDE}') !important;
-        background-size: cover !important; background-position: center !important;
-    }}
-    section[data-testid="stSidebar"] * {{ color: white !important; }}
-    .side-box {{
-        background: rgba(255,255,255,0.15); border: 2px solid #FBBF24; border-radius: 18px;
-        padding: 16px; text-align: center; margin-bottom: 12px;
-    }}
-    .side-box h1 {{ color: #FDE68A !important; font-size: 38px !important; margin: 0 !important; }}
-    .side-box p {{ color: white !important; font-size: 15px !important; font-weight: 700 !important; }}
-    .side-stat {{ background: white; border-radius: 12px; padding: 10px; margin: 8px 0; text-align: center; }}
-    .side-stat b {{ color: #4C1D95 !important; font-size: 20px; }}
-    .side-stat span {{ color: #4B5563 !important; font-size: 14px; font-weight: 700; }}
-    .top-banner {{
-        background-image: linear-gradient(rgba(0,0,0,0.45), rgba(76,29,149,0.45)), url('{KIDS_MAIN}');
-        background-size: cover; background-position: center 30%;
-        padding: 28px 20px; border-radius: 20px; text-align: center;
-        border: 3px solid #FBBF24; margin-bottom: 14px;
-    }}
-    .top-banner h2 {{ color: white !important; font-size: 36px !important; margin: 0 !important; text-shadow: 0 3px 10px rgba(0,0,0,0.8); }}
-    .top-banner p {{ color: #FEF3C7 !important; font-size: 18px !important; font-weight: 800 !important; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }}
-    label {{ font-size: 18px !important; font-weight: 800 !important; color: #111827 !important; }}
-    div.stButton > button {{ height: 50px !important; font-size: 16px !important; font-weight: 800 !important; border-radius: 12px !important; }}
-    div[data-testid="stVerticalBlockBorderWrapper"] {{
-        border: 2px solid #C7D2FE !important; border-radius: 14px !important;
-        background: rgba(255,255,255,0.96) !important; padding: 8px 10px !important; margin-bottom: 8px !important;
-    }}
-    div[data-testid="stForm"] {{ background: rgba(255,255,255,0.96) !important; border-radius: 18px !important; }}
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
 
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
@@ -82,18 +38,20 @@ s_fab = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
 s_rolls = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
 s_yarn = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
 
-# ===== خانة جونيور على جنب =====
+# ===== خانة جونيور على جنب - واضحة =====
 with st.sidebar:
-    st.markdown("<div class='side-box'><h1>👶 JUNIOR</h1><p>مصنع ملابس أطفالي<br>لبس يفرح ولادنا 💖</p></div>", unsafe_allow_html=True)
-    st.markdown(f"<div class='side-stat'><b>🧵 {s_fab} متر</b><br><span>إجمالي القماش</span></div>", unsafe_allow_html=True)
-    st.markdown(f"<div class='side-stat'><b>📦 {s_rolls} توب</b><br><span>إجمالي الأتواب</span></div>", unsafe_allow_html=True)
-    st.markdown(f"<div class='side-stat'><b>🧶 {s_yarn} كيلو</b><br><span>إجمالي الغزل</span></div>", unsafe_allow_html=True)
-    st.markdown("<div style='text-align:center;font-weight:800;margin-top:14px;'>👧👦 أطفال كتير لابسين<br>من مصنعنا 🌈</div>", unsafe_allow_html=True)
-    st.markdown("---")
-    st.write("📌 اختار من فوق: قماش - غزل - تقارير")
+    st.title("👶 JUNIOR")
+    st.write("مصنع ملابس أطفالي")
+    st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=800&auto=format&fit=crop", caption="ولادنا لابسين من JUNIOR 👧👦")
+    st.metric("🧵 إجمالي القماش (متر)", s_fab)
+    st.metric("📦 إجمالي الأتواب", s_rolls)
+    st.metric("🧶 إجمالي الغزل (كيلو)", s_yarn)
+    st.info("👧👦 أطفال كتير لابسين من مصنعنا - لبس العيد والمدارس وكل يوم")
 
-# ===== باقي الصفحة =====
-st.markdown("<div class='top-banner'><h2>🌈 أطفالنا لابسين من JUNIOR 🌈</h2><p>أولاد وبنات • لبس العيد • لبس المدارس • لبس كل يوم</p></div>", unsafe_allow_html=True)
+# ===== باقي الصفحة - صورة اطفال واضحة فوق =====
+st.title("👶 JUNIOR - مصنع ملابس أطفالي")
+st.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1600&auto=format&fit=crop", caption="🌈 أطفال كتير لابسين هدوم من مصنع JUNIOR - أولاد وبنات")
+st.write("نظام المخازن - البرنامج بيشتغل عند الكل في نفس الوقت")
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
@@ -148,10 +106,10 @@ with tab1:
             cols[6].write(f"{float(r['صرف']):,.0f}")
             cols[7].write(f"{float(r['أتواب']):,.0f}")
             cols[8].write(f"**{float(r['آخر المدة']):,.0f}**")
-            if cols[9].button("✏️", key=f"edit_fab_{idx}"):
+            if cols[9].button("✏️ تعديل", key=f"edit_fab_{idx}"):
                 st.session_state.edit_fab = int(idx)
                 st.rerun()
-            if cols[10].button("🗑️", key=f"del_fab_{idx}"):
+            if cols[10].button("🗑️ حذف", key=f"del_fab_{idx}"):
                 fab = fab.drop(idx).reset_index(drop=True)
                 save(fab, FAB_FILE)
                 st.success("تم الحذف")
@@ -233,10 +191,10 @@ with tab2:
             cols[5].write(f"{float(r['وارد']):,.0f}")
             cols[6].write(f"{float(r['صرف']):,.0f}")
             cols[7].write(f"**{float(r['آخر المدة']):,.0f}**")
-            if cols[8].button("✏️", key=f"edit_yarn_{idx}"):
+            if cols[8].button("✏️ تعديل", key=f"edit_yarn_{idx}"):
                 st.session_state.edit_yarn = int(idx)
                 st.rerun()
-            if cols[9].button("🗑️", key=f"del_yarn_{idx}"):
+            if cols[9].button("🗑️ حذف", key=f"del_yarn_{idx}"):
                 yarn = yarn.drop(idx).reset_index(drop=True)
                 save(yarn, YARN_FILE)
                 st.success("تم الحذف")
