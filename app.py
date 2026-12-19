@@ -30,6 +30,21 @@ def get_sups(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
+    /* ===== العمود ثابت ===== */
+    div[data-testid="stHorizontalBlock"] > div:first-child {
+        position: sticky !important;
+        top: 0px !important;
+        align-self: flex-start !important;
+        height: 100vh !important;
+        overflow-y: auto !important;
+        background: #0F766E !important;
+        border-radius: 18px !important;
+        padding: 12px !important;
+    }
+    div[data-testid="stHorizontalBlock"] > div:first-child * { color: white !important; text-align: center !important; }
+    div[data-testid="stHorizontalBlock"] > div:first-child div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; }
+    div[data-testid="stHorizontalBlock"] > div:first-child div[data-testid="stMetric"] * { color: black !important; text-align: center !important; }
+    div[data-testid="stHorizontalBlock"] > div:first-child div[data-testid="stMetric"] label { color: #0F766E !important; }
     h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; text-align: center !important; }
     p, label, span, div { color: #1F2937 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
     div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; text-align: center !important; }
@@ -48,20 +63,19 @@ st.markdown("""
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
 
-# ===== عمود ثابت على جنب — هيفضل ظاهر على طول، مش سايد بار بيستخبى =====
+# ===== عمود ثابت على جنب =====
 left, main = st.columns([1, 3])
 
 with left:
-    with st.container(border=True):
-        st.markdown("<h1 style='color:#0F766E !important;'>JUNIOR</h1>", unsafe_allow_html=True)
-        st.write("مصنع ملابس أطفالي")
-        st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=600&auto=format&fit=crop", use_container_width=True)
-        st.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=600&auto=format&fit=crop", use_container_width=True)
-        st.write("ولادنا لابسين من JUNIOR")
-        st.divider()
-        st.metric("قماش (متر)", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}")
-        st.metric("أتواب", f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}")
-        st.metric("غزل (كيلو)", f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}")
+    st.markdown("<h1 style='color:white !important;'>JUNIOR</h1>", unsafe_allow_html=True)
+    st.write("مصنع ملابس أطفالي")
+    st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=600&auto=format&fit=crop", use_container_width=True)
+    st.image("https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=600&auto=format&fit=crop", use_container_width=True)
+    st.write("ولادنا لابسين من JUNIOR")
+    st.divider()
+    st.metric("قماش (متر)", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}")
+    st.metric("أتواب", f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}")
+    st.metric("غزل (كيلو)", f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}")
 
 with main:
     tab1, tab2, tab3 = st.tabs(["قماش", "غزل", "تقارير"])
