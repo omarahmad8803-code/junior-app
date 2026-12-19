@@ -27,22 +27,24 @@ def get_sups(df):
     if df.empty or "المورد" not in df.columns: return []
     return sorted([str(x).strip() for x in df["المورد"].dropna().unique().tolist() if str(x).strip() != ""])
 
-# ===== لون حلو أووووي — بيج × أخضر مزرق × خوخي =====
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
     section[data-testid="stSidebar"] { background: #0F766E !important; }
-    section[data-testid="stSidebar"] * { color: white !important; font-weight: 800 !important; }
+    section[data-testid="stSidebar"] p, section[data-testid="stSidebar"] h1, section[data-testid="stSidebar"] span { color: white !important; font-weight: 800 !important; }
+    /* ===== إصلاح الكروت اللي على جنب — كلام أسود على أبيض ===== */
+    section[data-testid="stSidebar"] div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; }
+    section[data-testid="stSidebar"] div[data-testid="stMetric"] * { color: black !important; }
+    section[data-testid="stSidebar"] div[data-testid="stMetric"] label { color: #0F766E !important; font-size: 18px !important; font-weight: 900 !important; }
+    section[data-testid="stSidebar"] div[data-testid="stMetric"] div { color: black !important; font-size: 26px !important; font-weight: 900 !important; }
     h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; }
     p, label, span, div { color: #1F2937 !important; font-size: 17px !important; font-weight: 700 !important; }
     div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; }
+    div[data-testid="stMetric"] * { color: black !important; }
     div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 16px !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
-    /* الكلام باين في الخانات والبحث */
     input { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     input::placeholder { color: #888888 !important; opacity: 1 !important; }
-    textarea { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    select { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="select"] { background: white !important; }
     [data-baseweb="select"] * { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="popover"] { background: white !important; }
@@ -50,10 +52,6 @@ st.markdown("""
     [data-baseweb="menu"] { background: white !important; }
     [data-baseweb="menu"] * { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [role="option"] { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [role="listbox"] { background: white !important; }
-    [role="listbox"] * { color: #111111 !important; background: white !important; }
-    [data-testid="stNumberInput"] input { color: #111111 !important; background: white !important; }
-    [data-testid="stTextInput"] input { color: #111111 !important; background: white !important; }
     [data-testid="stDataFrame"] * { color: #111111 !important; }
 </style>
 """, unsafe_allow_html=True)
