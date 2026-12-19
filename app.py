@@ -3,27 +3,35 @@ import pandas as pd
 import os
 st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
 
-KIDS_IMG = "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=1600&auto=format&fit=crop"
+# صورة اطفال لابسين هدوم - هتبقى في كل الصفحة
+KIDS_IMG = "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=1800&auto=format&fit=crop"
 
 st.markdown(f"""
 <style>
+    /* الخلفية كلها صورة اطفال + طبقة بيضا شفافة عشان الكلام يبان */
+    .stApp {{
+        background-image: linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.92)), url('{KIDS_IMG}') !important;
+        background-size: cover !important;
+        background-position: center !important;
+        background-attachment: fixed !important;
+        background-repeat: no-repeat !important;
+    }}
     .hero {{
-        background-image: linear-gradient(rgba(0,0,0,0.58), rgba(76,29,149,0.55)), url('{KIDS_IMG}');
-        background-size: cover; background-position: center 25%;
+        background-image: linear-gradient(rgba(0,0,0,0.45), rgba(76,29,149,0.45)), url('{KIDS_IMG}');
+        background-size: cover; background-position: center 20%;
         padding: 36px 20px; border-radius: 22px; text-align: center;
         box-shadow: 0 16px 30px rgba(0,0,0,0.25); border: 3px solid #FBBF24; margin-bottom: 16px;
     }}
-    .hero h1 {{ color: #FFFFFF !important; font-size: 58px !important; margin: 0 !important; text-shadow: 0 4px 12px rgba(0,0,0,0.7); }}
-    .hero p {{ color: #FEF3C7 !important; font-size: 21px !important; font-weight: 800 !important; text-shadow: 0 2px 8px rgba(0,0,0,0.7); }}
-    label {{ font-size: 18px !important; font-weight: 800 !important; }}
+    .hero h1 {{ color: #FFFFFF !important; font-size: 58px !important; margin: 0 !important; text-shadow: 0 4px 12px rgba(0,0,0,0.8); }}
+    .hero p {{ color: #FEF3C7 !important; font-size: 21px !important; font-weight: 800 !important; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }}
+    label {{ font-size: 18px !important; font-weight: 800 !important; color: #111827 !important; }}
     div.stButton > button {{ height: 50px !important; font-size: 16px !important; font-weight: 800 !important; border-radius: 12px !important; }}
-    /* برواز كل سطر */
     div[data-testid="stVerticalBlockBorderWrapper"] {{
         border: 2px solid #C7D2FE !important; border-radius: 14px !important;
-        background: #FFFFFF !important; padding: 8px 10px !important; margin-bottom: 8px !important;
+        background: rgba(255,255,255,0.95) !important; padding: 8px 10px !important; margin-bottom: 8px !important;
         box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
     }}
-    .row-num {{ font-weight: 900 !important; color: #7C3AED !important; }}
+    div[data-testid="stForm"] {{ background: rgba(255,255,255,0.95) !important; border-radius: 18px !important; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -103,7 +111,6 @@ with tab1:
     else:
         fab_show = fab[fab["الصنف"] == show_cat]
         st.success(f"بيعرض صنف: {show_cat} - عدد الصفوف: {len(fab_show)}")
-
     st.subheader("الجدول - كل سطر متحدد في برواز لوحده")
     h = st.columns([1.2,1,1,1,1,1,1,1,1.1,0.7,0.7])
     headers = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"]
@@ -111,7 +118,6 @@ with tab1:
         col.markdown(f"**{hh}**")
     st.divider()
     for idx, r in fab_show.iterrows():
-        # كل سطر في برواز
         with st.container(border=True):
             cols = st.columns([1.2,1,1,1,1,1,1,1,1.1,0.7,0.7])
             cols[0].write(str(r["المورد"]))
