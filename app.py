@@ -48,7 +48,57 @@ st.markdown("""
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
 
-# ===== عمود عادي على جنب — مش ثابت، زي ما كان =====
+# ===== نافذة التعديل — بتطلع فوق الصفحة =====
+@st.dialog("تعديل قماش")
+def edit_fab_dialog():
+    fab = load(FAB_FILE, fab_cols)
+    ei = st.session_state.edit_fab
+    if ei not in fab.index:
+        st.warning("السطر ده مش موجود"); return
+    r = fab.loc[ei]
+    st.write(f"بتعدل: {r['الكود']} — {r['الصنف']}")
+    e_sup = st.text_input("المورد", value=str(r["المورد"]))
+    e_code = st.text_input("الكود", value=str(r["الكود"]))
+    e_item = st.text_input("الصنف", value=str(r["الصنف"]))
+    e_color = st.text_input("اللون", value=str(r["اللون"]))
+    e_open = st.number_input("أول المدة", value=float(r["أول المدة"] or 0))
+    e_inc = st.number_input("وارد", value=float(r["وارد"] or 0))
+    e_out = st.number_input("صرف", value=float(r["صرف"] or 0))
+    e_rolls = st.number_input("أتواب", value=float(r["أتواب"] or 0), step=1.0)
+    c1,c2 = st.columns(2)
+    if c1.button("حفظ", use_container_width=True):
+        fab.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_rolls), float(e_open+e_inc-e_out)]
+        save(fab, FAB_FILE); st.session_state.edit_fab = None; st.success("تم التعديل"); st.rerun()
+    if c2.button("إلغاء", use_container_width=True):
+        st.session_state.edit_fab = None; st.rerun()
+
+@st.dialog("تعديل غزل")
+def edit_yarn_dialog():
+    yarn = load(YARN_FILE, yarn_cols)
+    ei = st.session_state.edit_yarn
+    if ei not in yarn.index:
+        st.warning("السطر ده مش موجود"); return
+    r = yarn.loc[ei]
+    st.write(f"بتعدل: {r['الكود']} — {r['الصنف']}")
+    e_sup = st.text_input("المورد", value=str(r["المورد"]))
+    e_code = st.text_input("الكود", value=str(r["الكود"]))
+    e_item = st.text_input("الصنف", value=str(r["الصنف"]))
+    e_color = st.text_input("اللون", value=str(r["اللون"]))
+    e_open = st.number_input("أول المدة", value=float(r["أول المدة"] or 0))
+    e_inc = st.number_input("وارد", value=float(r["وارد"] or 0))
+    e_out = st.number_input("صرف", value=float(r["صرف"] or 0))
+    c1,c2 = st.columns(2)
+    if c1.button("حفظ", use_container_width=True):
+        yarn.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_open+e_inc-e_out)]
+        save(yarn, YARN_FILE); st.session_state.edit_yarn = None; st.success("تم التعديل"); st.rerun()
+    if c2.button("إلغاء", use_container_width=True):
+        st.session_state.edit_yarn = None; st.rerun()
+
+if "edit_fab" in st.session_state and st.session_state.edit_fab is not None:
+    edit_fab_dialog()
+if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None:
+    edit_yarn_dialog()
+
 left, main = st.columns([1, 3])
 
 with left:
@@ -92,18 +142,6 @@ with main:
                 cols[8].write(f"{float(r['آخر المدة']):,.0f}")
                 if cols[9].button("تعديل", key=f"ef_{idx}", use_container_width=True): st.session_state.edit_fab = int(idx); st.rerun()
                 if cols[10].button("حذف", key=f"df_{idx}", use_container_width=True): fab = fab.drop(idx).reset_index(drop=True); save(fab, FAB_FILE); st.success("تم الحذف"); st.rerun()
-        if "edit_fab" in st.session_state and st.session_state.edit_fab is not None and st.session_state.edit_fab in fab.index:
-            ei = st.session_state.edit_fab; r = fab.loc[ei]
-            st.info(f"بتعدل: {r['الكود']} — {r['الصنف']}")
-            with st.form("edit_fab"):
-                ec1,ec2,ec3,ec4 = st.columns(4)
-                e_sup = ec1.text_input("المورد", value=str(r["المورد"])); e_code = ec2.text_input("الكود", value=str(r["الكود"])); e_item = ec3.text_input("الصنف", value=str(r["الصنف"])); e_color = ec4.text_input("اللون", value=str(r["اللون"]))
-                ec5,ec6,ec7,ec8 = st.columns(4)
-                e_open = ec5.number_input("أول المدة", value=float(r["أول المدة"] or 0)); e_inc = ec6.number_input("وارد", value=float(r["وارد"] or 0)); e_out = ec7.number_input("صرف", value=float(r["صرف"] or 0)); e_rolls = ec8.number_input("أتواب", value=float(r["أتواب"] or 0), step=1.0)
-                s1,s2 = st.columns(2)
-                if s1.form_submit_button("حفظ", use_container_width=True):
-                    fab.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_rolls), float(e_open+e_inc-e_out)]; save(fab, FAB_FILE); st.session_state.edit_fab = None; st.success("تم التعديل"); st.rerun()
-                if s2.form_submit_button("إلغاء", use_container_width=True): st.session_state.edit_fab = None; st.rerun()
 
     with tab2:
         st.subheader("إضافة غزل")
@@ -130,18 +168,6 @@ with main:
                 cols[7].write(f"{float(r['آخر المدة']):,.0f}")
                 if cols[8].button("تعديل", key=f"ey_{idx}", use_container_width=True): st.session_state.edit_yarn = int(idx); st.rerun()
                 if cols[9].button("حذف", key=f"dy_{idx}", use_container_width=True): yarn = yarn.drop(idx).reset_index(drop=True); save(yarn, YARN_FILE); st.success("تم الحذف"); st.rerun()
-        if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None and st.session_state.edit_yarn in yarn.index:
-            ei = st.session_state.edit_yarn; r = yarn.loc[ei]
-            st.info(f"بتعدل: {r['الكود']} — {r['الصنف']}")
-            with st.form("edit_yarn"):
-                ec1,ec2,ec3,ec4 = st.columns(4)
-                e_sup = ec1.text_input("المورد", value=str(r["المورد"])); e_code = ec2.text_input("الكود", value=str(r["الكود"])); e_item = ec3.text_input("الصنف", value=str(r["الصنف"])); e_color = ec4.text_input("اللون", value=str(r["اللون"]))
-                ec5,ec6,ec7 = st.columns(3)
-                e_open = ec5.number_input("أول المدة", value=float(r["أول المدة"] or 0)); e_inc = ec6.number_input("وارد", value=float(r["وارد"] or 0)); e_out = ec7.number_input("صرف", value=float(r["صرف"] or 0))
-                s1,s2 = st.columns(2)
-                if s1.form_submit_button("حفظ", use_container_width=True):
-                    yarn.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_open+e_inc-e_out)]; save(yarn, YARN_FILE); st.session_state.edit_yarn = None; st.success("تم التعديل"); st.rerun()
-                if s2.form_submit_button("إلغاء", use_container_width=True): st.session_state.edit_yarn = None; st.rerun()
 
     with tab3:
         st.subheader("تقارير المصنع")
