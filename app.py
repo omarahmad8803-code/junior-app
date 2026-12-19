@@ -4,62 +4,64 @@ import os
 
 st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
 
-# ============ شكل خيالي + كلام واضح جدا ============
+# ============ شكل جامد يبهر الناس ============
 st.markdown("""
 <style>
-    /* اجبار الخلفية بيضا والكلام اسود */
-    .stApp { background-color: #F8FAFC !important; }
-    h1, h2, h3, p, label, span, div { color: #111827 !important; }
-    .main-title {
-        text-align: center; font-size: 52px; font-weight: 900;
-        color: #7C3AED !important; margin-bottom: 0px; line-height: 1.1;
+    .stApp { background-color: #F1F5F9 !important; }
+    /* البانر اللي فوق */
+    .hero {
+        background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 45%, #DB2777 100%);
+        padding: 28px 28px 24px 28px; border-radius: 24px;
+        box-shadow: 0 12px 32px rgba(124,58,237,0.35);
+        margin-bottom: 18px; text-align: center;
     }
-    .subtitle { text-align: center; color: #374151 !important; font-size: 20px; font-weight: 600; }
-    /* الكارت الابيض */
+    .hero h1 { color: #FFFFFF !important; font-size: 56px !important; font-weight: 900 !important; margin: 0px !important; line-height: 1.05; }
+    .hero p { color: #EDE9FE !important; font-size: 20px !important; font-weight: 600 !important; margin: 8px 0 0 0 !important; }
+    .hero .badge {
+        display: inline-block; background: rgba(255,255,255,0.22); color: #fff !important;
+        padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; margin-top: 12px;
+    }
+    /* كروت الارقام */
+    .kpi-row { display: flex; gap: 14px; margin-bottom: 18px; }
+    .kpi {
+        flex: 1; background: #fff; border-radius: 18px; padding: 18px 20px;
+        box-shadow: 0 6px 22px rgba(0,0,0,0.08); border-top: 6px solid #7C3AED; text-align: center;
+    }
+    .kpi .num { font-size: 32px; font-weight: 900; color: #111827 !important; }
+    .kpi .lbl { font-size: 16px; font-weight: 800; color: #4B5563 !important; }
+    /* الفورم */
     div[data-testid="stForm"] {
-        background: #FFFFFF !important; padding: 26px; border-radius: 18px;
-        box-shadow: 0 6px 24px rgba(0,0,0,0.10); border: 2px solid #E5E7EB;
+        background: #FFFFFF !important; padding: 26px; border-radius: 20px;
+        box-shadow: 0 8px 28px rgba(0,0,0,0.09); border: 1px solid #E5E7EB;
     }
-    /* كل الليبلز اسود كبير */
+    h2, h3 { color: #111827 !important; font-weight: 900 !important; }
     label { font-size: 18px !important; font-weight: 800 !important; color: #111827 !important; }
-    /* الخانات بيضا والكلام اسود */
-    input, textarea, select {
-        background-color: #FFFFFF !important; color: #111827 !important;
+    input, textarea {
+        background: #FFFFFF !important; color: #111827 !important;
         font-size: 18px !important; font-weight: 600 !important;
         border: 2px solid #D1D5DB !important; border-radius: 10px !important;
     }
-    div[data-testid="stNumberInput"] input { color: #111827 !important; background: #FFFFFF !important; }
-    div[data-testid="stTextInput"] input { color: #111827 !important; background: #FFFFFF !important; }
-    div[data-testid="stSelectbox"] div { color: #111827 !important; }
+    div[data-testid="stSelectbox"] div { color: #111827 !important; font-weight: 600 !important; }
     /* الزرار */
     div.stButton > button {
-        border-radius: 12px !important; font-weight: 800 !important; font-size: 18px !important;
-        height: 52px !important; border: none !important;
-        background: #7C3AED !important; color: #FFFFFF !important;
+        border-radius: 14px !important; font-weight: 900 !important; font-size: 18px !important;
+        height: 54px !important; border: none !important;
+        background: linear-gradient(90deg, #7C3AED, #DB2777) !important; color: #fff !important;
+        box-shadow: 0 6px 18px rgba(219,39,119,0.35) !important;
     }
-    div.stButton > button:hover { background: #6D28D9 !important; color: #FFFFFF !important; }
-    /* زرار الحذف احمر */
-    div.stButton > button[kind="secondary"] { background: #DC2626 !important; }
-    /* التبويبات */
-    div[data-testid="stTabs"] button { font-size: 19px !important; font-weight: 800 !important; color: #111827 !important; }
-    div[data-testid="stTabs"] button[aria-selected="true"] { color: #7C3AED !important; border-bottom: 4px solid #7C3AED !important; }
-    /* الكروت */
-    div[data-testid="stMetric"] {
-        background: #FFFFFF !important; padding: 18px; border-radius: 16px;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.08); border: 2px solid #E5E7EB;
-    }
+    div.stButton > button:hover { transform: scale(1.02); }
+    div[data-testid="stTabs"] button { font-size: 19px !important; font-weight: 900 !important; color: #111827 !important; }
+    div[data-testid="stTabs"] button[aria-selected="true"] { color: #7C3AED !important; }
+    div[data-testid="stMetric"] { background: #fff !important; border-radius: 16px; border: 2px solid #E5E7EB; }
     div[data-testid="stMetric"] label, div[data-testid="stMetric"] div { color: #111827 !important; }
     .info-box {
         background: #FEF3C7 !important; border-right: 6px solid #F59E0B;
         padding: 14px 16px; border-radius: 12px; font-weight: 800 !important;
         color: #111827 !important; font-size: 18px;
     }
+    .section-title { font-size: 24px; font-weight: 900; color: #111827 !important; margin: 10px 0; }
 </style>
 """, unsafe_allow_html=True)
-
-st.markdown('<div class="main-title">👶 JUNIOR</div>', unsafe_allow_html=True)
-st.markdown('<div class="subtitle">مصنع ملابس أطفالي • البرنامج بيشتغل عند الكل في نفس الوقت</div>', unsafe_allow_html=True)
-st.markdown("---")
 
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
@@ -90,10 +92,30 @@ def get_cats(df):
     cats = [str(x).strip() for x in df["الصنف"].dropna().unique().tolist()]
     return sorted([c for c in cats if c != ""])
 
+# بيانات للبانر
+_fab0 = load(FAB_FILE, fab_cols)
+_yarn0 = load(YARN_FILE, yarn_cols)
+_tf = _fab0["آخر المدة"].sum() if not _fab0.empty else 0
+_tr = _fab0["أتواب"].sum() if not _fab0.empty else 0
+_ty = _yarn0["آخر المدة"].sum() if not _yarn0.empty else 0
+
+st.markdown(f"""
+<div class="hero">
+    <h1>👶 JUNIOR</h1>
+    <p>مصنع ملابس أطفالي • نظام المخازن الذكي</p>
+    <div class="badge">✨ البرنامج بيشتغل عند الكل في نفس الوقت</div>
+</div>
+<div class="kpi-row">
+    <div class="kpi"><div class="num">🧵 {tf:,.0f} متر</div><div class="lbl">إجمالي القماش</div></div>
+    <div class="kpi"><div class="num">📦 {tr:,.0f} توب</div><div class="lbl">إجمالي الأتواب</div></div>
+    <div class="kpi"><div class="num">🧶 {ty:,.0f} كيلو</div><div class="lbl">إجمالي الغزل</div></div>
+</div>
+""".replace("{tf}", f"{_tf:,.0f}").replace("{tr}", f"{_tr:,.0f}").replace("{ty}", f"{_ty:,.0f}"), unsafe_allow_html=True)
+
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
 with tab1:
-    st.subheader("🧵 أرصدة قماش")
+    st.markdown('<div class="section-title">🧵 أرصدة قماش</div>', unsafe_allow_html=True)
     fab = load(FAB_FILE, fab_cols)
     cats = get_cats(fab)
     cat_options = cats + ["+ صنف جديد ..."]
@@ -126,7 +148,7 @@ with tab1:
                 st.warning("اكمل المورد والكود والصنف")
     st.dataframe(fab, use_container_width=True)
     if not fab.empty:
-        st.subheader("✏️ تعديل / 🗑️ حذف - قماش")
+        st.markdown('<div class="section-title">✏️ تعديل / 🗑️ حذف - قماش</div>', unsafe_allow_html=True)
         idx = st.selectbox("اختار الصنف اللي هتعدله او تحذفه", fab.index.tolist(), format_func=lambda i: f"{fab.loc[i,'الكود']} - {fab.loc[i,'الصنف']} - {fab.loc[i,'اللون']}", key="sel_fab")
         e1, e2 = st.columns(2)
         with e1:
@@ -175,7 +197,7 @@ with tab1:
                     st.rerun()
 
 with tab2:
-    st.subheader("🧶 أرصدة غزل")
+    st.markdown('<div class="section-title">🧶 أرصدة غزل</div>', unsafe_allow_html=True)
     yarn = load(YARN_FILE, yarn_cols)
     cats_y = get_cats(yarn)
     cat_options_y = cats_y + ["+ صنف جديد ..."]
@@ -207,7 +229,7 @@ with tab2:
                 st.warning("اكمل المورد والكود والصنف")
     st.dataframe(yarn, use_container_width=True)
     if not yarn.empty:
-        st.subheader("✏️ تعديل / 🗑️ حذف - غزل")
+        st.markdown('<div class="section-title">✏️ تعديل / 🗑️ حذف - غزل</div>', unsafe_allow_html=True)
         idx = st.selectbox("اختار الصف للتعديل او الحذف - غزل", yarn.index.tolist(), format_func=lambda i: f"{yarn.loc[i,'الكود']} - {yarn.loc[i,'الصنف']} - {yarn.loc[i,'اللون']}", key="del_yarn")
         e1, e2 = st.columns(2)
         with e1:
@@ -255,7 +277,7 @@ with tab2:
                     st.rerun()
 
 with tab3:
-    st.subheader("📊 تقارير المصنع")
+    st.markdown('<div class="section-title">📊 تقارير المصنع</div>', unsafe_allow_html=True)
     fab = load(FAB_FILE, fab_cols)
     yarn = load(YARN_FILE, yarn_cols)
     total_fab = fab["آخر المدة"].sum() if not fab.empty else 0
