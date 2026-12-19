@@ -35,6 +35,13 @@ def get_works(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
+    /* ===== إخفاء الكلام الإنجليش اللي بيظهر وانت بتكتب ===== */
+    [data-testid="InputInstructions"], [data-testid="stInputInstructions"],
+    div[data-testid="stTextInput"] small, div[data-testid="stNumberInput"] small,
+    div[data-testid="stTextInput"] > div > div:last-child,
+    div[data-testid="stNumberInput"] > div > div:last-child {
+        display: none !important; visibility: hidden !important; height: 0 !important;
+    }
     .junior-card {
         background: linear-gradient(180deg, #0F766E 0%, #14B8A6 45%, #FFF1E6 100%);
         border-radius: 24px; padding: 18px 14px 14px 14px;
@@ -198,28 +205,19 @@ with main:
                 cols[7].write(f"{float(r['آخر المدة']):,.0f}")
                 if cols[8].button("تعديل", key=f"ey_{idx}", use_container_width=True): st.session_state.edit_yarn = int(idx); st.rerun()
                 if cols[9].button("حذف", key=f"dy_{idx}", use_container_width=True): yarn = yarn.drop(idx).reset_index(drop=True); save(yarn, YARN_FILE); st.success("تم الحذف"); st.rerun()
-    # ===== تاب الورش الجديد =====
     with tab3:
         st.subheader("إضافة ورشة")
         work = load(WORK_FILE, work_cols)
-        # صفحات الورش جنب بعض — لو عندك ورش كتير، كل ورشة صفحة لوحدها
         works_list = get_works(work)
-        if works_list:
-            w_tabs = st.tabs(["كل الورش"] + works_list)
+        if works_list: w_tabs = st.tabs(["كل الورش"] + works_list)
         else:
-            w_tabs = [st.container()]
-            w_tabs[0].write("لسه مفيش ورش — ضيف أول ورشة تحت")
-        # صفحة كل الورش
+            w_tabs = [st.container()]; w_tabs[0].write("لسه مفيش ورش — ضيف أول ورشة تحت")
         with w_tabs[0]:
             with st.container(border=True):
                 c1,c2,c3 = st.columns(3)
-                w_name = c1.text_input("اسم الورشة", key="w_name", placeholder="")
-                w_item = c2.text_input("الصنف", key="w_item", placeholder="")
-                w_color = c3.text_input("اللون", key="w_color", placeholder="")
+                w_name = c1.text_input("اسم الورشة", key="w_name", placeholder=""); w_item = c2.text_input("الصنف", key="w_item", placeholder=""); w_color = c3.text_input("اللون", key="w_color", placeholder="")
                 c4,c5,c6 = st.columns(3)
-                w_sent = c4.number_input("الكمية المرسلة", value=0.0, key="w_sent")
-                w_rec = c5.number_input("الكمية المستلمة", value=0.0, key="w_rec")
-                w_notes = c6.text_input("ملاحظات", key="w_notes", placeholder="")
+                w_sent = c4.number_input("الكمية المرسلة", value=0.0, key="w_sent"); w_rec = c5.number_input("الكمية المستلمة", value=0.0, key="w_rec"); w_notes = c6.text_input("ملاحظات", key="w_notes", placeholder="")
                 st.info(f"الإجمالي اللي لسه عند الورشة = {w_sent - w_rec:,.0f}")
                 if st.button("إضافة للورشة", use_container_width=True, key="w_add"):
                     if w_name and w_item:
@@ -227,7 +225,6 @@ with main:
                         new = pd.DataFrame([[w_name,w_item,w_color,w_sent,w_rec,total,w_notes]], columns=work_cols)
                         work = pd.concat([work, new], ignore_index=True); save(work, WORK_FILE); st.success("تمت الإضافة للورشة"); st.rerun()
                     else: st.warning("اكمل اسم الورشة والصنف")
-            # فلتر
             fw = st.selectbox("اختار الورشة — ابحث هنا", ["الكل"] + works_list, key="w_filter")
             work_show = work if fw == "الكل" else work[work["اسم الورشة"] == fw]
             k1,k2,k3 = st.columns(3)
@@ -242,11 +239,9 @@ with main:
                     cols[6].write(str(r["ملاحظات"] or ""))
                     if cols[7].button("تعديل", key=f"ew_{idx}", use_container_width=True): st.session_state.edit_work = int(idx); st.rerun()
                     if cols[8].button("حذف", key=f"dw_{idx}", use_container_width=True): work = work.drop(idx).reset_index(drop=True); save(work, WORK_FILE); st.success("تم الحذف"); st.rerun()
-        # صفحة لكل ورشة لوحدها
         for wi, wname in enumerate(works_list):
             with w_tabs[wi+1]:
-                st.write(f"ورشة: {wname}")
-                w_df = work[work["اسم الورشة"] == wname]
+                st.write(f"ورشة: {wname}"); w_df = work[work["اسم الورشة"] == wname]
                 k1,k2,k3 = st.columns(3)
                 k1.metric("مرسل", f"{w_df['الكمية المرسلة'].sum():,.0f}"); k2.metric("مستلم", f"{w_df['الكمية المستلمة'].sum():,.0f}"); k3.metric("لسه عنده", f"{w_df['الإجمالي'].sum():,.0f}")
                 st.dataframe(w_df, use_container_width=True)
