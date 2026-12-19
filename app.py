@@ -25,15 +25,16 @@ def load(path, cols):
         except: return pd.DataFrame(columns=cols)
     return pd.DataFrame(columns=cols)
 def save(df, path): df.to_csv(path, index=False)
-def search_filter(df, query, cols_to_search):
-    if not query or not query.strip(): return df
-    q = query.strip()
-    mask = pd.Series([False]*len(df), index=df.index)
-    for col in cols_to_search:
-        if col in df.columns: mask = mask | df[col].astype(str).str.contains(q, na=False)
-    return df[mask]
+def get_cats(df):
+    if df.empty or "الصنف" not in df.columns: return []
+    return sorted([str(x).strip() for x in df["الصنف"].dropna().unique().tolist() if str(x).strip() != ""])
+def get_sups(df):
+    if df.empty or "المورد" not in df.columns: return []
+    return sorted([str(x).strip() for x in df["المورد"].dropna().unique().tolist() if str(x).strip() != ""])
+def get_works(df):
+    if df.empty or "اسم الورشة" not in df.columns: return []
+    return sorted([str(x).strip() for x in df["اسم الورشة"].dropna().unique().tolist() if str(x).strip() != ""])
 
-# العناوين — بيضا باينة على أخضر
 def header_row(titles, widths):
     cols = st.columns(widths)
     for c, t in zip(cols, titles):
@@ -43,20 +44,9 @@ st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
     [data-testid="InputInstructions"] { display: none !important; }
-    /* العناوين — أبيض على أخضر، باين */
-    .head-cell {
-        background: #0F766E !important; color: white !important;
-        font-weight: 900 !important; font-size: 16px !important;
-        padding: 10px 2px !important; border-radius: 10px !important;
-        text-align: center !important; white-space: nowrap !important;
-    }
+    .head-cell { background: #0F766E !important; color: white !important; font-weight: 900 !important; font-size: 16px !important; padding: 10px 2px !important; border-radius: 10px !important; text-align: center !important; white-space: nowrap !important; }
     .head-cell * { color: white !important; }
-    /* الخلية — الكلام كامل مش مقصوص */
-    .cell-box {
-        font-size: 16px !important; font-weight: 800 !important; color: #111111 !important;
-        text-align: center !important; word-break: break-word !important; white-space: normal !important;
-        line-height: 1.4 !important; padding: 6px 1px !important;
-    }
+    .cell-box { font-size: 16px !important; font-weight: 800 !important; color: #111111 !important; text-align: center !important; word-break: break-word !important; white-space: normal !important; line-height: 1.4 !important; padding: 6px 1px !important; }
     .junior-card { background: linear-gradient(180deg, #0F766E 0%, #14B8A6 45%, #FFF1E6 100%); border-radius: 24px; padding: 18px 14px 14px 14px; box-shadow: 0 12px 30px rgba(15,118,110,0.25); text-align: center; overflow: hidden; }
     .junior-card h1 { color: white !important; font-size: 38px !important; letter-spacing: 4px !important; margin: 0 !important; }
     .junior-card .sub { color: white !important; font-size: 16px !important; font-weight: 800 !important; background: rgba(255,255,255,0.22); border-radius: 999px; padding: 6px 10px; display: inline-block; margin: 10px 0 14px 0; }
@@ -70,6 +60,16 @@ st.markdown("""
     div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 15px !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
     input, textarea { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
+    /* قايمة الاختيار — بيضا والكلام أسود باين */
+    [data-testid="stSelectbox"] { background: white !important; }
+    [data-testid="stSelectbox"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="select"] { background: white !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
+    [data-baseweb="select"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="popover"] { background: white !important; }
+    [data-baseweb="popover"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="menu"] { background: white !important; }
+    [data-baseweb="menu"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [role="option"] { color: black !important; background: white !important; }
     div[data-testid="stDialog"] { background: white !important; }
     div[data-testid="stDialog"] * { color: black !important; }
 </style>
@@ -170,9 +170,14 @@ with main:
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,float(rolls),float(ending)]], columns=fab_cols)
                     fab = pd.concat([fab, new], ignore_index=True); save(fab, FAB_FILE); st.success("تمت الإضافة"); st.rerun()
                 else: st.warning("اكمل المورد والكود والصنف")
-        # شريط البحث رجع — خانة بيضا كبيرة
-        q1 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_fab", placeholder="اكتب هنا للبحث...")
-        fab_show = search_filter(fab, q1, ["الصنف","الكود","المورد","اللون"])
+        # ===== البحث — اختار منها =====
+        s1,s2 = st.columns(2)
+        cats = get_cats(fab); sups = get_sups(fab)
+        sel_cat = s1.selectbox("اختار الصنف — اختار منها", ["الكل"] + cats, key="f_cat")
+        sel_sup = s2.selectbox("اختار المورد — اختار منها", ["الكل"] + sups, key="f_sup_f")
+        fab_show = fab.copy()
+        if sel_cat != "الكل": fab_show = fab_show[fab_show["الصنف"] == sel_cat]
+        if sel_sup != "الكل": fab_show = fab_show[fab_show["المورد"] == sel_sup]
         st.divider()
         FAB_W = [1.1,1.3,1.0,1.4,1.2,0.9,0.9,0.9,1.2,0.8,0.8]
         header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"], FAB_W)
@@ -198,8 +203,13 @@ with main:
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,ending]], columns=yarn_cols)
                     yarn = pd.concat([yarn, new], ignore_index=True); save(yarn, YARN_FILE); st.success("تمت الإضافة"); st.rerun()
                 else: st.warning("اكمل المورد والكود والصنف")
-        q2 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_yarn", placeholder="اكتب هنا للبحث...")
-        yarn_show = search_filter(yarn, q2, ["الصنف","الكود","المورد","اللون"])
+        s1,s2 = st.columns(2)
+        cats_y = get_cats(yarn); sups_y = get_sups(yarn)
+        sel_cat_y = s1.selectbox("اختار الصنف — اختار منها", ["الكل"] + cats_y, key="y_cat")
+        sel_sup_y = s2.selectbox("اختار المورد — اختار منها", ["الكل"] + sups_y, key="y_sup_f")
+        yarn_show = yarn.copy()
+        if sel_cat_y != "الكل": yarn_show = yarn_show[yarn_show["الصنف"] == sel_cat_y]
+        if sel_sup_y != "الكل": yarn_show = yarn_show[yarn_show["المورد"] == sel_sup_y]
         st.divider()
         YARN_W = [1.1,1.3,1.0,1.4,1.2,0.9,0.9,1.2,0.8,0.8]
         header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة","تعديل","حذف"], YARN_W)
@@ -226,8 +236,13 @@ with main:
                     new = pd.DataFrame([[w_name,w_item,w_color,w_sent,w_rec,total,w_notes]], columns=work_cols)
                     work = pd.concat([work, new], ignore_index=True); save(work, WORK_FILE); st.success("تمت الإضافة للورشة"); st.rerun()
                 else: st.warning("اكمل اسم الورشة والصنف")
-        q3 = st.text_input("🔍 ابحث هنا — اكتب اسم الورشة أو الصنف", key="search_work", placeholder="اكتب هنا للبحث...")
-        work_show = search_filter(work, q3, ["اسم الورشة","الصنف","اللون"])
+        s1,s2 = st.columns(2)
+        works_list = get_works(work); cats_w = get_cats(work)
+        sel_work = s1.selectbox("اختار الورشة — اختار منها", ["الكل"] + works_list, key="w_filt")
+        sel_cat_w = s2.selectbox("اختار الصنف — اختار منها", ["الكل"] + cats_w, key="w_cat")
+        work_show = work.copy()
+        if sel_work != "الكل": work_show = work_show[work_show["اسم الورشة"] == sel_work]
+        if sel_cat_w != "الكل": work_show = work_show[work_show["الصنف"] == sel_cat_w]
         k1,k2,k3 = st.columns(3)
         k1.metric("إجمالي مرسل", fmt(work_show['الكمية المرسلة'].sum() if not work_show.empty else 0))
         k2.metric("إجمالي مستلم", fmt(work_show['الكمية المستلمة'].sum() if not work_show.empty else 0))
@@ -246,10 +261,16 @@ with main:
     with tab4:
         st.subheader("تقارير المصنع")
         fab = load(FAB_FILE, fab_cols); yarn = load(YARN_FILE, yarn_cols); work = load(WORK_FILE, work_cols)
-        q4 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو المورد أو الورشة", key="search_rep", placeholder="اكتب هنا للبحث...")
-        f = search_filter(fab, q4, ["الصنف","المورد","الكود"])
-        y = search_filter(yarn, q4, ["الصنف","المورد","الكود"])
-        w = search_filter(work, q4, ["الصنف","اسم الورشة"])
+        r1,r2 = st.columns(2)
+        all_cats = sorted(list(set(get_cats(fab)+get_cats(yarn)+get_cats(work))))
+        all_sups = sorted(list(set(get_sups(fab)+get_sups(yarn)+get_works(work))))
+        rcat = r1.selectbox("اختار الصنف — اختار منها", ["الكل"]+all_cats, key="rep_cat")
+        rsup = r2.selectbox("اختار المورد / الورشة — اختار منها", ["الكل"]+all_sups, key="rep_sup")
+        f = fab.copy(); y = yarn.copy(); w = work.copy()
+        if rcat != "الكل":
+            f = f[f["الصنف"]==rcat] if not f.empty else f; y = y[y["الصنف"]==rcat] if not y.empty else y; w = w[w["الصنف"]==rcat] if not w.empty else w
+        if rsup != "الكل":
+            f = f[f["المورد"]==rsup] if not f.empty else f; y = y[y["المورد"]==rsup] if not y.empty else y; w = w[w["اسم الورشة"]==rsup] if not w.empty else w
         k1,k2,k3,k4 = st.columns(4)
         k1.metric("قماش", f"{fmt(f['آخر المدة'].sum() if not f.empty else 0)} متر")
         k2.metric("أتواب", fmt(f['أتواب'].sum() if not f.empty else 0))
