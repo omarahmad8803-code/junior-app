@@ -30,15 +30,6 @@ def get_sups(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
-    div[data-testid="stMainBlockContainer"] > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child {
-        position: fixed !important; left: 0 !important; top: 0 !important;
-        width: 24% !important; height: 100vh !important; z-index: 999 !important;
-        overflow-y: auto !important; background: #FFF8F0 !important;
-        padding: 16px 12px !important; border-right: 2px solid #FFD6C2 !important;
-    }
-    div[data-testid="stMainBlockContainer"] > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:last-child {
-        margin-left: 25% !important; width: 75% !important;
-    }
     h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; text-align: center !important; }
     p, label, span, div { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
     div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; }
@@ -55,7 +46,6 @@ st.markdown("""
     [data-baseweb="popover"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="menu"] { background: white !important; }
     [data-baseweb="menu"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [role="option"] { color: black !important; background: white !important; }
     [data-testid="stDataFrame"] * { color: black !important; }
     div[data-testid="stDialog"] { background: white !important; }
     div[data-testid="stDialog"] * { color: black !important; }
@@ -115,7 +105,8 @@ if "edit_fab" in st.session_state and st.session_state.edit_fab is not None:
 if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None:
     edit_yarn_dialog()
 
-left, main = st.columns([1, 3])
+# ===== عمود الصورة في الجنب — على اليمين، والشغل على الشمال =====
+main, left = st.columns([3, 1])
 with left:
     with st.container(border=True):
         st.markdown("<h1 style='color:#0F766E !important;'>JUNIOR</h1>", unsafe_allow_html=True)
@@ -132,7 +123,6 @@ with main:
     with tab1:
         st.subheader("إضافة قماش")
         fab = load(FAB_FILE, fab_cols)
-        # من غير فورم — عشان كلام Press Enter ميظهرش
         with st.container(border=True):
             c1,c2,c3,c4 = st.columns(4)
             sup = c1.text_input("المورد", key="f_sup", placeholder="")
