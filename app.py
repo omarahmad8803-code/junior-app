@@ -4,57 +4,70 @@ import os
 
 st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
 
-st.markdown("""
+# صورة اطفال لابسين لبس ملون - من Unsplash
+KIDS_IMG = "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=1600&auto=format&fit=crop"
+KIDS_IMG2 = "https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?q=80&w=1600&auto=format&fit=crop"
+
+st.markdown(f"""
 <style>
-    .stApp { background-color: #F1F5F9 !important; }
-    .hero {
-        background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 45%, #DB2777 100%);
-        padding: 28px 28px 24px 28px; border-radius: 24px;
-        box-shadow: 0 12px 32px rgba(124,58,237,0.35);
-        margin-bottom: 18px; text-align: center;
-    }
-    .hero h1 { color: #FFFFFF !important; font-size: 56px !important; font-weight: 900 !important; margin: 0px !important; line-height: 1.05; }
-    .hero p { color: #EDE9FE !important; font-size: 20px !important; font-weight: 600 !important; margin: 8px 0 0 0 !important; }
-    .hero .badge {
-        display: inline-block; background: rgba(255,255,255,0.22); color: #fff !important;
-        padding: 6px 16px; border-radius: 999px; font-size: 15px; font-weight: 800; margin-top: 12px;
-    }
-    .kpi-row { display: flex; gap: 14px; margin-bottom: 18px; }
-    .kpi {
+    .stApp {{ background-color: #FFF7FB !important; }}
+    /* البانر بصورة اطفال */
+    .hero {{
+        background-image: linear-gradient(rgba(76,29,149,0.75), rgba(219,39,119,0.75)), url('{KIDS_IMG}');
+        background-size: cover; background-position: center 30%;
+        padding: 42px 24px 36px 24px; border-radius: 26px;
+        box-shadow: 0 14px 34px rgba(124,58,237,0.35);
+        margin-bottom: 18px; text-align: center; min-height: 220px;
+    }}
+    .hero h1 {{ color: #FFFFFF !important; font-size: 62px !important; font-weight: 900 !important; margin: 0px !important; text-shadow: 0 3px 12px rgba(0,0,0,0.4); }}
+    .hero p {{ color: #FFFFFF !important; font-size: 22px !important; font-weight: 700 !important; margin: 10px 0 0 0 !important; text-shadow: 0 2px 8px rgba(0,0,0,0.4); }}
+    .hero .badge {{
+        display: inline-block; background: #FFFFFF; color: #7C3AED !important;
+        padding: 8px 20px; border-radius: 999px; font-size: 16px; font-weight: 900; margin-top: 14px;
+    }}
+    .kpi-row {{ display: flex; gap: 14px; margin-bottom: 18px; }}
+    .kpi {{
         flex: 1; background: #fff; border-radius: 18px; padding: 18px 20px;
-        box-shadow: 0 6px 22px rgba(0,0,0,0.08); border-top: 6px solid #7C3AED; text-align: center;
-    }
-    .kpi .num { font-size: 32px; font-weight: 900; color: #111827 !important; }
-    .kpi .lbl { font-size: 16px; font-weight: 800; color: #4B5563 !important; }
-    div[data-testid="stForm"] {
+        box-shadow: 0 6px 22px rgba(0,0,0,0.08); border-top: 6px solid #EC4899; text-align: center;
+    }}
+    .kpi .num {{ font-size: 32px; font-weight: 900; color: #111827 !important; }}
+    .kpi .lbl {{ font-size: 16px; font-weight: 800; color: #4B5563 !important; }}
+    div[data-testid="stForm"] {{
         background: #FFFFFF !important; padding: 26px; border-radius: 20px;
-        box-shadow: 0 8px 28px rgba(0,0,0,0.09); border: 1px solid #E5E7EB;
-    }
-    h2, h3 { color: #111827 !important; font-weight: 900 !important; }
-    label { font-size: 18px !important; font-weight: 800 !important; color: #111827 !important; }
-    input, textarea {
+        box-shadow: 0 8px 28px rgba(0,0,0,0.09); border: 1px solid #FBCFE8;
+    }}
+    h2, h3 {{ color: #111827 !important; font-weight: 900 !important; }}
+    label {{ font-size: 18px !important; font-weight: 800 !important; color: #111827 !important; }}
+    input, textarea {{
         background: #FFFFFF !important; color: #111827 !important;
         font-size: 18px !important; font-weight: 600 !important;
         border: 2px solid #D1D5DB !important; border-radius: 10px !important;
-    }
-    div[data-testid="stSelectbox"] div { color: #111827 !important; font-weight: 600 !important; }
-    div.stButton > button {
+    }}
+    div[data-testid="stSelectbox"] div {{ color: #111827 !important; font-weight: 600 !important; }}
+    div.stButton > button {{
         border-radius: 14px !important; font-weight: 900 !important; font-size: 18px !important;
         height: 54px !important; border: none !important;
         background: linear-gradient(90deg, #7C3AED, #DB2777) !important; color: #fff !important;
         box-shadow: 0 6px 18px rgba(219,39,119,0.35) !important;
-    }
-    div.stButton > button:hover { transform: scale(1.02); }
-    div[data-testid="stTabs"] button { font-size: 19px !important; font-weight: 900 !important; color: #111827 !important; }
-    div[data-testid="stTabs"] button[aria-selected="true"] { color: #7C3AED !important; }
-    div[data-testid="stMetric"] { background: #fff !important; border-radius: 16px; border: 2px solid #E5E7EB; }
-    div[data-testid="stMetric"] label, div[data-testid="stMetric"] div { color: #111827 !important; }
-    .info-box {
+    }}
+    div.stButton > button:hover {{ transform: scale(1.02); }}
+    div[data-testid="stTabs"] button {{ font-size: 19px !important; font-weight: 900 !important; color: #111827 !important; }}
+    div[data-testid="stTabs"] button[aria-selected="true"] {{ color: #DB2777 !important; }}
+    div[data-testid="stMetric"] {{ background: #fff !important; border-radius: 16px; border: 2px solid #E5E7EB; }}
+    div[data-testid="stMetric"] label, div[data-testid="stMetric"] div {{ color: #111827 !important; }}
+    .info-box {{
         background: #FEF3C7 !important; border-right: 6px solid #F59E0B;
         padding: 14px 16px; border-radius: 12px; font-weight: 800 !important;
         color: #111827 !important; font-size: 18px;
-    }
-    .section-title { font-size: 24px; font-weight: 900; color: #111827 !important; margin: 10px 0; }
+    }}
+    .section-title {{ font-size: 24px; font-weight: 900; color: #111827 !important; margin: 10px 0; }}
+    .kids-strip {{
+        background-image: linear-gradient(rgba(255,255,255,0.85), rgba(255,255,255,0.85)), url('{KIDS_IMG2}');
+        background-size: cover; background-position: center;
+        padding: 16px; border-radius: 16px; text-align: center;
+        font-weight: 900; color: #7C3AED !important; font-size: 20px; margin-bottom: 16px;
+        border: 2px dashed #F9A8D4;
+    }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -96,7 +109,8 @@ s_fab = f"{total_fab0:,.0f}"
 s_rolls = f"{total_rolls0:,.0f}"
 s_yarn = f"{total_yarn0:,.0f}"
 
-st.markdown("<div class='hero'><h1>👶 JUNIOR</h1><p>مصنع ملابس أطفالي • نظام المخازن الذكي</p><div class='badge'>✨ البرنامج بيشتغل عند الكل في نفس الوقت</div></div>", unsafe_allow_html=True)
+st.markdown("<div class='hero'><h1>👶 JUNIOR</h1><p>مصنع ملابس أطفالي • نظام المخازن الذكي</p><div class='badge'>👧🧒 لبس أطفال يفرح • جودة تستاهل ولادنا</div></div>", unsafe_allow_html=True)
+st.markdown("<div class='kids-strip'>🌈 أولاد وبنات • لبس العيد • لبس المدارس • لبس كل يوم 💖</div>", unsafe_allow_html=True)
 st.markdown("<div class='kpi-row'><div class='kpi'><div class='num'>🧵 " + s_fab + " متر</div><div class='lbl'>إجمالي القماش</div></div><div class='kpi'><div class='num'>📦 " + s_rolls + " توب</div><div class='lbl'>إجمالي الأتواب</div></div><div class='kpi'><div class='num'>🧶 " + s_yarn + " كيلو</div><div class='lbl'>إجمالي الغزل</div></div></div>", unsafe_allow_html=True)
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
