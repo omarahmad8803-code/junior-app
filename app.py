@@ -1,37 +1,49 @@
 import streamlit as st
 import pandas as pd
 import os
-st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
+st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶", initial_sidebar_state="expanded")
 
-# صورة اطفال لابسين هدوم - هتبقى في كل الصفحة
-KIDS_IMG = "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=1800&auto=format&fit=crop"
+# صور اطفال كتير لابسين
+KIDS_MAIN = "https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=1800&auto=format&fit=crop"
+KIDS_SIDE = "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=800&auto=format&fit=crop"
+KIDS_BG = "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?q=80&w=1800&auto=format&fit=crop"
 
 st.markdown(f"""
 <style>
-    /* الخلفية كلها صورة اطفال + طبقة بيضا شفافة عشان الكلام يبان */
     .stApp {{
-        background-image: linear-gradient(rgba(255,255,255,0.88), rgba(255,255,255,0.92)), url('{KIDS_IMG}') !important;
-        background-size: cover !important;
-        background-position: center !important;
-        background-attachment: fixed !important;
-        background-repeat: no-repeat !important;
+        background-image: linear-gradient(rgba(255,255,255,0.86), rgba(255,255,255,0.90)), url('{KIDS_BG}') !important;
+        background-size: cover !important; background-attachment: fixed !important; background-position: center !important;
     }}
-    .hero {{
-        background-image: linear-gradient(rgba(0,0,0,0.45), rgba(76,29,149,0.45)), url('{KIDS_IMG}');
-        background-size: cover; background-position: center 20%;
-        padding: 36px 20px; border-radius: 22px; text-align: center;
-        box-shadow: 0 16px 30px rgba(0,0,0,0.25); border: 3px solid #FBBF24; margin-bottom: 16px;
+    /* السايد بار - خانة جونيور على جنب */
+    section[data-testid="stSidebar"] {{
+        background-image: linear-gradient(rgba(30,27,75,0.92), rgba(124,58,237,0.92)), url('{KIDS_SIDE}') !important;
+        background-size: cover !important; background-position: center !important;
     }}
-    .hero h1 {{ color: #FFFFFF !important; font-size: 58px !important; margin: 0 !important; text-shadow: 0 4px 12px rgba(0,0,0,0.8); }}
-    .hero p {{ color: #FEF3C7 !important; font-size: 21px !important; font-weight: 800 !important; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }}
+    section[data-testid="stSidebar"] * {{ color: white !important; }}
+    .side-box {{
+        background: rgba(255,255,255,0.15); border: 2px solid #FBBF24; border-radius: 18px;
+        padding: 16px; text-align: center; margin-bottom: 12px;
+    }}
+    .side-box h1 {{ color: #FDE68A !important; font-size: 38px !important; margin: 0 !important; }}
+    .side-box p {{ color: white !important; font-size: 15px !important; font-weight: 700 !important; }}
+    .side-stat {{ background: white; border-radius: 12px; padding: 10px; margin: 8px 0; text-align: center; }}
+    .side-stat b {{ color: #4C1D95 !important; font-size: 20px; }}
+    .side-stat span {{ color: #4B5563 !important; font-size: 14px; font-weight: 700; }}
+    .top-banner {{
+        background-image: linear-gradient(rgba(0,0,0,0.45), rgba(76,29,149,0.45)), url('{KIDS_MAIN}');
+        background-size: cover; background-position: center 30%;
+        padding: 28px 20px; border-radius: 20px; text-align: center;
+        border: 3px solid #FBBF24; margin-bottom: 14px;
+    }}
+    .top-banner h2 {{ color: white !important; font-size: 36px !important; margin: 0 !important; text-shadow: 0 3px 10px rgba(0,0,0,0.8); }}
+    .top-banner p {{ color: #FEF3C7 !important; font-size: 18px !important; font-weight: 800 !important; text-shadow: 0 2px 6px rgba(0,0,0,0.8); }}
     label {{ font-size: 18px !important; font-weight: 800 !important; color: #111827 !important; }}
     div.stButton > button {{ height: 50px !important; font-size: 16px !important; font-weight: 800 !important; border-radius: 12px !important; }}
     div[data-testid="stVerticalBlockBorderWrapper"] {{
         border: 2px solid #C7D2FE !important; border-radius: 14px !important;
-        background: rgba(255,255,255,0.95) !important; padding: 8px 10px !important; margin-bottom: 8px !important;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.08) !important;
+        background: rgba(255,255,255,0.96) !important; padding: 8px 10px !important; margin-bottom: 8px !important;
     }}
-    div[data-testid="stForm"] {{ background: rgba(255,255,255,0.95) !important; border-radius: 18px !important; }}
+    div[data-testid="stForm"] {{ background: rgba(255,255,255,0.96) !important; border-radius: 18px !important; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -70,11 +82,18 @@ s_fab = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
 s_rolls = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
 s_yarn = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
 
-st.markdown("<div class='hero'><h1>👶 JUNIOR 👶</h1><p>مصنع ملابس أطفالي • لبس يفرح ولادنا</p></div>", unsafe_allow_html=True)
-k1,k2,k3 = st.columns(3)
-k1.metric("🧵 إجمالي القماش (متر)", s_fab)
-k2.metric("📦 إجمالي الأتواب", s_rolls)
-k3.metric("🧶 إجمالي الغزل (كيلو)", s_yarn)
+# ===== خانة جونيور على جنب =====
+with st.sidebar:
+    st.markdown("<div class='side-box'><h1>👶 JUNIOR</h1><p>مصنع ملابس أطفالي<br>لبس يفرح ولادنا 💖</p></div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='side-stat'><b>🧵 {s_fab} متر</b><br><span>إجمالي القماش</span></div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='side-stat'><b>📦 {s_rolls} توب</b><br><span>إجمالي الأتواب</span></div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='side-stat'><b>🧶 {s_yarn} كيلو</b><br><span>إجمالي الغزل</span></div>", unsafe_allow_html=True)
+    st.markdown("<div style='text-align:center;font-weight:800;margin-top:14px;'>👧👦 أطفال كتير لابسين<br>من مصنعنا 🌈</div>", unsafe_allow_html=True)
+    st.markdown("---")
+    st.write("📌 اختار من فوق: قماش - غزل - تقارير")
+
+# ===== باقي الصفحة =====
+st.markdown("<div class='top-banner'><h2>🌈 أطفالنا لابسين من JUNIOR 🌈</h2><p>أولاد وبنات • لبس العيد • لبس المدارس • لبس كل يوم</p></div>", unsafe_allow_html=True)
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 
