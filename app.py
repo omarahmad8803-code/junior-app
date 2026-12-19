@@ -27,34 +27,34 @@ def get_sups(df):
     if df.empty or "المورد" not in df.columns: return []
     return sorted([str(x).strip() for x in df["المورد"].dropna().unique().tolist() if str(x).strip() != ""])
 
-# ===== كحلي × أبيض — الكلام باين في كل الخانات والبحث =====
+# ===== لون حلو أووووي — بيج × أخضر مزرق × خوخي =====
 st.markdown("""
 <style>
-    .stApp { background: white !important; }
-    section[data-testid="stSidebar"] { background: #1E3A8A !important; }
+    .stApp { background: #FFF8F0 !important; }
+    section[data-testid="stSidebar"] { background: #0F766E !important; }
     section[data-testid="stSidebar"] * { color: white !important; font-weight: 800 !important; }
-    h1, h2, h3 { color: #111111 !important; font-weight: 900 !important; }
-    p, label, span, div { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; }
-    div[data-testid="stMetric"] { background: white !important; border: 2px solid #E5E7EB !important; border-radius: 10px !important; }
-    div.stButton > button { background: #1E3A8A !important; color: white !important; font-weight: 900 !important; border-radius: 10px !important; border: none !important; font-size: 16px !important; }
-    div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 10px !important; border: 2px solid #E5E7EB !important; }
+    h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; }
+    p, label, span, div { color: #1F2937 !important; font-size: 17px !important; font-weight: 700 !important; }
+    div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; }
+    div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 16px !important; }
+    div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
     /* الكلام باين في الخانات والبحث */
-    input { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    input::placeholder { color: #666666 !important; opacity: 1 !important; }
-    textarea { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    select { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    input { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    input::placeholder { color: #888888 !important; opacity: 1 !important; }
+    textarea { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    select { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="select"] { background: white !important; }
-    [data-baseweb="select"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="select"] * { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="popover"] { background: white !important; }
-    [data-baseweb="popover"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="popover"] * { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="menu"] { background: white !important; }
-    [data-baseweb="menu"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [role="option"] { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="menu"] * { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [role="option"] { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [role="listbox"] { background: white !important; }
-    [role="listbox"] * { color: black !important; background: white !important; }
-    [data-testid="stNumberInput"] input { color: black !important; background: white !important; }
-    [data-testid="stTextInput"] input { color: black !important; background: white !important; }
-    [data-testid="stDataFrame"] * { color: black !important; }
+    [role="listbox"] * { color: #111111 !important; background: white !important; }
+    [data-testid="stNumberInput"] input { color: #111111 !important; background: white !important; }
+    [data-testid="stTextInput"] input { color: #111111 !important; background: white !important; }
+    [data-testid="stDataFrame"] * { color: #111111 !important; }
 </style>
 """, unsafe_allow_html=True)
 
