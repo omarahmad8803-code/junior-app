@@ -30,35 +30,43 @@ def get_sups(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
-    /* ===== العمود ثابت لازق — مبيتحركش مع النزول والطلوع ===== */
     div[data-testid="stMainBlockContainer"] > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:first-child {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 24% !important;
-        height: 100vh !important;
-        z-index: 999 !important;
-        overflow-y: auto !important;
-        background: #FFF8F0 !important;
-        padding: 16px 12px !important;
-        border-right: 2px solid #FFD6C2 !important;
+        position: fixed !important; left: 0 !important; top: 0 !important;
+        width: 24% !important; height: 100vh !important; z-index: 999 !important;
+        overflow-y: auto !important; background: #FFF8F0 !important;
+        padding: 16px 12px !important; border-right: 2px solid #FFD6C2 !important;
     }
     div[data-testid="stMainBlockContainer"] > div > div[data-testid="stHorizontalBlock"]:first-of-type > div:last-child {
-        margin-left: 25% !important;
-        width: 75% !important;
+        margin-left: 25% !important; width: 75% !important;
     }
     h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; text-align: center !important; }
-    p, label, span, div { color: #1F2937 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
-    div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; text-align: center !important; }
+    p, label, span, div { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
+    div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; }
     div[data-testid="stMetric"] * { color: black !important; text-align: center !important; }
-    div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 16px !important; }
+    /* الزرار — أبيض على خوخي، مش أسود */
+    div.stButton > button, button[kind="primary"], button[kind="secondary"] {
+        background: #E5989B !important; color: white !important; font-weight: 900 !important;
+        border-radius: 14px !important; border: none !important; font-size: 17px !important;
+    }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
-    input { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; }
-    [data-baseweb="select"] { background: white !important; }
-    [data-baseweb="select"] * { color: #111111 !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; }
-    [data-baseweb="popover"] * { color: #111111 !important; background: white !important; text-align: center !important; }
-    [data-baseweb="menu"] * { color: #111111 !important; background: white !important; text-align: center !important; }
-    [data-testid="stDataFrame"] * { color: #111111 !important; text-align: center !important; }
+    div[data-testid="stForm"] { background: white !important; border: 2px solid #FFD6C2 !important; border-radius: 16px !important; }
+    /* ===== البحث — الكلام أسود على أبيض باين ===== */
+    input { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; }
+    input::placeholder { color: #777777 !important; opacity: 1 !important; }
+    [data-testid="stSelectbox"] { background: white !important; }
+    [data-testid="stSelectbox"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="select"] { background: white !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
+    [data-baseweb="select"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="popover"] { background: white !important; border: 2px solid #0F766E !important; }
+    [data-baseweb="popover"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [data-baseweb="menu"] { background: white !important; }
+    [data-baseweb="menu"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [role="option"] { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
+    [role="listbox"] { background: white !important; }
+    [data-testid="stDataFrame"] * { color: black !important; }
+    /* فورم التعديل */
+    div[data-testid="stDialog"] { background: white !important; }
+    div[data-testid="stDialog"] * { color: black !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -115,7 +123,6 @@ if "edit_fab" in st.session_state and st.session_state.edit_fab is not None:
 if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None:
     edit_yarn_dialog()
 
-# ===== العمود الثابت — صورة واحدة بس =====
 left, main = st.columns([1, 3])
 with left:
     with st.container(border=True):
