@@ -35,13 +35,8 @@ def get_works(df):
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
-    /* ===== إخفاء الكلام الإنجليش اللي بيظهر وانت بتكتب ===== */
-    [data-testid="InputInstructions"], [data-testid="stInputInstructions"],
-    div[data-testid="stTextInput"] small, div[data-testid="stNumberInput"] small,
-    div[data-testid="stTextInput"] > div > div:last-child,
-    div[data-testid="stNumberInput"] > div > div:last-child {
-        display: none !important; visibility: hidden !important; height: 0 !important;
-    }
+    /* إخفاء الكلام الإنجليش بس — من غير ما نخفي الخانة نفسها */
+    [data-testid="InputInstructions"] { display: none !important; }
     .junior-card {
         background: linear-gradient(180deg, #0F766E 0%, #14B8A6 45%, #FFF1E6 100%);
         border-radius: 24px; padding: 18px 14px 14px 14px;
@@ -58,7 +53,7 @@ st.markdown("""
     p, label, span, div { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
     div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 17px !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
-    input, textarea { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; }
+    input, textarea { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
     [data-testid="stSelectbox"] { background: white !important; }
     [data-testid="stSelectbox"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="select"] { background: white !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
@@ -135,7 +130,8 @@ if "edit_fab" in st.session_state and st.session_state.edit_fab is not None: edi
 if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None: edit_yarn_dialog()
 if "edit_work" in st.session_state and st.session_state.edit_work is not None: edit_work_dialog()
 
-main, left = st.columns([3, 1])
+# ===== العمود على الشمال في الجنب — ظاهر على طول =====
+left, main = st.columns([1, 3])
 with left:
     fab_total = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
     rolls_total = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
