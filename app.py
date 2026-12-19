@@ -43,6 +43,8 @@ k2.metric("📦 إجمالي الأتواب", f"{fab0['أتواب'].sum() if not
 k3.metric("🧶 إجمالي الغزل (كيلو)", f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}")
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
+
+# ===== قماش =====
 with tab1:
     st.subheader("🧵 أرصدة قماش")
     fab = load(FAB_FILE, fab_cols)
@@ -68,57 +70,74 @@ with tab1:
                 st.rerun()
             else:
                 st.warning("اكمل المورد والكود والصنف")
+
     st.subheader("🔍 اختار الصنف اللي عايز تشوفه بس")
     cats = get_cats(fab)
     show_cat = st.selectbox("اختار من الأصناف اللي سجلتها", ["الكل - كل الأصناف"] + cats, key="filter_fab")
     if show_cat == "الكل - كل الأصناف":
         fab_show = fab
-        st.write(f"بيعرض كل الأصناف - عدد الصفوف: {len(fab)}")
     else:
         fab_show = fab[fab["الصنف"] == show_cat]
-        st.success(f"بيعرض صنف: {show_cat} - عدد الصفوف: {len(fab_show)} - إجمالي آخر المدة: {fab_show['آخر المدة'].sum():,.0f} متر")
-    st.dataframe(fab_show, use_container_width=True)
-    if not fab.empty:
-        st.subheader("تعديل / حذف - قماش")
-        idx = st.selectbox("اختار الصنف اللي هتعدله او تحذفه", fab.index.tolist(), format_func=lambda i: f"{fab.loc[i,'الكود']} - {fab.loc[i,'الصنف']} - {fab.loc[i,'اللون']}", key="sel_fab")
-        e1, e2 = st.columns(2)
-        with e1:
-            if st.button("✏️ تعديل", use_container_width=True, key="edit_fab_btn"):
-                st.session_state.edit_fab = int(idx)
-                st.rerun()
-        with e2:
-            if st.button("🗑️ حذف", use_container_width=True, key="del_fab_btn"):
-                fab = fab.drop(idx).reset_index(drop=True)
+        st.success(f"بيعرض صنف: {show_cat} - عدد الصفوف: {len(fab_show)}")
+
+    # --- الجدول + زرارين جنب آخر المدة ---
+    st.subheader("الجدول - كل صف جنبه تعديل وحذف")
+    # عنوان الاعمدة
+    h = st.columns([1.2,1,1,1,1,1,1,1,1.1,0.7,0.7])
+    headers = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"]
+    for col, hh in zip(h, headers):
+        col.markdown(f"**{hh}**")
+    st.divider()
+    for idx, r in fab_show.iterrows():
+        cols = st.columns([1.2,1,1,1,1,1,1,1,1.1,0.7,0.7])
+        cols[0].write(str(r["المورد"]))
+        cols[1].write(str(r["الكود"]))
+        cols[2].write(str(r["الصنف"]))
+        cols[3].write(str(r["اللون"]))
+        cols[4].write(f"{float(r['أول المدة']):,.0f}")
+        cols[5].write(f"{float(r['وارد']):,.0f}")
+        cols[6].write(f"{float(r['صرف']):,.0f}")
+        cols[7].write(f"{float(r['أتواب']):,.0f}")
+        cols[8].write(f"**{float(r['آخر المدة']):,.0f}**")
+        if cols[9].button("✏️", key=f"edit_fab_{idx}"):
+            st.session_state.edit_fab = int(idx)
+            st.rerun()
+        if cols[10].button("🗑️", key=f"del_fab_{idx}"):
+            fab = fab.drop(idx).reset_index(drop=True)
+            save(fab, FAB_FILE)
+            st.success("تم الحذف")
+            st.rerun()
+
+    # فورم التعديل
+    if "edit_fab" in st.session_state and st.session_state.edit_fab is not None and st.session_state.edit_fab in fab.index:
+        ei = st.session_state.edit_fab
+        r = fab.loc[ei]
+        st.info(f"بتعدل دلوقتي: {r['الكود']} - {r['الصنف']} - {r['اللون']}")
+        with st.form("edit_fab_form"):
+            ec1,ec2,ec3,ec4 = st.columns(4)
+            e_sup = ec1.text_input("المورد", value=str(r["المورد"]))
+            e_code = ec2.text_input("الكود", value=str(r["الكود"]))
+            e_item = ec3.text_input("الصنف - اكتبه بايدك", value=str(r["الصنف"]))
+            e_color = ec4.text_input("اللون", value=str(r["اللون"]))
+            ec5,ec6,ec7,ec8 = st.columns(4)
+            e_open = ec5.number_input("أول المدة", value=float(r["أول المدة"] or 0))
+            e_inc = ec6.number_input("وارد", value=float(r["وارد"] or 0))
+            e_out = ec7.number_input("صرف", value=float(r["صرف"] or 0))
+            e_rolls = ec8.number_input("أتواب", value=float(r["أتواب"] or 0), step=1.0)
+            s1,s2 = st.columns(2)
+            save_e = s1.form_submit_button("حفظ التعديل")
+            cancel_e = s2.form_submit_button("الغاء")
+            if save_e:
+                fab.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_rolls), float(e_open+e_inc-e_out)]
                 save(fab, FAB_FILE)
-                st.success("تم الحذف")
+                st.session_state.edit_fab = None
+                st.success("تم التعديل")
                 st.rerun()
-        if "edit_fab" in st.session_state and st.session_state.edit_fab is not None and st.session_state.edit_fab in fab.index:
-            ei = st.session_state.edit_fab
-            r = fab.loc[ei]
-            st.info(f"بتعدل دلوقتي: {r['الكود']} - {r['الصنف']} - {r['اللون']}")
-            with st.form("edit_fab_form"):
-                ec1,ec2,ec3,ec4 = st.columns(4)
-                e_sup = ec1.text_input("المورد", value=str(r["المورد"]))
-                e_code = ec2.text_input("الكود", value=str(r["الكود"]))
-                e_item = ec3.text_input("الصنف - اكتبه بايدك", value=str(r["الصنف"]))
-                e_color = ec4.text_input("اللون", value=str(r["اللون"]))
-                ec5,ec6,ec7,ec8 = st.columns(4)
-                e_open = ec5.number_input("أول المدة", value=float(r["أول المدة"] or 0))
-                e_inc = ec6.number_input("وارد", value=float(r["وارد"] or 0))
-                e_out = ec7.number_input("صرف", value=float(r["صرف"] or 0))
-                e_rolls = ec8.number_input("أتواب", value=float(r["أتواب"] or 0), step=1.0)
-                s1,s2 = st.columns(2)
-                save_e = s1.form_submit_button("حفظ التعديل")
-                cancel_e = s2.form_submit_button("الغاء")
-                if save_e:
-                    fab.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_rolls), float(e_open+e_inc-e_out)]
-                    save(fab, FAB_FILE)
-                    st.session_state.edit_fab = None
-                    st.success("تم التعديل")
-                    st.rerun()
-                if cancel_e:
-                    st.session_state.edit_fab = None
-                    st.rerun()
+            if cancel_e:
+                st.session_state.edit_fab = None
+                st.rerun()
+
+# ===== غزل =====
 with tab2:
     st.subheader("🧶 أرصدة غزل")
     yarn = load(YARN_FILE, yarn_cols)
@@ -151,47 +170,59 @@ with tab2:
     else:
         yarn_show = yarn[yarn["الصنف"] == show_cat_y]
         st.success(f"بيعرض صنف: {show_cat_y} - عدد الصفوف: {len(yarn_show)}")
-    st.dataframe(yarn_show, use_container_width=True)
-    if not yarn.empty:
-        st.subheader("تعديل / حذف - غزل")
-        idx = st.selectbox("اختار الصف للتعديل او الحذف - غزل", yarn.index.tolist(), format_func=lambda i: f"{yarn.loc[i,'الكود']} - {yarn.loc[i,'الصنف']} - {yarn.loc[i,'اللون']}", key="del_yarn")
-        e1, e2 = st.columns(2)
-        with e1:
-            if st.button("✏️ تعديل", use_container_width=True, key="edit_yarn_btn"):
-                st.session_state.edit_yarn = int(idx)
-                st.rerun()
-        with e2:
-            if st.button("🗑️ حذف", use_container_width=True, key="del_yarn_btn"):
-                yarn = yarn.drop(idx).reset_index(drop=True)
+
+    st.subheader("الجدول - كل صف جنبه تعديل وحذف")
+    h = st.columns([1.2,1,1,1,1,1,1,1.1,0.7,0.7])
+    headers = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة","تعديل","حذف"]
+    for col, hh in zip(h, headers):
+        col.markdown(f"**{hh}**")
+    st.divider()
+    for idx, r in yarn_show.iterrows():
+        cols = st.columns([1.2,1,1,1,1,1,1,1.1,0.7,0.7])
+        cols[0].write(str(r["المورد"]))
+        cols[1].write(str(r["الكود"]))
+        cols[2].write(str(r["الصنف"]))
+        cols[3].write(str(r["اللون"]))
+        cols[4].write(f"{float(r['أول المدة']):,.0f}")
+        cols[5].write(f"{float(r['وارد']):,.0f}")
+        cols[6].write(f"{float(r['صرف']):,.0f}")
+        cols[7].write(f"**{float(r['آخر المدة']):,.0f}**")
+        if cols[8].button("✏️", key=f"edit_yarn_{idx}"):
+            st.session_state.edit_yarn = int(idx)
+            st.rerun()
+        if cols[9].button("🗑️", key=f"del_yarn_{idx}"):
+            yarn = yarn.drop(idx).reset_index(drop=True)
+            save(yarn, YARN_FILE)
+            st.success("تم الحذف")
+            st.rerun()
+
+    if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None and st.session_state.edit_yarn in yarn.index:
+        ei = st.session_state.edit_yarn
+        r = yarn.loc[ei]
+        st.info(f"بتعدل دلوقتي: {r['الكود']} - {r['الصنف']} - {r['اللون']}")
+        with st.form("edit_yarn_form"):
+            ec1,ec2,ec3,ec4 = st.columns(4)
+            e_sup = ec1.text_input("المورد", value=str(r["المورد"]))
+            e_code = ec2.text_input("الكود", value=str(r["الكود"]))
+            e_item = ec3.text_input("الصنف - اكتبه بايدك", value=str(r["الصنف"]))
+            e_color = ec4.text_input("اللون", value=str(r["اللون"]))
+            ec5,ec6,ec7 = st.columns(3)
+            e_open = ec5.number_input("أول المدة", value=float(r["أول المدة"] or 0))
+            e_inc = ec6.number_input("وارد", value=float(r["وارد"] or 0))
+            e_out = ec7.number_input("صرف", value=float(r["صرف"] or 0))
+            s1,s2 = st.columns(2)
+            save_e = s1.form_submit_button("حفظ التعديل")
+            cancel_e = s2.form_submit_button("الغاء")
+            if save_e:
+                yarn.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_open+e_inc-e_out)]
                 save(yarn, YARN_FILE)
-                st.success("تم الحذف")
+                st.session_state.edit_yarn = None
+                st.success("تم التعديل")
                 st.rerun()
-        if "edit_yarn" in st.session_state and st.session_state.edit_yarn is not None and st.session_state.edit_yarn in yarn.index:
-            ei = st.session_state.edit_yarn
-            r = yarn.loc[ei]
-            st.info(f"بتعدل دلوقتي: {r['الكود']} - {r['الصنف']} - {r['اللون']}")
-            with st.form("edit_yarn_form"):
-                ec1,ec2,ec3,ec4 = st.columns(4)
-                e_sup = ec1.text_input("المورد", value=str(r["المورد"]))
-                e_code = ec2.text_input("الكود", value=str(r["الكود"]))
-                e_item = ec3.text_input("الصنف - اكتبه بايدك", value=str(r["الصنف"]))
-                e_color = ec4.text_input("اللون", value=str(r["اللون"]))
-                ec5,ec6,ec7 = st.columns(3)
-                e_open = ec5.number_input("أول المدة", value=float(r["أول المدة"] or 0))
-                e_inc = ec6.number_input("وارد", value=float(r["وارد"] or 0))
-                e_out = ec7.number_input("صرف", value=float(r["صرف"] or 0))
-                s1,s2 = st.columns(2)
-                save_e = s1.form_submit_button("حفظ التعديل")
-                cancel_e = s2.form_submit_button("الغاء")
-                if save_e:
-                    yarn.loc[ei] = [e_sup, e_code, e_item, e_color, float(e_open), float(e_inc), float(e_out), float(e_open+e_inc-e_out)]
-                    save(yarn, YARN_FILE)
-                    st.session_state.edit_yarn = None
-                    st.success("تم التعديل")
-                    st.rerun()
-                if cancel_e:
-                    st.session_state.edit_yarn = None
-                    st.rerun()
+            if cancel_e:
+                st.session_state.edit_yarn = None
+                st.rerun()
+
 with tab3:
     st.subheader("📊 تقارير المصنع")
     fab = load(FAB_FILE, fab_cols)
