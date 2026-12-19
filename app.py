@@ -4,37 +4,55 @@ import os
 
 st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
 
-# ============ الشكل الخيالي ============
+# ============ شكل خيالي + كلام واضح جدا ============
 st.markdown("""
 <style>
-    .stApp { background: linear-gradient(180deg, #FFF7ED 0%, #FDF2F8 50%, #EFF6FF 100%); }
+    /* اجبار الخلفية بيضا والكلام اسود */
+    .stApp { background-color: #F8FAFC !important; }
+    h1, h2, h3, p, label, span, div { color: #111827 !important; }
     .main-title {
-        text-align: center;
-        background: linear-gradient(90deg, #7C3AED, #EC4899, #F97316);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        font-size: 48px; font-weight: 900; margin-bottom: 0px;
+        text-align: center; font-size: 52px; font-weight: 900;
+        color: #7C3AED !important; margin-bottom: 0px; line-height: 1.1;
     }
-    .subtitle { text-align: center; color: #6B7280; font-size: 18px; margin-top: 0px; }
-    div[data-testid="stTabs"] button { font-size: 18px; font-weight: 700; padding: 10px 22px; border-radius: 12px; }
+    .subtitle { text-align: center; color: #374151 !important; font-size: 20px; font-weight: 600; }
+    /* الكارت الابيض */
     div[data-testid="stForm"] {
-        background: white; padding: 24px; border-radius: 20px;
-        box-shadow: 0 8px 30px rgba(0,0,0,0.08); border: 1px solid #F3E8FF;
+        background: #FFFFFF !important; padding: 26px; border-radius: 18px;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.10); border: 2px solid #E5E7EB;
     }
+    /* كل الليبلز اسود كبير */
+    label { font-size: 18px !important; font-weight: 800 !important; color: #111827 !important; }
+    /* الخانات بيضا والكلام اسود */
+    input, textarea, select {
+        background-color: #FFFFFF !important; color: #111827 !important;
+        font-size: 18px !important; font-weight: 600 !important;
+        border: 2px solid #D1D5DB !important; border-radius: 10px !important;
+    }
+    div[data-testid="stNumberInput"] input { color: #111827 !important; background: #FFFFFF !important; }
+    div[data-testid="stTextInput"] input { color: #111827 !important; background: #FFFFFF !important; }
+    div[data-testid="stSelectbox"] div { color: #111827 !important; }
+    /* الزرار */
     div.stButton > button {
-        border-radius: 12px; font-weight: 800; font-size: 16px;
-        height: 48px; border: none;
-        background: linear-gradient(90deg, #7C3AED, #EC4899); color: white;
-        box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+        border-radius: 12px !important; font-weight: 800 !important; font-size: 18px !important;
+        height: 52px !important; border: none !important;
+        background: #7C3AED !important; color: #FFFFFF !important;
     }
-    div.stButton > button:hover { transform: scale(1.02); color: white; }
+    div.stButton > button:hover { background: #6D28D9 !important; color: #FFFFFF !important; }
+    /* زرار الحذف احمر */
+    div.stButton > button[kind="secondary"] { background: #DC2626 !important; }
+    /* التبويبات */
+    div[data-testid="stTabs"] button { font-size: 19px !important; font-weight: 800 !important; color: #111827 !important; }
+    div[data-testid="stTabs"] button[aria-selected="true"] { color: #7C3AED !important; border-bottom: 4px solid #7C3AED !important; }
+    /* الكروت */
     div[data-testid="stMetric"] {
-        background: white; padding: 16px; border-radius: 16px;
-        box-shadow: 0 4px 18px rgba(0,0,0,0.07); border-top: 4px solid #EC4899;
+        background: #FFFFFF !important; padding: 18px; border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08); border: 2px solid #E5E7EB;
     }
-    div[data-testid="stDataFrame"] { border-radius: 16px; overflow: hidden; }
+    div[data-testid="stMetric"] label, div[data-testid="stMetric"] div { color: #111827 !important; }
     .info-box {
-        background: #FEF3C7; border-right: 5px solid #F59E0B;
-        padding: 12px 16px; border-radius: 12px; font-weight: 700; color: #92400E;
+        background: #FEF3C7 !important; border-right: 6px solid #F59E0B;
+        padding: 14px 16px; border-radius: 12px; font-weight: 800 !important;
+        color: #111827 !important; font-size: 18px;
     }
 </style>
 """, unsafe_allow_html=True)
