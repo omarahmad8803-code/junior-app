@@ -3,23 +3,6 @@ import pandas as pd
 import os
 st.set_page_config(page_title="JUNIOR - مصنع ملابس أطفالي", layout="wide", page_icon="👶")
 
-KIDS_IMG = "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=1600&auto=format&fit=crop"
-
-st.markdown(f"""
-<style>
-    .hero {{
-        background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('{KIDS_IMG}');
-        background-size: cover; background-position: center 30%;
-        padding: 36px 20px; border-radius: 20px; text-align: center; margin-bottom: 16px;
-    }}
-    .hero h1 {{ color: white !important; font-size: 54px !important; margin: 0 !important; }}
-    .hero p {{ color: white !important; font-size: 20px !important; font-weight: 700 !important; }}
-    label {{ font-size: 18px !important; font-weight: 800 !important; }}
-    div.stButton > button {{ height: 52px !important; font-size: 18px !important; font-weight: 800 !important; border-radius: 12px !important; }}
-    .filter-box {{ background: #FEF3C7; padding: 16px; border-radius: 14px; border: 2px solid #F59E0B; margin: 12px 0; }}
-</style>
-""", unsafe_allow_html=True)
-
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
 fab_cols = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة"]
@@ -49,17 +32,15 @@ def get_cats(df):
     cats = [str(x).strip() for x in df["الصنف"].dropna().unique().tolist()]
     return sorted([c for c in cats if c != ""])
 
+st.title("👶 JUNIOR - مصنع ملابس أطفالي")
+st.write("نظام المخازن - البرنامج بيشتغل عند الكل في نفس الوقت")
+
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
-s_fab = f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}"
-s_rolls = f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}"
-s_yarn = f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}"
-
-st.markdown("<div class='hero'><h1>👶 JUNIOR</h1><p>مصنع ملابس أطفالي • نظام المخازن الذكي</p></div>", unsafe_allow_html=True)
 k1,k2,k3 = st.columns(3)
-k1.metric("🧵 إجمالي القماش (متر)", s_fab)
-k2.metric("📦 إجمالي الأتواب", s_rolls)
-k3.metric("🧶 إجمالي الغزل (كيلو)", s_yarn)
+k1.metric("🧵 إجمالي القماش (متر)", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f}")
+k2.metric("📦 إجمالي الأتواب", f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}")
+k3.metric("🧶 إجمالي الغزل (كيلو)", f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f}")
 
 tab1, tab2, tab3 = st.tabs(["🧵 أرصدة قماش", "🧶 أرصدة غزل", "📊 تقارير المصنع"])
 with tab1:
@@ -87,17 +68,9 @@ with tab1:
                 st.rerun()
             else:
                 st.warning("اكمل المورد والكود والصنف")
-
-    # --- زرار اختيار الصنف لعرضه ---
-    st.markdown('<div class="filter-box">🔍 <b>اختار الصنف اللي عايز تشوفه بس</b></div>', unsafe_allow_html=True)
+    st.subheader("🔍 اختار الصنف اللي عايز تشوفه بس")
     cats = get_cats(fab)
-    f1, f2 = st.columns([3,1])
-    with f1:
-        show_cat = st.selectbox("اختار من الأصناف اللي سجلتها", ["الكل - كل الأصناف"] + cats, key="filter_fab")
-    with f2:
-        if st.button("🔄 عرض الكل", use_container_width=True):
-            st.session_state.filter_fab = "الكل - كل الأصناف"
-            st.rerun()
+    show_cat = st.selectbox("اختار من الأصناف اللي سجلتها", ["الكل - كل الأصناف"] + cats, key="filter_fab")
     if show_cat == "الكل - كل الأصناف":
         fab_show = fab
         st.write(f"بيعرض كل الأصناف - عدد الصفوف: {len(fab)}")
@@ -105,7 +78,6 @@ with tab1:
         fab_show = fab[fab["الصنف"] == show_cat]
         st.success(f"بيعرض صنف: {show_cat} - عدد الصفوف: {len(fab_show)} - إجمالي آخر المدة: {fab_show['آخر المدة'].sum():,.0f} متر")
     st.dataframe(fab_show, use_container_width=True)
-
     if not fab.empty:
         st.subheader("تعديل / حذف - قماش")
         idx = st.selectbox("اختار الصنف اللي هتعدله او تحذفه", fab.index.tolist(), format_func=lambda i: f"{fab.loc[i,'الكود']} - {fab.loc[i,'الصنف']} - {fab.loc[i,'اللون']}", key="sel_fab")
@@ -147,7 +119,6 @@ with tab1:
                 if cancel_e:
                     st.session_state.edit_fab = None
                     st.rerun()
-
 with tab2:
     st.subheader("🧶 أرصدة غزل")
     yarn = load(YARN_FILE, yarn_cols)
@@ -172,9 +143,7 @@ with tab2:
                 st.rerun()
             else:
                 st.warning("اكمل المورد والكود والصنف")
-
-    # --- فلتر الغزل ---
-    st.markdown('<div class="filter-box">🔍 <b>اختار الصنف اللي عايز تشوفه بس - غزل</b></div>', unsafe_allow_html=True)
+    st.subheader("🔍 اختار الصنف اللي عايز تشوفه بس - غزل")
     cats_y = get_cats(yarn)
     show_cat_y = st.selectbox("اختار من الأصناف اللي سجلتها - غزل", ["الكل - كل الأصناف"] + cats_y, key="filter_yarn")
     if show_cat_y == "الكل - كل الأصناف":
@@ -183,7 +152,6 @@ with tab2:
         yarn_show = yarn[yarn["الصنف"] == show_cat_y]
         st.success(f"بيعرض صنف: {show_cat_y} - عدد الصفوف: {len(yarn_show)}")
     st.dataframe(yarn_show, use_container_width=True)
-
     if not yarn.empty:
         st.subheader("تعديل / حذف - غزل")
         idx = st.selectbox("اختار الصف للتعديل او الحذف - غزل", yarn.index.tolist(), format_func=lambda i: f"{yarn.loc[i,'الكود']} - {yarn.loc[i,'الصنف']} - {yarn.loc[i,'اللون']}", key="del_yarn")
@@ -224,7 +192,6 @@ with tab2:
                 if cancel_e:
                     st.session_state.edit_yarn = None
                     st.rerun()
-
 with tab3:
     st.subheader("📊 تقارير المصنع")
     fab = load(FAB_FILE, fab_cols)
