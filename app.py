@@ -33,22 +33,30 @@ def search_filter(df, query, cols_to_search):
         if col in df.columns: mask = mask | df[col].astype(str).str.contains(q, na=False)
     return df[mask]
 
-# نفس العرض للعناوين والبيانات — عشان يبقوا فوق بعض بالظبط
-FAB_W = [1.2,1.4,1.1,1.5,0.9,0.8,0.8,0.8,1.1,0.85,0.85]
-YARN_W = [1.2,1.4,1.1,1.5,0.9,0.8,0.8,1.1,0.85,0.85]
-WORK_W = [1.3,1.0,1.4,0.9,0.9,0.9,1.3,0.85,0.85]
-
+# العناوين — بيضا باينة على أخضر
 def header_row(titles, widths):
     cols = st.columns(widths)
     for c, t in zip(cols, titles):
-        c.markdown(f"<div style='background:#0F766E; color:white !important; font-weight:900; font-size:14px; padding:8px 1px; border-radius:10px; text-align:center; white-space:nowrap; overflow:hidden;'>{t}</div>", unsafe_allow_html=True)
-def cell(text, size=15):
-    return f"<div style='white-space:nowrap; font-size:{size}px; font-weight:800; text-align:center; overflow:hidden; text-overflow:ellipsis;' title='{text}'>{text}</div>"
+        c.markdown(f"<div class='head-cell'>{t}</div>", unsafe_allow_html=True)
 
 st.markdown("""
 <style>
     .stApp { background: #FFF8F0 !important; }
     [data-testid="InputInstructions"] { display: none !important; }
+    /* العناوين — أبيض على أخضر، باين */
+    .head-cell {
+        background: #0F766E !important; color: white !important;
+        font-weight: 900 !important; font-size: 16px !important;
+        padding: 10px 2px !important; border-radius: 10px !important;
+        text-align: center !important; white-space: nowrap !important;
+    }
+    .head-cell * { color: white !important; }
+    /* الخلية — الكلام كامل مش مقصوص */
+    .cell-box {
+        font-size: 16px !important; font-weight: 800 !important; color: #111111 !important;
+        text-align: center !important; word-break: break-word !important; white-space: normal !important;
+        line-height: 1.4 !important; padding: 6px 1px !important;
+    }
     .junior-card { background: linear-gradient(180deg, #0F766E 0%, #14B8A6 45%, #FFF1E6 100%); border-radius: 24px; padding: 18px 14px 14px 14px; box-shadow: 0 12px 30px rgba(15,118,110,0.25); text-align: center; overflow: hidden; }
     .junior-card h1 { color: white !important; font-size: 38px !important; letter-spacing: 4px !important; margin: 0 !important; }
     .junior-card .sub { color: white !important; font-size: 16px !important; font-weight: 800 !important; background: rgba(255,255,255,0.22); border-radius: 999px; padding: 6px 10px; display: inline-block; margin: 10px 0 14px 0; }
@@ -56,10 +64,10 @@ st.markdown("""
     .junior-card .slogan { color: #0F766E !important; font-size: 16px !important; font-weight: 900 !important; background: white; border-radius: 12px; padding: 8px; margin: 14px 0 10px 0; }
     .stat { background: white; border-radius: 14px; padding: 10px 6px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; }
     .stat span { color: #0F766E !important; font-size: 15px !important; font-weight: 900 !important; }
-    .stat b { color: #111111 !important; font-size: 18px !important; font-weight: 900 !important; white-space: nowrap !important; }
+    .stat b { color: #111111 !important; font-size: 18px !important; font-weight: 900 !important; }
     h1, h2, h3 { color: #0F766E !important; font-weight: 900 !important; text-align: center !important; }
-    p, label, span, div { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
-    div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 15px !important; white-space: nowrap !important; padding: 4px 2px !important; }
+    p, label, span { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
+    div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 15px !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
     input, textarea { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
     div[data-testid="stDialog"] { background: white !important; }
@@ -162,23 +170,18 @@ with main:
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,float(rolls),float(ending)]], columns=fab_cols)
                     fab = pd.concat([fab, new], ignore_index=True); save(fab, FAB_FILE); st.success("تمت الإضافة"); st.rerun()
                 else: st.warning("اكمل المورد والكود والصنف")
-        q1 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_fab", placeholder="")
+        # شريط البحث رجع — خانة بيضا كبيرة
+        q1 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_fab", placeholder="اكتب هنا للبحث...")
         fab_show = search_filter(fab, q1, ["الصنف","الكود","المورد","اللون"])
         st.divider()
-        # العناوين والبيانات بنفس العرض بالظبط
-        with st.container(border=True):
-            header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"], FAB_W)
-            for idx, r in fab_show.iterrows():
+        FAB_W = [1.1,1.3,1.0,1.4,1.2,0.9,0.9,0.9,1.2,0.8,0.8]
+        header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","أتواب","آخر المدة","تعديل","حذف"], FAB_W)
+        for idx, r in fab_show.iterrows():
+            with st.container(border=True):
                 cols = st.columns(FAB_W)
-                cols[0].markdown(cell(str(r["المورد"])), unsafe_allow_html=True)
-                cols[1].markdown(cell(str(r["الكود"])), unsafe_allow_html=True)
-                cols[2].markdown(cell(str(r["الصنف"])), unsafe_allow_html=True)
-                cols[3].markdown(cell(str(r["اللون"]), 14), unsafe_allow_html=True)
-                cols[4].markdown(cell(fmt(r['أول المدة'])), unsafe_allow_html=True)
-                cols[5].markdown(cell(fmt(r['وارد'])), unsafe_allow_html=True)
-                cols[6].markdown(cell(fmt(r['صرف'])), unsafe_allow_html=True)
-                cols[7].markdown(cell(fmt(r['أتواب'])), unsafe_allow_html=True)
-                cols[8].markdown(cell(fmt(r['آخر المدة'])), unsafe_allow_html=True)
+                vals = [str(r["المورد"]), str(r["الكود"]), str(r["الصنف"]), str(r["اللون"]), fmt(r['أول المدة']), fmt(r['وارد']), fmt(r['صرف']), fmt(r['أتواب']), fmt(r['آخر المدة'])]
+                for i, v in enumerate(vals):
+                    cols[i].markdown(f"<div class='cell-box'>{v}</div>", unsafe_allow_html=True)
                 if cols[9].button("تعديل", key=f"ef_{idx}", use_container_width=True): st.session_state.edit_fab = int(idx); st.rerun()
                 if cols[10].button("حذف", key=f"df_{idx}", use_container_width=True): fab = fab.drop(idx).reset_index(drop=True); save(fab, FAB_FILE); st.success("تم الحذف"); st.rerun()
     with tab2:
@@ -195,21 +198,17 @@ with main:
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,ending]], columns=yarn_cols)
                     yarn = pd.concat([yarn, new], ignore_index=True); save(yarn, YARN_FILE); st.success("تمت الإضافة"); st.rerun()
                 else: st.warning("اكمل المورد والكود والصنف")
-        q2 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_yarn", placeholder="")
+        q2 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو الكود أو المورد", key="search_yarn", placeholder="اكتب هنا للبحث...")
         yarn_show = search_filter(yarn, q2, ["الصنف","الكود","المورد","اللون"])
         st.divider()
-        with st.container(border=True):
-            header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة","تعديل","حذف"], YARN_W)
-            for idx, r in yarn_show.iterrows():
+        YARN_W = [1.1,1.3,1.0,1.4,1.2,0.9,0.9,1.2,0.8,0.8]
+        header_row(["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة","تعديل","حذف"], YARN_W)
+        for idx, r in yarn_show.iterrows():
+            with st.container(border=True):
                 cols = st.columns(YARN_W)
-                cols[0].markdown(cell(str(r["المورد"])), unsafe_allow_html=True)
-                cols[1].markdown(cell(str(r["الكود"])), unsafe_allow_html=True)
-                cols[2].markdown(cell(str(r["الصنف"])), unsafe_allow_html=True)
-                cols[3].markdown(cell(str(r["اللون"]), 14), unsafe_allow_html=True)
-                cols[4].markdown(cell(fmt(r['أول المدة'])), unsafe_allow_html=True)
-                cols[5].markdown(cell(fmt(r['وارد'])), unsafe_allow_html=True)
-                cols[6].markdown(cell(fmt(r['صرف'])), unsafe_allow_html=True)
-                cols[7].markdown(cell(fmt(r['آخر المدة'])), unsafe_allow_html=True)
+                vals = [str(r["المورد"]), str(r["الكود"]), str(r["الصنف"]), str(r["اللون"]), fmt(r['أول المدة']), fmt(r['وارد']), fmt(r['صرف']), fmt(r['آخر المدة'])]
+                for i, v in enumerate(vals):
+                    cols[i].markdown(f"<div class='cell-box'>{v}</div>", unsafe_allow_html=True)
                 if cols[8].button("تعديل", key=f"ey_{idx}", use_container_width=True): st.session_state.edit_yarn = int(idx); st.rerun()
                 if cols[9].button("حذف", key=f"dy_{idx}", use_container_width=True): yarn = yarn.drop(idx).reset_index(drop=True); save(yarn, YARN_FILE); st.success("تم الحذف"); st.rerun()
     with tab3:
@@ -227,30 +226,27 @@ with main:
                     new = pd.DataFrame([[w_name,w_item,w_color,w_sent,w_rec,total,w_notes]], columns=work_cols)
                     work = pd.concat([work, new], ignore_index=True); save(work, WORK_FILE); st.success("تمت الإضافة للورشة"); st.rerun()
                 else: st.warning("اكمل اسم الورشة والصنف")
-        q3 = st.text_input("🔍 ابحث هنا — اكتب اسم الورشة أو الصنف", key="search_work", placeholder="")
+        q3 = st.text_input("🔍 ابحث هنا — اكتب اسم الورشة أو الصنف", key="search_work", placeholder="اكتب هنا للبحث...")
         work_show = search_filter(work, q3, ["اسم الورشة","الصنف","اللون"])
         k1,k2,k3 = st.columns(3)
         k1.metric("إجمالي مرسل", fmt(work_show['الكمية المرسلة'].sum() if not work_show.empty else 0))
         k2.metric("إجمالي مستلم", fmt(work_show['الكمية المستلمة'].sum() if not work_show.empty else 0))
         k3.metric("لسه عند الورش", fmt(work_show['الإجمالي'].sum() if not work_show.empty else 0))
         st.divider()
-        with st.container(border=True):
-            header_row(["اسم الورشة","الصنف","اللون","مرسلة","مستلمة","الإجمالي","ملاحظات","تعديل","حذف"], WORK_W)
-            for idx, r in work_show.iterrows():
+        WORK_W = [1.2,1.0,1.3,1.0,1.0,1.0,1.3,0.8,0.8]
+        header_row(["اسم الورشة","الصنف","اللون","مرسلة","مستلمة","الإجمالي","ملاحظات","تعديل","حذف"], WORK_W)
+        for idx, r in work_show.iterrows():
+            with st.container(border=True):
                 cols = st.columns(WORK_W)
-                cols[0].markdown(cell(str(r["اسم الورشة"])), unsafe_allow_html=True)
-                cols[1].markdown(cell(str(r["الصنف"])), unsafe_allow_html=True)
-                cols[2].markdown(cell(str(r["اللون"]), 14), unsafe_allow_html=True)
-                cols[3].markdown(cell(fmt(r['الكمية المرسلة'])), unsafe_allow_html=True)
-                cols[4].markdown(cell(fmt(r['الكمية المستلمة'])), unsafe_allow_html=True)
-                cols[5].markdown(cell(fmt(r['الإجمالي'])), unsafe_allow_html=True)
-                cols[6].markdown(cell(str(r["ملاحظات"] or "")), unsafe_allow_html=True)
+                vals = [str(r["اسم الورشة"]), str(r["الصنف"]), str(r["اللون"]), fmt(r['الكمية المرسلة']), fmt(r['الكمية المستلمة']), fmt(r['الإجمالي']), str(r["ملاحظات"] or "")]
+                for i, v in enumerate(vals):
+                    cols[i].markdown(f"<div class='cell-box'>{v}</div>", unsafe_allow_html=True)
                 if cols[7].button("تعديل", key=f"ew_{idx}", use_container_width=True): st.session_state.edit_work = int(idx); st.rerun()
                 if cols[8].button("حذف", key=f"dw_{idx}", use_container_width=True): work = work.drop(idx).reset_index(drop=True); save(work, WORK_FILE); st.success("تم الحذف"); st.rerun()
     with tab4:
         st.subheader("تقارير المصنع")
         fab = load(FAB_FILE, fab_cols); yarn = load(YARN_FILE, yarn_cols); work = load(WORK_FILE, work_cols)
-        q4 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو المورد أو الورشة", key="search_rep", placeholder="")
+        q4 = st.text_input("🔍 ابحث هنا — اكتب الصنف أو المورد أو الورشة", key="search_rep", placeholder="اكتب هنا للبحث...")
         f = search_filter(fab, q4, ["الصنف","المورد","الكود"])
         y = search_filter(yarn, q4, ["الصنف","المورد","الكود"])
         w = search_filter(work, q4, ["الصنف","اسم الورشة"])
