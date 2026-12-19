@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
-st.set_page_config(page_title="JUNIOR - Luxury", layout="wide", page_icon="✨")
+st.set_page_config(page_title="JUNIOR - Luxury", layout="wide", page_icon="✨", initial_sidebar_state="expanded")
 
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
@@ -27,16 +27,16 @@ def get_sups(df):
     if df.empty or "المورد" not in df.columns: return []
     return sorted([str(x).strip() for x in df["المورد"].dropna().unique().tolist() if str(x).strip() != ""])
 
-# ===== ستايل فخم أسود ودهبي =====
 st.markdown("""
 <style>
     .stApp { background: #0F0F0F !important; }
+    section[data-testid="stSidebar"] { background: #000000 !important; border-right: 1px solid #D4AF37 !important; }
+    section[data-testid="stSidebar"] * { color: white !important; }
     h1, h2, h3 { color: #D4AF37 !important; font-weight: 900 !important; letter-spacing: 2px !important; }
     p, label, span, div { color: #FFFFFF !important; font-size: 17px !important; font-weight: 600 !important; }
     div[data-testid="stMetric"] { background: #1A1A1A !important; border: 1px solid #D4AF37 !important; border-radius: 4px !important; }
-    div[data-testid="stMetric"] label { color: #D4AF37 !important; font-size: 14px !important; letter-spacing: 1px !important; }
-    div[data-testid="stMetric"] div { color: white !important; }
-    div.stButton > button { background: #D4AF37 !important; color: black !important; font-weight: 900 !important; border-radius: 4px !important; border: none !important; letter-spacing: 1px !important; }
+    div[data-testid="stMetric"] label { color: #D4AF37 !important; }
+    div.stButton > button { background: #D4AF37 !important; color: black !important; font-weight: 900 !important; border-radius: 4px !important; border: none !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: #1A1A1A !important; border: 1px solid #333333 !important; border-radius: 6px !important; }
     input, select, textarea { background: #1A1A1A !important; color: white !important; border: 1px solid #D4AF37 !important; }
     hr { border-color: #D4AF37 !important; }
@@ -46,18 +46,24 @@ st.markdown("""
 fab0 = load(FAB_FILE, fab_cols)
 yarn0 = load(YARN_FILE, yarn_cols)
 
-# ===== هيدر فخم =====
-st.markdown("<p style='text-align:center; color:#D4AF37 !important; letter-spacing:6px; font-size:14px;'>KIDS WEAR • CAIRO • EST. 2026</p>", unsafe_allow_html=True)
-st.markdown("<h1 style='text-align:center; font-size:58px; margin:0;'>JUNIOR</h1>", unsafe_allow_html=True)
+# ===== الصورة على جنب =====
+with st.sidebar:
+    st.markdown("<h1 style='text-align:center; font-size:32px; margin:0;'>JUNIOR</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center; color:#D4AF37 !important; font-size:13px;'>KIDS WEAR • CAIRO</p>", unsafe_allow_html=True)
+    st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=600&auto=format&fit=crop", use_container_width=True)
+    st.markdown("<p style='text-align:center; font-size:14px;'>🌈 ولادنا لابسين من JUNIOR 🌈</p>", unsafe_allow_html=True)
+    st.divider()
+    st.metric("FABRIC — قماش", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f} M")
+    st.metric("ROLLS — أتواب", f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}")
+    st.metric("YARN — غزل", f"{yarn0['آخر المدة'].sum() if not yarn0.empty else 0:,.0f} KG")
+    st.divider()
+    st.caption("✨ JUNIOR • Luxury Kids Wear")
+
+# ===== باقي الصفحة في النص — من غير صورة =====
+st.markdown("<h1 style='text-align:center; font-size:52px; margin:0;'>JUNIOR</h1>", unsafe_allow_html=True)
 st.markdown("<p style='text-align:center; color:#AAAAAA !important;'>مصنع ملابس أطفالي — فخامة • جودة • ذوق</p>", unsafe_allow_html=True)
 st.markdown("<div style='text-align:center;'><span style='color:#D4AF37;'>━━━━━━━━━━━ ✨ ━━━━━━━━━━━</span></div>", unsafe_allow_html=True)
 st.write("")
-# صورة واحدة شيك في النص
-c1,c2,c3 = st.columns([1,1,1])
-with c2:
-    st.image("https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=600&auto=format&fit=crop", width=280)
-st.write("")
-# 3 أرقام فخمة
 k1,k2,k3 = st.columns(3)
 k1.metric("FABRIC — قماش", f"{fab0['آخر المدة'].sum() if not fab0.empty else 0:,.0f} M")
 k2.metric("ROLLS — أتواب", f"{fab0['أتواب'].sum() if not fab0.empty else 0:,.0f}")
@@ -167,6 +173,5 @@ with tab3:
         st.write(f"### تقرير القماش — {rcat}"); st.dataframe(f, use_container_width=True)
     if rtype in ["الكل","غزل فقط"]:
         st.write(f"### تقرير الغزل — {rcat}"); st.dataframe(y, use_container_width=True)
-
 st.divider()
 st.markdown("<p style='text-align:center; color:#D4AF37 !important; letter-spacing:3px;'>JUNIOR • LUXURY KIDS WEAR • CAIRO</p>", unsafe_allow_html=True)
