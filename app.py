@@ -43,28 +43,20 @@ st.markdown("""
     p, label, span, div { color: #111111 !important; font-size: 17px !important; font-weight: 700 !important; text-align: center !important; }
     div[data-testid="stMetric"] { background: white !important; border: 2px solid #FFB4A2 !important; border-radius: 16px !important; }
     div[data-testid="stMetric"] * { color: black !important; text-align: center !important; }
-    /* الزرار — أبيض على خوخي، مش أسود */
-    div.stButton > button, button[kind="primary"], button[kind="secondary"] {
-        background: #E5989B !important; color: white !important; font-weight: 900 !important;
-        border-radius: 14px !important; border: none !important; font-size: 17px !important;
-    }
+    div.stButton > button { background: #E5989B !important; color: white !important; font-weight: 900 !important; border-radius: 14px !important; border: none !important; font-size: 17px !important; }
     div[data-testid="stVerticalBlockBorderWrapper"] { background: white !important; border-radius: 16px !important; border: 2px solid #FFD6C2 !important; }
-    div[data-testid="stForm"] { background: white !important; border: 2px solid #FFD6C2 !important; border-radius: 16px !important; }
-    /* ===== البحث — الكلام أسود على أبيض باين ===== */
     input { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; }
-    input::placeholder { color: #777777 !important; opacity: 1 !important; }
+    input::placeholder { color: #AAAAAA !important; opacity: 1 !important; }
     [data-testid="stSelectbox"] { background: white !important; }
     [data-testid="stSelectbox"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="select"] { background: white !important; border: 2px solid #0F766E !important; border-radius: 10px !important; }
     [data-baseweb="select"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [data-baseweb="popover"] { background: white !important; border: 2px solid #0F766E !important; }
+    [data-baseweb="popover"] { background: white !important; }
     [data-baseweb="popover"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
     [data-baseweb="menu"] { background: white !important; }
     [data-baseweb="menu"] * { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [role="option"] { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; }
-    [role="listbox"] { background: white !important; }
+    [role="option"] { color: black !important; background: white !important; }
     [data-testid="stDataFrame"] * { color: black !important; }
-    /* فورم التعديل */
     div[data-testid="stDialog"] { background: white !important; }
     div[data-testid="stDialog"] * { color: black !important; }
 </style>
@@ -81,10 +73,10 @@ def edit_fab_dialog():
         st.warning("السطر ده مش موجود"); return
     r = fab.loc[ei]
     st.write(f"بتعدل: {r['الكود']} — {r['الصنف']}")
-    e_sup = st.text_input("المورد", value=str(r["المورد"]))
-    e_code = st.text_input("الكود", value=str(r["الكود"]))
-    e_item = st.text_input("الصنف", value=str(r["الصنف"]))
-    e_color = st.text_input("اللون", value=str(r["اللون"]))
+    e_sup = st.text_input("المورد", value=str(r["المورد"]), placeholder="")
+    e_code = st.text_input("الكود", value=str(r["الكود"]), placeholder="")
+    e_item = st.text_input("الصنف", value=str(r["الصنف"]), placeholder="")
+    e_color = st.text_input("اللون", value=str(r["اللون"]), placeholder="")
     e_open = st.number_input("أول المدة", value=float(r["أول المدة"] or 0))
     e_inc = st.number_input("وارد", value=float(r["وارد"] or 0))
     e_out = st.number_input("صرف", value=float(r["صرف"] or 0))
@@ -104,10 +96,10 @@ def edit_yarn_dialog():
         st.warning("السطر ده مش موجود"); return
     r = yarn.loc[ei]
     st.write(f"بتعدل: {r['الكود']} — {r['الصنف']}")
-    e_sup = st.text_input("المورد", value=str(r["المورد"]))
-    e_code = st.text_input("الكود", value=str(r["الكود"]))
-    e_item = st.text_input("الصنف", value=str(r["الصنف"]))
-    e_color = st.text_input("اللون", value=str(r["اللون"]))
+    e_sup = st.text_input("المورد", value=str(r["المورد"]), placeholder="")
+    e_code = st.text_input("الكود", value=str(r["الكود"]), placeholder="")
+    e_item = st.text_input("الصنف", value=str(r["الصنف"]), placeholder="")
+    e_color = st.text_input("اللون", value=str(r["اللون"]), placeholder="")
     e_open = st.number_input("أول المدة", value=float(r["أول المدة"] or 0))
     e_inc = st.number_input("وارد", value=float(r["وارد"] or 0))
     e_out = st.number_input("صرف", value=float(r["صرف"] or 0))
@@ -140,12 +132,19 @@ with main:
     with tab1:
         st.subheader("إضافة قماش")
         fab = load(FAB_FILE, fab_cols)
-        with st.form("fab_form"):
+        # من غير فورم — عشان كلام Press Enter ميظهرش
+        with st.container(border=True):
             c1,c2,c3,c4 = st.columns(4)
-            sup = c1.text_input("المورد"); code = c2.text_input("الكود"); item = c3.text_input("الصنف"); color = c4.text_input("اللون")
+            sup = c1.text_input("المورد", key="f_sup", placeholder="")
+            code = c2.text_input("الكود", key="f_code", placeholder="")
+            item = c3.text_input("الصنف", key="f_item", placeholder="")
+            color = c4.text_input("اللون", key="f_color", placeholder="")
             c5,c6,c7,c8 = st.columns(4)
-            opening = c5.number_input("أول المدة", value=0.0); inc = c6.number_input("وارد", value=0.0); out = c7.number_input("صرف", value=0.0); rolls = c8.number_input("أتواب", value=0, step=1)
-            if st.form_submit_button("إضافة", use_container_width=True):
+            opening = c5.number_input("أول المدة", value=0.0, key="f_open")
+            inc = c6.number_input("وارد", value=0.0, key="f_inc")
+            out = c7.number_input("صرف", value=0.0, key="f_out")
+            rolls = c8.number_input("أتواب", value=0, step=1, key="f_rolls")
+            if st.button("إضافة", use_container_width=True, key="f_add"):
                 if sup and code and item:
                     ending = opening + inc - out
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,float(rolls),float(ending)]], columns=fab_cols)
@@ -166,12 +165,17 @@ with main:
     with tab2:
         st.subheader("إضافة غزل")
         yarn = load(YARN_FILE, yarn_cols)
-        with st.form("yarn_form"):
+        with st.container(border=True):
             c1,c2,c3,c4 = st.columns(4)
-            sup = c1.text_input("المورد ", key="y_sup"); code = c2.text_input("الكود ", key="y_code"); item = c3.text_input("الصنف", key="y_item"); color = c4.text_input("اللون ", key="y_color")
+            sup = c1.text_input("المورد ", key="y_sup", placeholder="")
+            code = c2.text_input("الكود ", key="y_code", placeholder="")
+            item = c3.text_input("الصنف", key="y_item", placeholder="")
+            color = c4.text_input("اللون ", key="y_color", placeholder="")
             c5,c6,c7 = st.columns(3)
-            opening = c5.number_input("أول المدة ", value=0.0, key="y_open"); inc = c6.number_input("وارد ", value=0.0, key="y_inc"); out = c7.number_input("صرف ", value=0.0, key="y_out")
-            if st.form_submit_button("إضافة", use_container_width=True):
+            opening = c5.number_input("أول المدة ", value=0.0, key="y_open")
+            inc = c6.number_input("وارد ", value=0.0, key="y_inc")
+            out = c7.number_input("صرف ", value=0.0, key="y_out")
+            if st.button("إضافة", use_container_width=True, key="y_add"):
                 if sup and code and item:
                     ending = opening + inc - out
                     new = pd.DataFrame([[sup,code,item,color,opening,inc,out,ending]], columns=yarn_cols)
