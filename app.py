@@ -1,12 +1,16 @@
 import streamlit as st
 import pandas as pd
 import os
+import time
+import uuid
 
 st.set_page_config(page_title="JUNIOR - عالم الأطفال", layout="wide", page_icon="👶")
 
 FAB_FILE = "fabric.csv"
 YARN_FILE = "yarn.csv"
 WORK_FILE = "workshops.csv"
+IMG_DIR = "color_images"
+os.makedirs(IMG_DIR, exist_ok=True)
 
 fab_cols = ["المورد","الكود","الصنف","النوع","اللون","أول المدة","الوحدة","وارد","صرف","أتواب","آخر المدة","صورة اللون"]
 yarn_cols = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة"]
@@ -15,6 +19,15 @@ work_cols = ["اسم الورشة","الصنف","اللون","الكمية ال�
 def fmt(x):
     try: return f"{float(x):,.2f}"
     except: return str(x)
+
+def save_uploaded_image(uploaded):
+    if uploaded is None: return ""
+    ext = os.path.splitext(uploaded.name)[1].lower()
+    if ext not in [".jpg",".jpeg",".png",".webp"]: ext = ".jpg"
+    fname = f"{int(time.time())}_{uuid.uuid4().hex[:6]}{ext}"
+    path = os.path.join(IMG_DIR, fname)
+    with open(path, "wb") as f: f.write(uploaded.getbuffer())
+    return path
 
 def load(file, cols):
     if not os.path.exists(file):
@@ -25,7 +38,7 @@ def load(file, cols):
             if c not in df.columns:
                 if c == "النوع": df[c] = "شتوي"
                 elif c == "الوحدة": df[c] = "متر"
-                elif c == "صورة اللون": df[c] = "#E5989B"
+                elif c == "صورة اللون": df[c] = ""
                 else: df[c] = ""
         for c in ["أول المدة","وارد","صرف","أتواب","آخر المدة","الكمية المرسلة","الكمية المستلمة","الإجمالي"]:
             if c in df.columns: df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0).astype(float)
@@ -52,10 +65,11 @@ def header_row(titles, widths):
     for c, t in zip(cols, titles):
         c.markdown(f"<div class='head-cell'>{t}</div>", unsafe_allow_html=True)
 
-def color_hex(v):
-    s = str(v or "").strip()
-    if s.startswith("#") and len(s) == 7: return s
-    return "#E5989B"
+def show_color_img(path):
+    p = str(path or "").strip()
+    if p and os.path.exists(p):
+        return p
+    return ""
 
 st.markdown("""
 <style>
@@ -77,7 +91,6 @@ st.markdown("""
     .glass-row { display: flex !important; gap: 12px !important; margin: 6px 0 18px 0 !important; }
     .glass-card { flex: 1 !important; background: white !important; border-radius: 24px !important; padding: 18px 10px !important; text-align: center !important; box-shadow: 0 12px 30px rgba(0,0,0,0.1) !important; }
     .glass-card .g-value { color: #0F766E !important; font-size: 28px !important; font-weight: 900 !important; }
-    .color-dot { width: 38px !important; height: 38px !important; border-radius: 50% !important; border: 3px solid #eee !important; margin: 0 auto !important; box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -96,11 +109,14 @@ def edit_fab_dialog():
     units = ["متر","كيلو"]
     cur_unit = str(r["الوحدة"]) if str(r["الوحدة"]) in units else "متر"
     e_unit = st.selectbox("الوحدة ( متر / كيلو )", units, index=units.index(cur_unit))
-    e_color_img = st.color_picker("صورة اللون - اختار اللون", value=color_hex(r["صورة اللون"]))
+    old_img = show_color_img(r["صورة اللون"])
+    if old_img: st.image(old_img, width=120, caption="الصورة الحالية")
+    e_img_file = st.file_uploader("📸 صورة اللون - اختار صورة جديدة من موبايلك ( لو مش هتغيرها سيبها فاضية )", type=["jpg","jpeg","png","webp"], key="edit_img")
     e_open = st.number_input("أول المدة", value=float(r["أول المدة"] or 0), step=0.01, format="%.2f"); e_inc = st.number_input("وارد", value=float(r["وارد"] or 0), step=0.01, format="%.2f"); e_out = st.number_input("صرف", value=float(r["صرف"] or 0), step=0.01, format="%.2f"); e_rolls = st.number_input("عدد اتواب", value=float(r["أتواب"] or 0), step=0.01, format="%.2f")
     c1,c2 = st.columns(2)
     if c1.button("حفظ", use_container_width=True):
-        fab.loc[ei, ["المورد","الكود","الصنف","النوع","اللون","أول المدة","الوحدة","وارد","صرف","أتواب","آخر المدة","صورة اللون"]] = [e_sup,e_code,e_item,e_type,e_color,float(e_open),e_unit,float(e_inc),float(e_out),float(e_rolls),float(e_open+e_inc-e_out),e_color_img]
+        new_img = save_uploaded_image(e_img_file) if e_img_file is not None else str(r["صورة اللون"] or "")
+        fab.loc[ei, ["المورد","الكود","الصنف","النوع","اللون","أول المدة","الوحدة","وارد","صرف","أتواب","آخر المدة","صورة اللون"]] = [e_sup,e_code,e_item,e_type,e_color,float(e_open),e_unit,float(e_inc),float(e_out),float(e_rolls),float(e_open+e_inc-e_out),new_img]
         save(fab, FAB_FILE); st.session_state.edit_fab = None; st.success("تم التعديل"); st.rerun()
     if c2.button("إلغاء", use_container_width=True): st.session_state.edit_fab = None; st.rerun()
 
@@ -171,13 +187,15 @@ with tab1:
         c1,c2,c3,c4 = st.columns(4)
         sup = c1.text_input("المورد", key="f_sup"); code = c2.text_input("الكود", key="f_code"); item = c3.text_input("الصنف", key="f_item"); f_type = c4.selectbox("النوع", ["شتوي","صيفي","دبل"], key="f_type")
         c5,c6,c7,c8 = st.columns(4)
-        color = c5.text_input("اللون", key="f_color"); opening = c6.number_input("أول المدة", value=0.0, key="f_open", step=0.01, format="%.2f"); f_unit = c7.selectbox("الوحدة", ["متر","كيلو"], key="f_unit"); color_img = c8.color_picker("صورة اللون", value="#E5989B", key="f_color_img")
+        color = c5.text_input("اللون", key="f_color"); opening = c6.number_input("أول المدة", value=0.0, key="f_open", step=0.01, format="%.2f"); f_unit = c7.selectbox("الوحدة", ["متر","كيلو"], key="f_unit"); img_file = c8.file_uploader("📸 صورة اللون", type=["jpg","jpeg","png","webp"], key="f_img")
         c9,c10,c11 = st.columns(3)
         inc = c9.number_input("وارد", value=0.0, key="f_inc", step=0.01, format="%.2f"); out = c10.number_input("صرف", value=0.0, key="f_out", step=0.01, format="%.2f"); rolls = c11.number_input("عدد اتواب", value=0.0, step=0.01, format="%.2f", key="f_rolls")
-        st.markdown(f"<div style='text-align:center;'>آخر المدة = {fmt(opening+inc-out)} {f_unit} &nbsp; • &nbsp; <span style='display:inline-block; width:28px; height:28px; border-radius:50%; background:{color_img}; border:2px solid #eee; vertical-align:middle;'></span> {color}</div>", unsafe_allow_html=True)
+        if img_file is not None: st.image(img_file, width=120, caption="معاينة صورة اللون")
+        st.markdown(f"<div style='text-align:center;'>آخر المدة = {fmt(opening+inc-out)} {f_unit}</div>", unsafe_allow_html=True)
         if st.button("✨ إضافة قماش", use_container_width=True, key="f_add"):
             if sup and code and item:
-                new = pd.DataFrame([{"المورد":sup,"الكود":code,"الصنف":item,"النوع":f_type,"اللون":color,"أول المدة":float(opening),"الوحدة":f_unit,"وارد":float(inc),"صرف":float(out),"أتواب":float(rolls),"آخر المدة":float(opening+inc-out),"صورة اللون":color_img}])
+                img_path = save_uploaded_image(img_file) if img_file is not None else ""
+                new = pd.DataFrame([{"المورد":sup,"الكود":code,"الصنف":item,"النوع":f_type,"اللون":color,"أول المدة":float(opening),"الوحدة":f_unit,"وارد":float(inc),"صرف":float(out),"أتواب":float(rolls),"آخر المدة":float(opening+inc-out),"صورة اللون":img_path}])
                 save(pd.concat([fab, new], ignore_index=True), FAB_FILE); st.success("تمت الإضافة"); st.rerun()
             else: st.warning("اكمل المورد والكود والصنف")
     s1,s2,s3 = st.columns(3)
@@ -188,14 +206,16 @@ with tab1:
     if sel_sup != "الكل": fab_show = fab_show[fab_show["المورد"] == sel_sup]
     if sel_type != "الكل": fab_show = fab_show[fab_show["النوع"] == sel_type]
     st.divider()
-    FAB_W = [0.9,0.8,0.9,0.7,0.8,0.8,0.6,0.7,0.7,0.7,0.8,0.7,0.6,0.6]
+    FAB_W = [0.9,0.8,0.9,0.7,0.8,0.8,0.6,0.7,0.7,0.7,0.8,0.9,0.6,0.6]
     header_row(["المورد","الكود","الصنف","النوع","اللون","أول المدة","الوحدة","وارد","صرف","عدد اتواب","آخر المدة","صورة اللون","تعديل","حذف"], FAB_W)
     for idx, r in fab_show.iterrows():
         with st.container(border=True):
             cols = st.columns(FAB_W)
             vals = [str(r["المورد"]), str(r["الكود"]), str(r["الصنف"]), str(r["النوع"]), str(r["اللون"]), fmt(r['أول المدة']), str(r["الوحدة"]), fmt(r['وارد']), fmt(r['صرف']), fmt(r['أتواب']), fmt(r['آخر المدة'])]
             for i, v in enumerate(vals): cols[i].markdown(f"<div class='cell-box'>{v}</div>", unsafe_allow_html=True)
-            cols[11].markdown(f"<div class='color-dot' style='background:{color_hex(r['صورة اللون'])};'></div>", unsafe_allow_html=True)
+            img_p = show_color_img(r["صورة اللون"])
+            if img_p: cols[11].image(img_p, width=70)
+            else: cols[11].markdown("<div class='cell-box'>—</div>", unsafe_allow_html=True)
             if cols[12].button("تعديل", key=f"ef_{idx}", use_container_width=True): st.session_state.edit_fab = int(idx); st.rerun()
             if cols[13].button("حذف", key=f"df_{idx}", use_container_width=True):
                 fab2 = load(FAB_FILE, fab_cols).drop(index=idx).reset_index(drop=True); save(fab2, FAB_FILE); st.success("تم الحذف"); st.rerun()
