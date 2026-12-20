@@ -59,7 +59,7 @@ st.markdown("""
     input, textarea { color: black !important; background: white !important; font-size: 18px !important; font-weight: 800 !important; text-align: center !important; border: 2px solid #0F766E !important; border-radius: 12px !important; }
     button[data-baseweb="tab"] { font-size: 19px !important; font-weight: 900 !important; color: #0F766E !important; background: white !important; }
     button[data-baseweb="tab"][aria-selected="true"] { background: linear-gradient(90deg, #0F766E, #14B8A6) !important; color: white !important; }
-    .hero { background: linear-gradient(120deg, #0F766E, #14B8A6, #F4A261, #E5989B, #0F766E); border-radius: 32px !important; padding: 30px !important; text-align: center !important; margin-bottom: 16px !important; }
+    .hero { background: linear-gradient(120deg, #0F766E, #14B8A6, #F4A261, #E5989B, #0F766E); border-radius: 32px !important; padding: 0 !important; text-align: center !important; margin-bottom: 16px !important; overflow: hidden !important; }
     .hero-title { color: white !important; font-size: 72px !important; font-weight: 900 !important; letter-spacing: 8px !important; }
     .hero-sub { color: #FFF7CC !important; font-size: 26px !important; font-weight: 900 !important; }
     .glass-row { display: flex !important; gap: 12px !important; margin: 6px 0 18px 0 !important; }
@@ -119,10 +119,16 @@ yarn_total = fmt(yarn0['آخر المدة'].sum() if not yarn0.empty else 0)
 work_total = fmt(work0['الإجمالي'].sum() if not work0.empty else 0)
 
 st.markdown(f"""
-<div class="hero">
-  <div class="hero-title">JUNIOR</div>
-  <div class="hero-sub">👶 ولادنا لابسين من JUNIOR 👶</div>
-  <div style="color:white !important; font-weight:800;">🧵 {fab_total} متر قماش • 🧶 {rolls_total} توب • 🧶 {yarn_total} كيلو غزل • 🏭 {work_total} عند الورش</div>
+<div class="hero" style="display:flex; align-items:stretch;">
+  <div style="flex:1.25; padding:30px; text-align:right;">
+    <div class="hero-title">JUNIOR</div>
+    <div class="hero-sub">👶 ولادنا لابسين من JUNIOR 👶</div>
+    <div style="color:white !important; font-weight:800; margin-top:10px;">🧵 {fab_total} متر قماش • 🧶 {rolls_total} توب • 🧶 {yarn_total} كيلو غزل • 🏭 {work_total} عند الورش</div>
+  </div>
+  <div style="flex:1; position:relative; min-height:300px; overflow:hidden;">
+    <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=1000&auto=format&fit=crop" style="width:100%; height:100%; object-fit:cover; min-height:300px;" />
+    <div style="position:absolute; bottom:16px; right:16px; background:white; border-radius:18px; padding:12px 14px; text-align:center; box-shadow:0 12px 30px rgba(0,0,0,0.25);"><b style="color:#0F766E !important;">⭐ 100% قطن</b><br><span style="color:#888 !important; font-size:12px;">خامة تلمس قلب ماما</span></div>
+  </div>
 </div>
 """, unsafe_allow_html=True)
 
