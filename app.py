@@ -1,13 +1,12 @@
 import streamlit as st
 import pandas as pd
-from supabase import create_client
+import requests
 
 st.set_page_config(page_title="JUNIOR - عالم الأطفال", layout="wide", page_icon="👶")
 
-@st.cache_resource
-def get_supabase():
-    return create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
-supabase = get_supabase()
+SUPABASE_URL = st.secrets["SUPABASE_URL"]
+SUPABASE_KEY = st.secrets["SUPABASE_KEY"]
+HEADERS = {"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}", "Content-Type": "application/json", "Prefer": "return=representation"}
 
 fab_cols = ["المورد","الكود","الصنف","النوع","اللون","أول المدة","الوحدة","وارد","صرف","أتواب","آخر المدة","صورة اللون"]
 yarn_cols = ["المورد","الكود","الصنف","اللون","أول المدة","وارد","صرف","آخر المدة"]
@@ -16,10 +15,12 @@ work_cols = ["اسم الورشة","الصنف","اللون","الكمية ال�
 def fmt(x):
     try: return f"{float(x):,.2f}"
     except: return str(x)
+
 def load(table, cols):
     try:
-        res = supabase.table(table).select("*").order("id").execute()
-        df = pd.DataFrame(res.data)
+        r = requests.get(f"{SUPABASE_URL}/rest/v1/{table}?select=*&order=id", headers=HEADERS, timeout=20)
+        data = r.json() if r.status_code == 200 else []
+        df = pd.DataFrame(data)
         if df.empty: return pd.DataFrame(columns=["id"]+cols)
         for c in cols:
             if c not in df.columns: df[c] = ""
@@ -32,9 +33,14 @@ def load(table, cols):
     except Exception as e:
         st.error(f"مشكلة في الاتصال: {e}")
         return pd.DataFrame(columns=["id"]+cols)
-def add_row(table, data): supabase.table(table).insert(data).execute()
-def update_row(table, row_id, data): supabase.table(table).update(data).eq("id", int(row_id)).execute()
-def delete_row(table, row_id): supabase.table(table).delete().eq("id", int(row_id)).execute()
+
+def add_row(table, data):
+    requests.post(f"{SUPABASE_URL}/rest/v1/{table}", headers=HEADERS, json=data, timeout=20)
+def update_row(table, row_id, data):
+    requests.patch(f"{SUPABASE_URL}/rest/v1/{table}?id=eq.{int(row_id)}", headers=HEADERS, json=data, timeout=20)
+def delete_row(table, row_id):
+    requests.delete(f"{SUPABASE_URL}/rest/v1/{table}?id=eq.{int(row_id)}", headers=HEADERS, timeout=20)
+
 def get_cats(df):
     if df.empty or "الصنف" not in df.columns: return []
     return sorted([str(x).strip() for x in df["الصنف"].dropna().unique().tolist() if str(x).strip() != ""])
