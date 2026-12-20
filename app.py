@@ -175,8 +175,7 @@ with tab1:
         color = c5.text_input("اللون", key="f_color"); opening = c6.number_input("أول المدة", value=0.0, key="f_open", step=0.01, format="%.2f"); f_unit = c7.selectbox("الوحدة", ["متر","كيلو"], key="f_unit"); inc = c8.number_input("وارد", value=0.0, key="f_inc", step=0.01, format="%.2f")
         c9,c10 = st.columns(2)
         out = c9.number_input("صرف", value=0.0, key="f_out", step=0.01, format="%.2f"); rolls = c10.number_input("عدد أتواب", value=0.0, step=0.01, format="%.2f", key="f_rolls")
-        f_img = st.text_input("📸 رابط صورة اللون", key="f_img", placeholder="الصق لينك الصورة هنا - مثلا من جوجل درايف")
-        st.caption("عشان تجيب لينك: ارفع الصورة على جوجل درايف > كليك يمين > مشاركة > نسخ الرابط")
+        f_img = st.text_input("📸 رابط صورة اللون", key="f_img", placeholder="الصق لينك الصورة هنا")
         if f_img.startswith("http"): st.image(f_img, width=120)
         if st.button("✨ إضافة قماش", use_container_width=True, key="f_add"):
             if sup and code and item:
