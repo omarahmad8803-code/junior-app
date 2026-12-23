@@ -150,6 +150,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <button onclick="show('daily',this)">📒 سجل اليوم</button>
 <button onclick="show('inventory',this)">📦 الجرد</button>
 <button onclick="show('monthly',this)">📅 ملخص الشهر</button>
+<button onclick="show('archive',this)">🗄️ الأرشيف</button>
 </nav>
 <div class="wrap">
 <div class="heroMini">
@@ -264,7 +265,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 </div>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
 <button class="btn" onclick="window.print()">🖨️ طباعة التقرير</button>
-<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[],log:[],lockedDays:[]})}">🗑️ مسح كل البيانات</button>
+<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[],log:[],lockedDays:[],archives:DB.archives||[]})}">🗑️ مسح كل البيانات</button>
 </div>
 <div class="card"><div id="reportBox"></div></div>
 </div>
@@ -317,8 +318,17 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <button class="btn gold" onclick="renderMonthly()">📊 عرض ملخص الشهر</button>
 <button class="btn green" onclick="exportMonthlyExcel()">📥 تصدير ملخص الشهر Excel</button>
 <button class="btn" onclick="window.print()">🖨️ طباعة ملخص الشهر</button>
+<button class="btn purple" onclick="archiveMonth()">🗄️ عمل أرشيف للشهر ده - قفل الشهر</button>
 </div>
 <div class="card"><div id="monthlyBox"><p style="text-align:center;font-weight:900;color:#94a3b8;padding:20px">اختار الشهر ودوس عرض</p></div></div>
+</div>
+<div id="archive" class="sec" style="display:none">
+<div class="card"><h2>🗄️ أرشيف الشهور القديمة</h2>
+<p style="font-weight:800;color:#64748b;font-size:14px;margin-top:-8px">كل شهر يخلص، اعمله أرشيف من ملخص الشهر. الأرشيف بيتخزن لوحده ومش بيتمسح ولا بيتعدل، وتقدر ترجع تشوف أي شهر قديم في أي وقت.</p>
+<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center" id="archiveCount">🗄️ عدد الشهور المؤرشفة: 0</div>
+<button class="btn" onclick="window.print()">🖨️ طباعة الأرشيف</button>
+</div>
+<div class="card"><div id="archiveBox"></div></div>
 </div>
 <div class="footer">صُنع بحب ❤️ لـ <b>JUNIOR</b> 👑💎 | أطفالنا يستحقون الأفضل ✨ | النسخة الملكية ULTRA - محمية 🔒</div>
 </div>
@@ -346,25 +356,72 @@ function celebrate(){ if(window.confetti){ confetti({particleCount:100,spread:70
 var firebaseConfig={apiKey:"AIzaSyBfOX9CJaedUJH1gpVf8cU0i4tSn0Ck0fg",authDomain:"junior-app-bb0c5.firebaseapp.com",databaseURL:"https://junior-app-bb0c5-default-rtdb.firebaseio.com",projectId:"junior-app-bb0c5",storageBucket:"junior-app-bb0c5.firebasestorage.app",messagingSenderId:"892249991380",appId:"1:892249991380:web:589c82b5be593e52cab341",measurementId:"G-4Q3VGLMKYT"};
 firebase.initializeApp(firebaseConfig);
 var dbRef=firebase.database().ref("junior_db");
-var DB={fabric:[],yarn:[],cut:[],workshop:[],log:[],lockedDays:[]};
+var DB={fabric:[],yarn:[],cut:[],workshop:[],log:[],lockedDays:[],archives:[]};
 var edit={type:null,idx:-1};
 document.getElementById("dailyDate").value=new Date().toISOString().slice(0,10);
 document.getElementById("monthPick").value=new Date().toISOString().slice(0,7);
-dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[],log:v.log||[],lockedDays:v.lockedDays||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات الآن"; st.className="ok"; st.id="status"; render(); });
+dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[],log:v.log||[],lockedDays:v.lockedDays||[],archives:v.archives||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات الآن"; st.className="ok"; st.id="status"; render(); });
 function save(){ dbRef.set(DB); celebrate(); }
 function addLog(action,details){ if(!DB.log){DB.log=[];} DB.log.push({day:new Date().toISOString().slice(0,10),time:new Date().toLocaleString("ar-EG"),user:currentUser,action:action,details:details}); }
 function isTodayLocked(){ var today=new Date().toISOString().slice(0,10); return (DB.lockedDays||[]).indexOf(today)>=0; }
 function blockIfLocked(){ if(isTodayLocked()){ alert("🔒 اليوم ده مقفول - مش هينفع تضيف أو تعدل أو تمسح. افتح اليوم من سجل اليوم الأول."); return true; } return false; }
 function lockDay(){ var d=document.getElementById("dailyDate").value; if(!d){alert("اختار اليوم الأول");return;} if((DB.lockedDays||[]).indexOf(d)<0){ DB.lockedDays.push(d); addLog("🔒 قفل يوم", "تم قفل يوم "+d+" بواسطة "+currentUser); save(); alert("تم قفل يوم "+d+" 🔒"); }else{ alert("اليوم ده مقفول أصلاً"); } }
 function unlockDay(){ var d=document.getElementById("dailyDate").value; var i=(DB.lockedDays||[]).indexOf(d); if(i>=0){ DB.lockedDays.splice(i,1); addLog("🔓 فتح يوم", "تم فتح يوم "+d+" بواسطة "+currentUser); save(); alert("تم فتح يوم "+d+" 🔓"); }else{ alert("اليوم ده مش مقفول"); } }
+function checkDuplicate(type,obj){
+  var arr=DB[type]||[];
+  var found=null;
+  if(type=="fabric"){ found=arr.find(function(x){ return String(x.code||"").trim().toLowerCase()===String(obj.code||"").trim().toLowerCase() && String(x.item||"").trim().toLowerCase()===String(obj.item||"").trim().toLowerCase() && String(x.color||"").trim().toLowerCase()===String(obj.color||"").trim().toLowerCase() && obj.code; }); if(found){ return "🧵 القماش ده موجود أصلاً: "+found.item+" - "+found.color+" - كود "+found.code+" - رصيد "+finalBal(found.open,found.in,found.out)+" - هل متأكد عاوز تضيفه تاني ولا كنت عاوز تعدل فيه؟"; } }
+  if(type=="yarn"){ found=arr.find(function(x){ return String(x.code||"").trim().toLowerCase()===String(obj.code||"").trim().toLowerCase() && String(x.item||"").trim().toLowerCase()===String(obj.item||"").trim().toLowerCase() && String(x.color||"").trim().toLowerCase()===String(obj.color||"").trim().toLowerCase() && obj.code; }); if(found){ return "🧶 الغزل ده موجود أصلاً: "+found.item+" - "+found.color+" - كود "+found.code+" - رصيد "+finalBal(found.open,found.in,found.out)+" - هل متأكد عاوز تضيفه تاني؟"; } }
+  if(type=="cut"){ found=arr.find(function(x){ return String(x.order||"").trim()===String(obj.order||"").trim() && obj.order; }); if(found){ return "✂️ أمر القص رقم "+obj.order+" موجود أصلاً - موديل "+found.model+" - هل متأكد عاوز تضيفه تاني؟"; } }
+  if(type=="workshop"){ found=arr.find(function(x){ return String(x.name||"").trim().toLowerCase()===String(obj.name||"").trim().toLowerCase() && String(x.item||"").trim().toLowerCase()===String(obj.item||"").trim().toLowerCase() && String(x.color||"").trim().toLowerCase()===String(obj.color||"").trim().toLowerCase(); }); if(found){ return "🏭 الورشة دي موجودة أصلاً: "+found.name+" - "+found.item+" - "+found.color+" - باقي "+((found.sent||0)-(found.ret||0))+" - هل متأكد عاوز تضيف ورشة تانية بنفس البيانات؟"; } }
+  return null;
+}
+function archiveMonth(){
+  var m=document.getElementById("monthPick").value; if(!m){ alert("اختار الشهر الأول"); return; }
+  if(!DB.archives){ DB.archives=[]; }
+  var exists=DB.archives.find(function(a){ return a.month===m; });
+  if(exists){ if(!confirm("الشهر ده متأرشف أصلاً يوم "+exists.archivedAt+" - هل عاوز تعمل أرشيف جديد فوقه وتحدثه؟")){ return; } DB.archives=DB.archives.filter(function(a){ return a.month!==m; }); }
+  var logs=(DB.log||[]).filter(function(x){ return x.day && x.day.slice(0,7)===m; });
+  var fabricIn=0, fabricOut=0, yarnIn=0, yarnOut=0; DB.fabric.forEach(function(x){ fabricIn+=Number(x.in)||0; fabricOut+=Number(x.out)||0; });
+  var wSent=0, wRet=0; DB.workshop.forEach(function(x){ wSent+=Number(x.sent)||0; wRet+=Number(x.ret)||0; });
+  var snap={month:m,archivedAt:new Date().toLocaleString("ar-EG"),by:currentUser,fabricCount:DB.fabric.length,yarnCount:DB.yarn.length,cutCount:DB.cut.length,workshopCount:DB.workshop.length,logsCount:logs.length,fabricIn:fabricIn,fabricOut:fabricOut,wSent:wSent,wRet:wRet,wRemain:wSent-wRet,logs:logs.slice(),fabric:JSON.parse(JSON.stringify(DB.fabric)),yarn:JSON.parse(JSON.stringify(DB.yarn)),cut:JSON.parse(JSON.stringify(DB.cut)),workshop:JSON.parse(JSON.stringify(DB.workshop))};
+  DB.archives.push(snap);
+  addLog("🗄️ أرشيف شهر", "تم أرشفة شهر "+m+" بواسطة "+currentUser+" - "+logs.length+" حركة");
+  save(); alert("تم أرشفة شهر "+m+" ✅ - هتلاقيه في صفحة الأرشيف"); renderArchive();
+}
+function renderArchive(){
+  var arr=DB.archives||[];
+  document.getElementById("archiveCount").innerText="🗄️ عدد الشهور المؤرشفة: "+arr.length;
+  if(!arr.length){ document.getElementById("archiveBox").innerHTML="<p style='text-align:center;font-weight:900;color:#94a3b8;padding:20px'>لسه مفيش أرشيف - روح ملخص الشهر واعمل أرشيف لأي شهر يخلص</p>"; return; }
+  var html="";
+  arr.slice().reverse().forEach(function(a,i){
+    var idx=arr.length-1-i;
+    html+='<div style="border:2px solid #f5b301;border-radius:18px;padding:16px;margin-bottom:14px;background:#fffbeb"><h3 style="margin:0">🗄️ أرشيف شهر '+a.month+' <span style="font-size:12px;color:#64748b">- اتأرشف '+a.archivedAt+' بواسطة '+a.by+'</span></h3><div class="stat" style="margin-top:12px"><div><b>'+a.fabricCount+'</b><span>🧵 قماش</span></div><div><b>'+a.yarnCount+'</b><span>🧶 غزل</span></div><div><b>'+a.cutCount+'</b><span>✂️ قص</span></div><div><b>'+a.workshopCount+'</b><span>🏭 ورش</span></div></div><table><tr><th>البند</th><th>القيمة</th></tr><tr><td>📒 حركات الشهر</td><td>'+a.logsCount+'</td></tr><tr><td>🧵 قماش وارد</td><td>'+a.fabricIn+'</td></tr><tr><td>🧵 قماش صرف</td><td>'+a.fabricOut+'</td></tr><tr><td>🏭 ورش مرسل</td><td>'+a.wSent+'</td></tr><tr><td>🏭 ورش مرتجع</td><td>'+a.wRet+'</td></tr><tr><td>🏭 ورش باقي</td><td><b>'+a.wRemain+'</b></td></tr></table><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px"><button class="btn purple" onclick="viewArchive('+idx+')">👁️ عرض حركات الشهر ده</button><button class="btn green" onclick="exportArchive('+idx+')">📥 تصدير الأرشيف Excel</button><button class="btn red" onclick="delArchive('+idx+')">🗑️ حذف الأرشيف ده</button></div><div id="archiveView'+idx+'"></div></div>';
+  });
+  document.getElementById("archiveBox").innerHTML=html;
+}
+function viewArchive(idx){
+  var a=(DB.archives||[])[idx]; if(!a){return;}
+  var el=document.getElementById("archiveView"+idx);
+  if(el.innerHTML){ el.innerHTML=""; return; }
+  var h='<h3 style="margin-top:14px">📋 حركات شهر '+a.month+'</h3><table><tr><th>اليوم</th><th>الوقت</th><th>مين؟</th><th>الحركة</th><th>التفاصيل</th></tr>'+a.logs.map(function(x){ return '<tr><td>'+x.day+'</td><td>'+x.time+'</td><td>'+x.user+'</td><td>'+x.action+'</td><td>'+x.details+'</td></tr>'; }).join('')+'</table>';
+  el.innerHTML=h;
+}
+function exportArchive(idx){
+  var a=(DB.archives||[])[idx]; if(!a){return;}
+  var headers=["اليوم","الوقت","مين","الحركة","التفاصيل"]; var rows=a.logs.map(function(x){ return [x.day,x.time,x.user,x.action,x.details]; }); var all=[headers].concat(rows);
+  var csv="﻿"+all.map(function(row){ return row.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n");
+  var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}); var b=document.createElement("a"); b.href=URL.createObjectURL(blob); b.download="JUNIOR-ارشيف-"+a.month+".csv"; b.click(); alert("تم تحميل أرشيف "+a.month+" ✅");
+}
+function delArchive(idx){ if(confirm("متأكد تمسح أرشيف الشهر ده؟ الأرشيف مش هيرجع")){ DB.archives.splice(idx,1); addLog("🗑️ حذف أرشيف", "تم حذف أرشيف بواسطة "+currentUser); save(); renderArchive(); } }
 function fileToBase64(input,cb){ var f=input.files[0]; if(!f){cb("");return;} var r=new FileReader(); r.onload=function(e){cb(e.target.result);}; r.readAsDataURL(f); }
-function show(id,btn){ document.querySelectorAll(".sec").forEach(function(s){s.style.display="none";}); document.getElementById(id).style.display="block"; document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active");}); btn.classList.add("active"); if(id=="daily"){ renderDaily(); } if(id=="inventory"){ fillInvItems(); renderInvTable(); } if(id=="monthly"){ renderMonthly(); } render(); }
+function show(id,btn){ document.querySelectorAll(".sec").forEach(function(s){s.style.display="none";}); document.getElementById(id).style.display="block"; document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active");}); btn.classList.add("active"); if(id=="daily"){ renderDaily(); } if(id=="inventory"){ fillInvItems(); renderInvTable(); } if(id=="monthly"){ renderMonthly(); } if(id=="archive"){ renderArchive(); } render(); }
 function finalBal(o,i,out){ return (Number(o)||0)+(Number(i)||0)-(Number(out)||0); }
 function cancelEdit(){ edit={type:null,idx:-1}; document.getElementById("f_btn").innerText="👑 ➕ حفظ القماش - ملكي"; document.getElementById("f_title").innerText="🧵 إضافة قماش جديد 💎"; document.getElementById("f_cancel").style.display="none"; document.getElementById("y_btn").innerText="➕ حفظ الغزل"; document.getElementById("c_btn").innerText="➕ حفظ أمر القص"; document.getElementById("w_btn").innerText="➕ حفظ الورشة"; }
-function addFabric(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("f_img"), function(img){ var isEdit=(edit.type=="fabric"&&edit.idx>=0); var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(isEdit?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(isEdit){ DB.fabric[edit.idx]=obj; addLog("✏️ تعديل قماش", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); addLog("🧵 إضافة قماش", obj.item+" - "+obj.color+" - وارد "+obj.in+" "+obj.unit+" - صرف "+obj.out); alert("تم حفظ القماش ✅ بواسطة "+currentUser); } cancelEdit(); save(); }); }
-function addYarn(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("y_img"), function(img){ var isEdit=(edit.type=="yarn"&&edit.idx>=0); var obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img:img||(isEdit?DB.yarn[edit.idx].img:""),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser}; if(isEdit){ DB.yarn[edit.idx]=obj; addLog("✏️ تعديل غزل", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)); alert("تم التعديل ✅"); }else{ DB.yarn.push(obj); addLog("🧶 إضافة غزل", obj.item+" - "+obj.color+" - وارد "+obj.in+" - صرف "+obj.out); alert("تم حفظ الغزل ✅"); } cancelEdit(); save(); }); }
-function addCut(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("c_img"), function(img){ var isEdit=(edit.type=="cut"&&edit.idx>=0); var obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img:img||(isEdit?DB.cut[edit.idx].img:""),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser}; if(isEdit){ DB.cut[edit.idx]=obj; addLog("✏️ تعديل أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.cut.push(obj); addLog("✂️ إضافة أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit+" - عامل "+obj.worker); alert("تم حفظ أمر القص ✅"); } cancelEdit(); save(); }); }
-function addWorkshop(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("w_img"), function(img){ var isEdit=(edit.type=="workshop"&&edit.idx>=0); var obj={name:w_name.value,item:w_item.value,color:w_color.value,img:img||(isEdit?DB.workshop[edit.idx].img:""),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser}; if(isEdit){ DB.workshop[edit.idx]=obj; addLog("✏️ تعديل ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent); alert("تم التعديل ✅"); }else{ DB.workshop.push(obj); addLog("🏭 إضافة ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent+" "+obj.unit+" - مرتجع "+obj.ret); alert("تم حفظ الورشة ✅"); } cancelEdit(); save(); }); }
+function addFabric(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("f_img"), function(img){ var isEdit=(edit.type=="fabric"&&edit.idx>=0); var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(isEdit?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(!isEdit){ var dup=checkDuplicate("fabric",obj); if(dup){ if(!confirm("⚠️ تنبيه تكرار!\n\n"+dup+"\n\nدوس OK لو متأكد عاوز تضيفه تاني، أو Cancel وروح عدّل القديم بدل ما تضيف جديد.")){ return; } } } if(isEdit){ DB.fabric[edit.idx]=obj; addLog("✏️ تعديل قماش", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); addLog("🧵 إضافة قماش", obj.item+" - "+obj.color+" - وارد "+obj.in+" "+obj.unit+" - صرف "+obj.out); alert("تم حفظ القماش ✅ بواسطة "+currentUser); } cancelEdit(); save(); }); }
+function addYarn(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("y_img"), function(img){ var isEdit=(edit.type=="yarn"&&edit.idx>=0); var obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img:img||(isEdit?DB.yarn[edit.idx].img:""),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser}; if(!isEdit){ var dup=checkDuplicate("yarn",obj); if(dup){ if(!confirm("⚠️ تنبيه تكرار!\n\n"+dup+"\n\nدوس OK لو متأكد، أو Cancel وروح عدّل القديم.")){ return; } } } if(isEdit){ DB.yarn[edit.idx]=obj; addLog("✏️ تعديل غزل", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)); alert("تم التعديل ✅"); }else{ DB.yarn.push(obj); addLog("🧶 إضافة غزل", obj.item+" - "+obj.color+" - وارد "+obj.in+" - صرف "+obj.out); alert("تم حفظ الغزل ✅"); } cancelEdit(); save(); }); }
+function addCut(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("c_img"), function(img){ var isEdit=(edit.type=="cut"&&edit.idx>=0); var obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img:img||(isEdit?DB.cut[edit.idx].img:""),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser}; if(!isEdit){ var dup=checkDuplicate("cut",obj); if(dup){ if(!confirm("⚠️ تنبيه تكرار!\n\n"+dup+"\n\nدوس OK لو متأكد، أو Cancel.")){ return; } } } if(isEdit){ DB.cut[edit.idx]=obj; addLog("✏️ تعديل أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.cut.push(obj); addLog("✂️ إضافة أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit+" - عامل "+obj.worker); alert("تم حفظ أمر القص ✅"); } cancelEdit(); save(); }); }
+function addWorkshop(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("w_img"), function(img){ var isEdit=(edit.type=="workshop"&&edit.idx>=0); var obj={name:w_name.value,item:w_item.value,color:w_color.value,img:img||(isEdit?DB.workshop[edit.idx].img:""),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser}; if(!isEdit){ var dup=checkDuplicate("workshop",obj); if(dup){ if(!confirm("⚠️ تنبيه تكرار!\n\n"+dup+"\n\nدوس OK لو متأكد، أو Cancel.")){ return; } } } if(isEdit){ DB.workshop[edit.idx]=obj; addLog("✏️ تعديل ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent); alert("تم التعديل ✅"); }else{ DB.workshop.push(obj); addLog("🏭 إضافة ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent+" "+obj.unit+" - مرتجع "+obj.ret); alert("تم حفظ الورشة ✅"); } cancelEdit(); save(); }); }
 function delItem(type,idx){ if(blockIfLocked()){return;} if(confirm("حذف؟ - هيتسجل ان "+currentUser+" هو اللي حذف")){ var x=DB[type][idx]; var label=x.item||x.model||x.name||""; addLog("🗑️ حذف", type+" - "+label); DB[type].splice(idx,1); save(); } }
 function editItem(type,idx){
   if(blockIfLocked()){return;}
@@ -445,7 +502,7 @@ function render(){
   document.getElementById("workTable").innerHTML=wh+'</table>';
   document.getElementById("r_f").innerText=DB.fabric.length; document.getElementById("r_y").innerText=DB.yarn.length; document.getElementById("r_c").innerText=DB.cut.length; document.getElementById("r_w").innerText=DB.workshop.length;
   if(document.getElementById("m_f")){ document.getElementById("m_f").innerText=DB.fabric.length; document.getElementById("m_y").innerText=DB.yarn.length; document.getElementById("m_c").innerText=DB.cut.length; document.getElementById("m_w").innerText=DB.workshop.length; }
-  onRepTypeChange(true); renderReports(); renderDaily();
+  onRepTypeChange(true); renderReports(); renderDaily(); renderArchive();
 }
 function onRepTypeChange(silent){
   var t=document.getElementById("repType").value;
