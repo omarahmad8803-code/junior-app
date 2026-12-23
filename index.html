@@ -15,16 +15,14 @@ body{margin:0;background:#030712;color:#fff;min-height:100vh;overflow-x:hidden}
 #loginOverlay::after{content:'';position:absolute;top:0;left:-60%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:shine 2.8s infinite;transform:skewX(-20deg)}
 @keyframes shine{0%{left:-60%}70%,100%{left:120%}}
 .loginCard{background:rgba(255,255,255,.98);color:#111;width:100%;max-width:420px;border-radius:28px;padding:28px 24px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7);border:3px solid #f5b301;position:relative;z-index:2}
-.loginCard img{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #f5b301;box-shadow:0 10px 25px rgba(245,179,1,.5)}
+.loginCard img{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #f5b301}
 .loginCard h1{margin:14px 0 4px;font-size:28px;font-weight:900;color:#0f172a}
 .loginCard h1 span{color:#f59e0b}
 .loginCard p{color:#64748b;font-weight:700;font-size:13.5px;margin:0 0 16px}
 .loginCard input{width:100%;padding:15px;border:2px solid #e2e8f0;border-radius:15px;font-size:17px;text-align:center;font-weight:900;outline:none;margin-bottom:12px}
-.loginCard input:focus{border-color:#f5b301;box-shadow:0 0 0 4px rgba(245,179,1,.2)}
-.loginBtn{width:100%;border:0;padding:15px;border-radius:15px;background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 10px 25px rgba(245,179,1,.4)}
-.loginBtn:hover{transform:translateY(-2px)}
+.loginBtn{width:100%;border:0;padding:15px;border-radius:15px;background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
 .loginErr{color:#ef4444;font-weight:900;font-size:13px;margin-top:10px;display:none}
-.stars{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
 .star{position:absolute;background:#f5b301;border-radius:50%;animation:twinkle 2s infinite alternate}
 @keyframes twinkle{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.3)}}
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 0%,rgba(245,179,1,.35) 0%,transparent 45%),radial-gradient(circle at 85% 10%,rgba(168,85,247,.28) 0%,transparent 45%),radial-gradient(circle at 50% 100%,rgba(0,200,83,.22) 0%,transparent 50%);pointer-events:none;z-index:0}
@@ -32,49 +30,47 @@ header{position:relative;z-index:3;background:linear-gradient(135deg,#000 0%,#0f
 header::after{content:'';position:absolute;top:0;left:-60%;width:55%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:shine 2.8s infinite;transform:skewX(-20deg)}
 .headerInner{max-width:1150px;margin:auto;display:flex;align-items:center;gap:22px;padding:22px 18px;position:relative;z-index:2}
 .headerImgBox{position:relative;flex-shrink:0}
-.headerImg{width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px solid #f5b301;box-shadow:0 0 0 6px rgba(245,179,1,.2),0 0 40px rgba(245,179,1,.6),0 20px 40px rgba(0,0,0,.6);animation:float 3s ease-in-out infinite}
+.headerImg{width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px solid #f5b301;box-shadow:0 0 0 6px rgba(245,179,1,.2),0 0 40px rgba(245,179,1,.6);animation:float 3s ease-in-out infinite}
 @keyframes float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
-.crown{position:absolute;top:-12px;right:50%;transform:translateX(50%) rotate(-5deg);background:linear-gradient(135deg,#f5b301,#fff3a6);color:#000;font-size:22px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 8px 20px rgba(245,179,1,.6);z-index:3}
+.crown{position:absolute;top:-12px;right:50%;transform:translateX(50%);background:linear-gradient(135deg,#f5b301,#fff3a6);color:#000;font-size:22px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;z-index:3}
 .liveDot{position:absolute;bottom:8px;left:8px;background:#00e676;color:#000;font-size:11px;font-weight:900;padding:4px 9px;border-radius:20px;border:2px solid #fff;z-index:3}
 .headerText{flex:1}
 .headerText .small{color:#f5b301;font-weight:900;letter-spacing:3px;font-size:12px}
-.headerText h1{margin:4px 0;font-size:42px;font-weight:900;line-height:1.05;text-shadow:0 6px 25px rgba(0,0,0,.7)}
+.headerText h1{margin:4px 0;font-size:42px;font-weight:900;line-height:1.05}
 .headerText h1 span{background:linear-gradient(90deg,#f5b301,#fff7ad,#f97316,#f5b301);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gold 3s linear infinite}
 @keyframes gold{to{background-position:300% center}}
 .headerText p{margin:8px 0 0;color:#e2e8f0;font-weight:700;font-size:15px}
 .badgeRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:900}
-.badge.gold{background:linear-gradient(135deg,#f5b301,#f97316);color:#000;border-color:#f5b301}
+.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:900}
+.badge.gold{background:linear-gradient(135deg,#f5b301,#f97316);color:#000}
 .brandBox{text-align:center;flex-shrink:0;background:rgba(255,255,255,.08);border:1px solid rgba(245,179,1,.4);padding:14px 16px;border-radius:22px}
 .brandBox .big{font-size:48px;line-height:1}
-.brandBox b{color:#f5b301;font-size:22px;letter-spacing:2px}
+.brandBox b{color:#f5b301;font-size:22px}
 .brandBox small{color:#cbd5e1;font-weight:800;font-size:11px}
 @media(max-width:750px){.headerInner{flex-direction:column;text-align:center}.headerText h1{font-size:30px}.headerImg{width:135px;height:135px}.brandBox{display:none}}
-#status{max-width:1100px;margin:18px auto 0;position:relative;z-index:2;background:linear-gradient(135deg,#fff,#fef3c7);color:#111;border-radius:18px;padding:13px;text-align:center;font-size:14px;font-weight:900;box-shadow:0 12px 35px rgba(0,0,0,.4);border:2px solid #f5b301}
-#status.ok{background:linear-gradient(135deg,#d1fae5,#fff);color:#065f46;border-color:#00e676}
+#status{max-width:1100px;margin:18px auto 0;position:relative;z-index:2;background:#fff;color:#111;border-radius:18px;padding:13px;text-align:center;font-size:14px;font-weight:900;border:2px solid #f5b301}
+#status.ok{background:#d1fae5;color:#065f46;border-color:#00e676}
 nav{display:flex;gap:10px;overflow-x:auto;padding:14px;max-width:1100px;margin:14px auto 0;position:relative;z-index:2;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.18);padding:15px 10px;border-radius:20px;background:rgba(255,255,255,.08);backdrop-filter:blur(14px);font-weight:900;font-size:14.5px;cursor:pointer;color:#e2e8f0;transition:.25s}
-nav button:hover{transform:translateY(-4px) scale(1.02);border-color:#f5b301}
-nav button.active{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;box-shadow:0 14px 30px rgba(245,179,1,.5);border-color:#fff;transform:translateY(-4px) scale(1.03)}
+nav button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.18);padding:15px 10px;border-radius:20px;background:rgba(255,255,255,.08);font-weight:900;font-size:14.5px;cursor:pointer;color:#e2e8f0}
+nav button.active{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;transform:translateY(-4px) scale(1.03)}
 .wrap{max-width:1100px;margin:auto;padding:14px;position:relative;z-index:2}
 .heroMini{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px}
 @media(max-width:600px){.heroMini{grid-template-columns:1fr 1fr}}
-.heroMini div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(14px);border-radius:20px;padding:16px 10px;text-align:center}
+.heroMini div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:16px 10px;text-align:center}
 .heroMini b{font-size:28px;display:block;color:#f5b301}
 .heroMini span{font-size:13px;font-weight:800;color:#e2e8f0}
-.card{background:#fff;color:#111;border-radius:26px;padding:24px;margin-bottom:20px;box-shadow:0 25px 60px rgba(0,0,0,.5);border:2px solid #fff;position:relative;overflow:hidden}
+.card{background:#fff;color:#111;border-radius:26px;padding:24px;margin-bottom:20px;box-shadow:0 25px 60px rgba(0,0,0,.5);position:relative;overflow:hidden}
 .card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#f5b301,#f97316,#a855f7,#00c853,#f5b301);background-size:300% auto;animation:gold 4s linear infinite}
 .card h2{margin:0 0 16px;color:#0f172a;font-size:22px;font-weight:900;display:flex;align-items:center;gap:10px}
 .card h2::after{content:'';flex:1;height:3px;background:linear-gradient(90deg,#f5b301,transparent);border-radius:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}}
 label{font-size:13px;font-weight:900;display:block;margin-bottom:5px;color:#334155}
-input,select,textarea{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:15px;font-size:15px;background:#f8fafc;outline:none;transition:.2s;font-weight:700;color:#111}
-input:focus,select:focus,textarea:focus{border-color:#a855f7;background:#fff;box-shadow:0 0 0 4px rgba(168,85,247,.15)}
-.btn{border:0;padding:16px;border-radius:16px;width:100%;font-size:17px;font-weight:900;cursor:pointer;margin-top:12px;transition:.2s;color:#fff;background:linear-gradient(135deg,#0f172a,#0f3d5c,#7c3aed);box-shadow:0 12px 28px rgba(15,61,92,.4)}
-.btn:hover{transform:translateY(-2px) scale(1.01)}
-.btn.gold{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff}
+input,select,textarea{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:15px;font-size:15px;background:#f8fafc;outline:none;font-weight:700;color:#111}
+input:focus,select:focus,textarea:focus{border-color:#a855f7;background:#fff}
+.btn{border:0;padding:16px;border-radius:16px;width:100%;font-size:17px;font-weight:900;cursor:pointer;margin-top:12px;color:#fff;background:linear-gradient(135deg,#0f172a,#0f3d5c,#7c3aed)}
+.btn.gold{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899)}
 .btn.green{background:linear-gradient(135deg,#059669,#00e676)}
 .btn.red{background:linear-gradient(135deg,#e11d48,#ff3b30)}
 .btn.orange{background:linear-gradient(135deg,#f59e0b,#f97316)}
@@ -98,6 +94,8 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 .footer{text-align:center;padding:20px;color:#94a3b8;font-size:13px;font-weight:800;position:relative;z-index:2}
 .footer b{color:#f5b301}
 .logoutBtn{position:absolute;top:14px;left:14px;z-index:5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer}
+.reportFilter{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f5b301;border-radius:18px;padding:14px;margin:12px 0}
+.reportFilter label{color:#92400e}
 </style>
 </head>
 <body>
@@ -236,8 +234,15 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <div id="reports" class="sec" style="display:none">
 <div class="card"><h2>📊 لوحة التقارير الملكية 👑</h2>
 <div class="stat"><div><b id="r_f">0</b><span>🧵 أصناف قماش</span></div><div><b id="r_y">0</b><span>🧶 أصناف غزل</span></div><div><b id="r_c">0</b><span>✂️ أوامر قص</span></div><div><b id="r_w">0</b><span>🏭 ورش</span></div></div>
-<label>اختر التقرير</label>
-<select id="repType" onchange="renderReports()"><option value="fabric">تقرير القماش بالتفصيل</option><option value="yarn">تقرير الغزل بالتفصيل</option><option value="cut">تقرير القص بالتفصيل</option><option value="workshop">تقرير الورش بالتفصيل</option></select>
+<label>1️⃣ اختر التقرير</label>
+<select id="repType" onchange="onRepTypeChange()"><option value="fabric">🧵 تقرير القماش بالتفصيل</option><option value="yarn">🧶 تقرير الغزل بالتفصيل</option><option value="cut">✂️ تقرير القص بالتفصيل</option><option value="workshop">🏭 تقرير الورش بالتفصيل</option></select>
+<div class="reportFilter">
+<label id="repFilterLabel">2️⃣ حدد الصنف / المورد</label>
+<select id="repFilter" onchange="renderReports()"><option value="">الكل - كل الأصناف</option></select>
+<label style="margin-top:10px">3️⃣ أو ابحث بأي كلمة</label>
+<input id="repSearch" placeholder="🔍 اكتب اسم الصنف / المورد / الورشة..." oninput="renderReports()">
+</div>
+<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center" id="repCount">📋 عدد النتائج: 0</div>
 <button class="btn green" onclick="window.print()">🖨️ طباعة التقرير</button>
 <button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[]})}">🗑️ مسح كل البيانات</button>
 </div>
@@ -331,16 +336,47 @@ let wq=(document.getElementById('w_search')?.value||'').toLowerCase(); let wf=do
 document.getElementById('workTable').innerHTML=`<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.workshop.map((x,i)=>{if(wf && x.name!==wf) return ''; if(wq && !JSON.stringify(x).toLowerCase().includes(wq)) return '';return `<tr><td><b>${x.name}</b></td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b style="color:#e67e22">${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note}</td><td><span class="edit" onclick="editItem('workshop',${i})">✏️ تعديل</span><span class="del" onclick="delItem('workshop',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
 document.getElementById('r_f').innerText=DB.fabric.length;document.getElementById('r_y').innerText=DB.yarn.length;document.getElementById('r_c').innerText=DB.cut.length;document.getElementById('r_w').innerText=DB.workshop.length;
 if(document.getElementById('m_f')){document.getElementById('m_f').innerText=DB.fabric.length;document.getElementById('m_y').innerText=DB.yarn.length;document.getElementById('m_c').innerText=DB.cut.length;document.getElementById('m_w').innerText=DB.workshop.length;}
+onRepTypeChange(true);
 renderReports();
 }
+function onRepTypeChange(silent){
+  let t=document.getElementById('repType').value;
+  let sel=document.getElementById('repFilter');
+  let label=document.getElementById('repFilterLabel');
+  let items=[];
+  if(t=='fabric'){label.innerText='2️⃣ حدد الصنف أو المورد - القماش'; items=[...new Set([...DB.fabric.map(x=>'صنف: '+x.item), ...DB.fabric.map(x=>'مورد: '+x.supplier)])].filter(x=>!x.endsWith(': '));}
+  if(t=='yarn'){label.innerText='2️⃣ حدد الصنف أو المورد - الغزل'; items=[...new Set([...DB.yarn.map(x=>'صنف: '+x.item), ...DB.yarn.map(x=>'مورد: '+x.supplier)])].filter(x=>!x.endsWith(': '));}
+  if(t=='cut'){label.innerText='2️⃣ حدد الموديل أو العامل - القص'; items=[...new Set([...DB.cut.map(x=>'موديل: '+x.model), ...DB.cut.map(x=>'عامل: '+x.worker)])].filter(x=>!x.endsWith(': '));}
+  if(t=='workshop'){label.innerText='2️⃣ حدد اسم الورشة أو الصنف - الورش'; items=[...new Set([...DB.workshop.map(x=>'ورشة: '+x.name), ...DB.workshop.map(x=>'صنف: '+x.item)])].filter(x=>!x.endsWith(': '));}
+  let cur=sel.value;
+  sel.innerHTML='<option value="">الكل - كل الأصناف ✨</option>'+items.map(u=>`<option value="${u}">${u}</option>`).join('');
+  if(items.includes(cur)) sel.value=cur; else if(!silent) sel.value='';
+  if(!silent) renderReports();
+}
+function buildReportTable(type, list){
+  if(type=='fabric') return `<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td>${x.supplier}</td><td>${x.code}</td><td><span class="pill">${x.type}</span></td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.unit}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td>${x.rolls}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td></tr>`).join('')+`</table>`;
+  if(type=='yarn') return `<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td>${x.supplier}</td><td>${x.code}</td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td></tr>`).join('')+`</table>`;
+  if(type=='cut') return `<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td>${x.date}</td><td>${x.worker}</td><td>${x.order}</td><td>${x.modelNo}</td><td><b>${x.model}</b></td><td>${imgTag(x.img)}</td><td>${x.len}</td><td>${x.layers}</td><td>${x.fabric}</td><td>${x.color}</td><td>${x.req} ${x.unit}</td><td>${x.ret}</td><td>${x.start}</td><td>${x.end}</td><td>${x.note}</td></tr>`).join('')+`</table>`;
+  if(type=='workshop') return `<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td><b>${x.name}</b></td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b>${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note}</td></tr>`).join('')+`</table>`;
+  return '';
+}
 function renderReports(){
-let t=document.getElementById('repType').value;
-let html='';
-if(t=='fabric'){html='<h3>تقرير القماش بالتفصيل</h3>'+document.getElementById('fabricTable').innerHTML;}
-if(t=='yarn'){html='<h3>تقرير الغزل بالتفصيل</h3>'+document.getElementById('yarnTable').innerHTML;}
-if(t=='cut'){html='<h3>تقرير القص بالتفصيل</h3>'+document.getElementById('cutTable').innerHTML;}
-if(t=='workshop'){html='<h3>تقرير الورش بالتفصيل</h3>'+document.getElementById('workTable').innerHTML;}
-document.getElementById('reportBox').innerHTML=html;
+  let t=document.getElementById('repType').value;
+  let f=document.getElementById('repFilter').value;
+  let q=(document.getElementById('repSearch')?.value||'').toLowerCase();
+  let list=[...DB[t]];
+  if(f){
+    if(f.startsWith('صنف: ')) list=list.filter(x=>x.item===f.replace('صنف: ',''));
+    else if(f.startsWith('مورد: ')) list=list.filter(x=>x.supplier===f.replace('مورد: ',''));
+    else if(f.startsWith('موديل: ')) list=list.filter(x=>x.model===f.replace('موديل: ',''));
+    else if(f.startsWith('عامل: ')) list=list.filter(x=>x.worker===f.replace('عامل: ',''));
+    else if(f.startsWith('ورشة: ')) list=list.filter(x=>x.name===f.replace('ورشة: ',''));
+  }
+  if(q) list=list.filter(x=>JSON.stringify(x).toLowerCase().includes(q));
+  let title={fabric:'تقرير القماش بالتفصيل 🧵',yarn:'تقرير الغزل بالتفصيل 🧶',cut:'تقرير القص بالتفصيل ✂️',workshop:'تقرير الورش بالتفصيل 🏭'}[t];
+  let extra=f?` - <span style="color:#92400e">${f}</span>`:''; if(q) extra+=` - بحث: ${q}`;
+  document.getElementById('repCount').innerText=`📋 عدد النتائج: ${list.length} ${f||q?'(مفلتر)':''}`;
+  document.getElementById('reportBox').innerHTML=`<h3>${title}${extra}</h3>`+(list.length?buildReportTable(t,list):'<p style="text-align:center;padding:20px;font-weight:900;color:#94a3b8">مفيش نتائج للفلتر ده 😔</p>');
 }
 </script>
 </body>
