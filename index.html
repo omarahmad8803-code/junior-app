@@ -3,106 +3,162 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JUNIOR | برنامج المخازن</title>
+<title>👑 JUNIOR | برنامج المخازن الملكي</title>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
-body{margin:0;background:#030712;color:#fff;min-height:100vh}
+body{margin:0;background:#030712;color:#fff;min-height:100vh;overflow-x:hidden}
 #loginOverlay{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#000,#0f172a,#7c3aed);display:flex;align-items:center;justify-content:center;padding:16px}
-.loginCard{background:#fff;color:#111;width:100%;max-width:430px;border-radius:28px;padding:28px 24px;text-align:center;border:3px solid #f5b301}
-.loginCard img{width:110px;height:110px;object-fit:cover;border-radius:50%;border:4px solid #f5b301}
-.loginCard h1{margin:10px 0 4px;font-size:27px;font-weight:900}
+.loginCard{background:#fff;color:#111;width:100%;max-width:430px;border-radius:28px;padding:28px 24px;text-align:center;border:3px solid #f5b301;position:relative;z-index:2}
+.loginCard img{width:120px;height:120px;object-fit:cover;border-radius:50%;border:4px solid #f5b301;background:#f5b301}
+.loginCard h1{margin:14px 0 4px;font-size:28px;font-weight:900}
 .loginCard h1 span{color:#f59e0b}
-.loginCard p{color:#64748b;font-weight:700;font-size:13px}
+.loginCard p{color:#64748b;font-weight:700;font-size:13px;margin:0 0 14px}
 .loginCard input,.loginCard select{width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:15px;font-size:16px;text-align:center;font-weight:900;outline:none;margin-bottom:10px}
 .loginBtn{width:100%;border:0;padding:15px;border-radius:15px;background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
 .loginErr{color:#ef4444;font-weight:900;font-size:13px;margin-top:10px;display:none}
-header{background:linear-gradient(135deg,#000,#0f172a,#7c3aed);padding:18px;border-radius:0 0 30px 30px;border-bottom:4px solid #f5b301;text-align:center;position:relative}
-header h1{margin:0;font-size:32px;font-weight:900}
-header h1 span{color:#f5b301}
-header p{margin:6px 0 0;color:#e2e8f0;font-weight:700}
-.logoutBtn{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.15);border:1px solid #fff;color:#fff;padding:7px 12px;border-radius:20px;font-weight:900;cursor:pointer}
-#status{max-width:1100px;margin:14px auto 0;background:#fff;color:#111;border-radius:14px;padding:11px;text-align:center;font-weight:900;border:2px solid #f5b301}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:#f5b301;border-radius:50%;animation:twinkle 2s infinite alternate}
+@keyframes twinkle{from{opacity:.2;transform:scale(.7)}to{opacity:1;transform:scale(1.3)}}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 0%,rgba(245,179,1,.35) 0%,transparent 45%),radial-gradient(circle at 85% 10%,rgba(168,85,247,.28) 0%,transparent 45%),radial-gradient(circle at 50% 100%,rgba(0,200,83,.22) 0%,transparent 50%);pointer-events:none;z-index:0}
+header{position:relative;z-index:3;background:linear-gradient(135deg,#000 0%,#0f172a 30%,#0f3d5c 60%,#7c3aed 100%);padding:0;overflow:hidden;border-radius:0 0 38px 38px;box-shadow:0 25px 70px rgba(0,0,0,.8);border-bottom:4px solid #f5b301}
+.headerInner{max-width:1150px;margin:auto;display:flex;align-items:center;gap:22px;padding:22px 18px;position:relative;z-index:2}
+.headerImgBox{position:relative;flex-shrink:0;display:block !important}
+.headerImg{width:150px;height:150px;object-fit:cover;border-radius:50%;border:5px solid #f5b301;animation:float 3s ease-in-out infinite;background:linear-gradient(135deg,#f5b301,#ec4899);display:block}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.crown{position:absolute;top:-12px;right:50%;transform:translateX(50%);background:linear-gradient(135deg,#f5b301,#fff3a6);color:#000;font-size:22px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid #fff;z-index:3}
+.liveDot{position:absolute;bottom:8px;left:8px;background:#00e676;color:#000;font-size:11px;font-weight:900;padding:4px 9px;border-radius:20px;border:2px solid #fff;z-index:3}
+.headerText{flex:1}
+.headerText .small{color:#f5b301;font-weight:900;letter-spacing:2px;font-size:12px}
+.headerText h1{margin:4px 0;font-size:42px;font-weight:900;line-height:1.05}
+.headerText h1 span{background:linear-gradient(90deg,#f5b301,#fff7ad,#f97316,#f5b301);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gold 3s linear infinite}
+@keyframes gold{to{background-position:300% center}}
+.headerText p{margin:8px 0 0;color:#e2e8f0;font-weight:700;font-size:15px}
+.badgeRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);padding:7px 14px;border-radius:20px;font-size:12.5px;font-weight:900}
+.badge.gold{background:linear-gradient(135deg,#f5b301,#f97316);color:#000}
+.brandBox{text-align:center;flex-shrink:0;background:rgba(255,255,255,.08);border:1px solid rgba(245,179,1,.4);padding:14px 16px;border-radius:22px}
+.brandBox .big{font-size:48px;line-height:1}
+.brandBox b{color:#f5b301;font-size:22px}
+.brandBox small{color:#cbd5e1;font-weight:800;font-size:11px}
+@media(max-width:750px){.headerInner{flex-direction:column;text-align:center}.headerText h1{font-size:30px}.headerImg{width:135px;height:135px}.brandBox{display:none}}
+#status{max-width:1100px;margin:18px auto 0;position:relative;z-index:2;background:#fff;color:#111;border-radius:18px;padding:13px;text-align:center;font-size:14px;font-weight:900;border:2px solid #f5b301}
 #status.ok{background:#d1fae5;color:#065f46;border-color:#00e676}
-#lowAlert{max-width:1100px;margin:10px auto 0;background:#fee2e2;border:2px solid #ef4444;border-radius:16px;padding:14px;text-align:center;color:#991b1b;font-weight:900;font-size:14px;display:none}
-nav{display:flex;gap:8px;padding:12px;max-width:1100px;margin:10px auto 0;overflow-x:auto}
-nav button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.2);padding:13px 8px;border-radius:16px;background:rgba(255,255,255,.08);font-weight:900;color:#fff;cursor:pointer}
-nav button.active{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899)}
-.wrap{max-width:1100px;margin:auto;padding:12px}
-.card{background:#fff;color:#111;border-radius:22px;padding:20px;margin-bottom:16px}
-.card h2{margin:0 0 14px;font-size:20px;font-weight:900}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#lowAlert{max-width:1100px;margin:12px auto 0;position:relative;z-index:2;background:#fee2e2;border:2px solid #ef4444;border-radius:16px;padding:14px;text-align:center;color:#991b1b;font-weight:900;font-size:14px;display:none}
+nav{display:flex;gap:10px;overflow-x:auto;padding:14px;max-width:1100px;margin:14px auto 0;position:relative;z-index:2}
+nav button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.18);padding:15px 10px;border-radius:20px;background:rgba(255,255,255,.08);font-weight:900;font-size:14.5px;cursor:pointer;color:#e2e8f0}
+nav button.active{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;transform:translateY(-4px) scale(1.03)}
+.wrap{max-width:1100px;margin:auto;padding:14px;position:relative;z-index:2}
+.heroMini{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:600px){.heroMini{grid-template-columns:1fr 1fr}}
+.heroMini div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:16px 10px;text-align:center}
+.heroMini b{font-size:28px;display:block;color:#f5b301}
+.heroMini span{font-size:13px;font-weight:800;color:#e2e8f0}
+.card{background:#fff;color:#111;border-radius:26px;padding:24px;margin-bottom:20px;box-shadow:0 25px 60px rgba(0,0,0,.5);position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#f5b301,#f97316,#a855f7,#00c853,#f5b301);background-size:300% auto;animation:gold 4s linear infinite}
+.card h2{margin:0 0 16px;color:#0f172a;font-size:22px;font-weight:900;display:flex;align-items:center;gap:10px}
+.card h2::after{content:'';flex:1;height:3px;background:linear-gradient(90deg,#f5b301,transparent);border-radius:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}}
-label{font-size:13px;font-weight:900;display:block;margin-bottom:4px;color:#334155}
-input,select,textarea{width:100%;padding:12px;border:2px solid #e2e8f0;border-radius:13px;font-size:15px;background:#f8fafc;outline:none;font-weight:700;color:#111}
-.btn{border:0;padding:14px;border-radius:14px;width:100%;font-size:16px;font-weight:900;cursor:pointer;margin-top:10px;color:#fff;background:linear-gradient(135deg,#0f172a,#7c3aed)}
+label{font-size:13px;font-weight:900;display:block;margin-bottom:5px;color:#334155}
+input,select,textarea{width:100%;padding:13px 14px;border:2px solid #e2e8f0;border-radius:15px;font-size:15px;background:#f8fafc;outline:none;font-weight:700;color:#111}
+input:focus,select:focus,textarea:focus{border-color:#a855f7;background:#fff}
+.btn{border:0;padding:16px;border-radius:16px;width:100%;font-size:17px;font-weight:900;cursor:pointer;margin-top:12px;color:#fff;background:linear-gradient(135deg,#0f172a,#0f3d5c,#7c3aed)}
 .btn.gold{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899)}
 .btn.green{background:linear-gradient(135deg,#059669,#00e676)}
 .btn.red{background:linear-gradient(135deg,#e11d48,#ff3b30)}
 .btn.orange{background:linear-gradient(135deg,#f59e0b,#f97316)}
 .btn.purple{background:linear-gradient(135deg,#7c3aed,#ec4899)}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;display:block;overflow-x:auto}
-th{padding:11px 8px;text-align:center;white-space:nowrap;background:#020617;color:#f5b301}
-td{padding:10px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid #eee}
-img.thumb{width:50px;height:50px;object-fit:cover;border-radius:12px;border:2px solid #f5b301}
-.del{color:#fff;background:#ef4444;padding:5px 10px;border-radius:20px;cursor:pointer;font-weight:900;font-size:12px;margin-right:5px;display:inline-block}
-.edit{color:#fff;background:#0f172a;padding:5px 10px;border-radius:20px;cursor:pointer;font-weight:900;font-size:12px;display:inline-block}
-.filterBox{display:flex;gap:8px;margin-top:10px}
-.filterBox>*{flex:1}
-.pill{display:inline-block;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-weight:900;font-size:12px}
-.stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:14px;overflow-x:auto;display:block;border-radius:16px;overflow:hidden}
+th{padding:13px 8px;text-align:center;white-space:nowrap;background:#020617;color:#f5b301;font-weight:900}
+td{padding:11px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid #f1f5f9;background:#fff}
+tr:nth-child(even) td{background:#f8fafc}
+img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px solid #f5b301}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
 @media(max-width:600px){.stat{grid-template-columns:1fr 1fr}}
-.stat div{padding:16px 8px;border-radius:16px;text-align:center;color:#fff}
-.stat div:nth-child(1){background:#0f3d5c}.stat div:nth-child(2){background:#7c3aed}.stat div:nth-child(3){background:#059669}.stat div:nth-child(4){background:#ea580c}
-.stat b{font-size:26px;display:block}
-.repRow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;background:#fffbeb;border:2px solid #f5b301;border-radius:16px;padding:12px;margin:10px 0}
-@media(max-width:700px){.repRow{grid-template-columns:1fr 1fr}}
-.footer{text-align:center;padding:16px;color:#94a3b8;font-size:13px;font-weight:800}
+.stat div{padding:20px 10px;border-radius:20px;text-align:center;color:#fff}
+.stat div:nth-child(1){background:linear-gradient(135deg,#0f3d5c,#06b6d4)}.stat div:nth-child(2){background:linear-gradient(135deg,#7c3aed,#ec4899)}.stat div:nth-child(3){background:linear-gradient(135deg,#059669,#00e676)}.stat div:nth-child(4){background:linear-gradient(135deg,#ea580c,#f5b301)}
+.stat b{font-size:30px;display:block}
+.stat span{font-size:13px;font-weight:800}
+.del{color:#fff;background:linear-gradient(135deg,#ef4444,#e11d48);padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:900;font-size:12px;margin-right:6px;display:inline-block}
+.edit{color:#fff;background:linear-gradient(135deg,#0f172a,#7c3aed);padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:900;font-size:12px;display:inline-block}
+.filterBox{display:flex;gap:8px;margin-top:12px}
+.filterBox>*{flex:1}
+.pill{display:inline-block;background:#fef3c7;color:#92400e;padding:4px 11px;border-radius:20px;font-weight:900;font-size:12px;border:1px solid #fde68a}
+.footer{text-align:center;padding:20px;color:#94a3b8;font-size:13px;font-weight:800;position:relative;z-index:2}
 .footer b{color:#f5b301}
+.logoutBtn{position:absolute;top:14px;left:14px;z-index:5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer}
+.repRow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f5b301;border-radius:18px;padding:14px;margin:12px 0}
+@media(max-width:700px){.repRow{grid-template-columns:1fr 1fr}}
+@media(max-width:450px){.repRow{grid-template-columns:1fr}}
+.repRow div label{color:#92400e;font-size:12.5px}
+.repRow select{border-color:#f5b301;background:#fff}
 </style>
 </head>
 <body>
 <div id="loginOverlay">
 <div class="loginCard">
-<img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600&q=80" alt="جونيور">
-<div style="font-size:34px">👑</div>
+<img src="https://images.unsplash.com/photo-1472162072942-cd5147eb3902?w=600&q=80" onerror="this.onerror=null;this.src='https://picsum.photos/300/300'" alt="جونيور">
+<div style="font-size:36px;margin-top:-18px">👑</div>
 <h1>أهلاً بيك في <span>JUNIOR</span></h1>
-<p>🔒 اختار اسمك واكتب كلمة السر</p>
-<label style="text-align:right">👤 اختار اسمك</label>
+<p>🔒 البرنامج محمي - اختار اسمك واكتب كلمة السر</p>
+<label style="text-align:right">👤 اختار اسمك - مين اللي داخل؟</label>
 <select id="userSelect"><option value="">-- اختار اسمك --</option><option>نجم</option><option>ياقوت</option><option>عمر</option><option>ناهد</option><option>حماده</option><option>موظف جديد</option></select>
-<input type="text" id="userCustom" placeholder="اكتب اسمك هنا" style="display:none">
+<input type="text" id="userCustom" placeholder="✏️ أو اكتب اسمك هنا لو مش موجود" style="display:none">
 <input type="password" id="passInput" placeholder="🔑 كلمة السر" autocomplete="off">
 <button class="loginBtn" id="loginBtn">🔓 دخول البرنامج</button>
 <div class="loginErr" id="loginErr">❌ اختار اسمك واكتب كلمة السر صح</div>
-<div style="margin-top:12px;font-size:12px;color:#94a3b8;font-weight:800">للموظفين المصرح ليهم فقط - JUNIOR 👑</div>
+<div style="margin-top:14px;font-size:12px;color:#94a3b8;font-weight:800">للموظفين المصرح ليهم فقط - JUNIOR 👑</div>
 </div>
 </div>
+<div class="stars" id="stars"></div>
 <header>
-<button class="logoutBtn" onclick="location.reload()">🚪 خروج</button>
-<h1>برنامج المخازن <span>جونيور</span> 👑</h1>
-<p>🏭 قماش • 🧶 غزل • ✂️ قص • 🏭 ورش • 📊 تقارير | أهلاً بيك يا <b id="helloUser" style="color:#f5b301">...</b></p>
+<button class="logoutBtn" onclick="location.reload()">🚪 خروج / قفل</button>
+<div class="headerInner">
+<div class="headerImgBox">
+<div class="crown">👑</div>
+<img class="headerImg" src="https://images.unsplash.com/photo-1472162072942-cd5147eb3902?w=800&q=80" onerror="this.onerror=null;this.src='https://picsum.photos/300/300'" alt="اطفال جونيور">
+<div class="liveDot">● LIVE</div>
+</div>
+<div class="headerText">
+<div class="small">✨ JUNIOR • KIDS FASHION • PREMIUM COLLECTION ✨</div>
+<h1>برنامج المخازن <span>جونيور</span></h1>
+<p>🏭 قماش • 🧶 غزل • ✂️ قص • 🏭 ورش • 📊 تقارير — إمبراطورية جونيور في مكان واحد 👑</p>
+<div class="badgeRow"><span class="badge gold">💎 النسخة الملكية ULTRA - محمية 🔒</span><span class="badge">✅ Live - الكل شغال مع بعض</span><span class="badge">👤 أهلاً بيك يا <span id="helloUser" style="color:#f5b301">...</span></span></div>
+</div>
+<div class="brandBox">
+<div class="big">👑</div>
+<b>JUNIOR</b><br><small>KIDS WEAR • EGYPT</small><br><div style="margin-top:8px;background:#f5b301;color:#000;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:900">⭐⭐⭐⭐⭐ 5.0</div>
+</div>
+</div>
 </header>
 <div id="status">⏳ جاري الاتصال بالسحابة...</div>
-<div id="lowAlert">🔔 <span id="lowAlertText"></span></div>
+<div id="lowAlert">🔔 <b>تنبيه مخزون!</b> <span id="lowAlertText"></span></div>
 <nav>
 <button class="active" onclick="show('fabric',this)">🧵 القماش</button>
 <button onclick="show('yarn',this)">🧶 الغزل</button>
 <button onclick="show('cut',this)">✂️ القص</button>
 <button onclick="show('workshop',this)">🏭 الورش</button>
-<button onclick="show('reports',this)">📊 التقارير</button>
+<button onclick="show('reports',this)">📊 التقارير 👑</button>
 </nav>
 <div class="wrap">
+<div class="heroMini">
+<div><b id="m_f">0</b><span>🧵 أصناف قماش</span></div>
+<div><b id="m_y">0</b><span>🧶 أصناف غزل</span></div>
+<div><b id="m_c">0</b><span>✂️ أوامر قص</span></div>
+<div><b id="m_w">0</b><span>🏭 ورش شغالة</span></div>
+</div>
 <div id="fabric" class="sec">
-<div class="card"><h2 id="f_title">🧵 إضافة قماش جديد</h2>
+<div class="card"><h2 id="f_title">🧵 إضافة قماش جديد 💎</h2>
 <div class="grid">
-<div><label>🏢 المورد</label><input id="f_supplier"></div>
-<div><label>🏷️ الكود</label><input id="f_code"></div>
+<div><label>🏢 المورد</label><input id="f_supplier" placeholder="اسم المورد"></div>
+<div><label>🏷️ الكود</label><input id="f_code" placeholder="كود القماش"></div>
 <div><label>📦 النوع</label><select id="f_type"><option>صيفي</option><option>شتوي</option><option>دبل</option></select></div>
-<div><label>🧵 الصنف</label><input id="f_item"></div>
-<div><label>🎨 اللون</label><input id="f_color"></div>
+<div><label>🧵 الصنف</label><input id="f_item" placeholder="اسم الصنف"></div>
+<div><label>🎨 اللون</label><input id="f_color" placeholder="اللون"></div>
 <div><label>📸 صورة اللون</label><input type="file" id="f_img" accept="image/*"></div>
 <div><label>📏 الوحدة</label><select id="f_unit"><option>متر</option><option>كيلو</option></select></div>
 <div><label>📥 رصيد أول المدة</label><input type="number" id="f_open" value="0"></div>
@@ -110,12 +166,12 @@ img.thumb{width:50px;height:50px;object-fit:cover;border-radius:12px;border:2px 
 <div><label>➖ صرف</label><input type="number" id="f_out" value="0"></div>
 <div><label>🧻 عدد الأتواب</label><input type="number" id="f_rolls" value="0"></div>
 </div>
-<label style="margin-top:10px">📝 ملاحظات</label><textarea id="f_note" rows="2"></textarea>
-<button class="btn gold" id="f_btn" onclick="addFabric()">➕ حفظ القماش</button>
+<label style="margin-top:10px">📝 ملاحظات</label><textarea id="f_note" rows="2" placeholder="اكتب أي ملاحظة..."></textarea>
+<button class="btn gold" id="f_btn" onclick="addFabric()">👑 ➕ حفظ القماش - ملكي</button>
 <button class="btn orange" id="f_cancel" onclick="cancelEdit()" style="display:none">إلغاء التعديل</button>
-<div class="filterBox"><input id="f_search" placeholder="🔍 بحث..." oninput="render()"><select id="f_filter" onchange="render()"><option value="">كل الأصناف</option></select></div>
+<div class="filterBox"><input id="f_search" placeholder="🔍 بحث..." oninput="render()"><select id="f_filter" onchange="render()"><option value="">كل الأصناف ✨</option></select></div>
 </div>
-<div class="card"><h2>📋 جدول القماش</h2><div id="fabricTable"></div></div>
+<div class="card"><h2>📋 جدول القماش 👑</h2><div id="fabricTable"></div></div>
 </div>
 <div id="yarn" class="sec" style="display:none">
 <div class="card"><h2 id="y_title">🧶 إضافة غزل جديد</h2>
@@ -131,7 +187,7 @@ img.thumb{width:50px;height:50px;object-fit:cover;border-radius:12px;border:2px 
 </div>
 <label style="margin-top:10px">📝 ملاحظات</label><textarea id="y_note" rows="2"></textarea>
 <button class="btn" id="y_btn" onclick="addYarn()">➕ حفظ الغزل</button>
-<div class="filterBox"><input id="y_search" placeholder="🔍 بحث..." oninput="render()"><select id="y_filter" onchange="render()"><option value="">كل الأصناف</option></select></div>
+<div class="filterBox"><input id="y_search" placeholder="🔍 بحث..." oninput="render()"><select id="y_filter" onchange="render()"><option value="">كل الأصناف ✨</option></select></div>
 </div>
 <div class="card"><h2>📋 جدول الغزل</h2><div id="yarnTable"></div></div>
 </div>
@@ -156,7 +212,7 @@ img.thumb{width:50px;height:50px;object-fit:cover;border-radius:12px;border:2px 
 </div>
 <label style="margin-top:10px">📝 ملاحظات</label><textarea id="c_note" rows="2"></textarea>
 <button class="btn" id="c_btn" onclick="addCut()">➕ حفظ أمر القص</button>
-<div class="filterBox"><input id="c_search" placeholder="🔍 بحث..." oninput="render()"><select id="c_filter" onchange="render()"><option value="">كل الموديلات</option></select></div>
+<div class="filterBox"><input id="c_search" placeholder="🔍 بحث بالموديل / العامل..." oninput="render()"><select id="c_filter" onchange="render()"><option value="">كل الموديلات ✨</option></select></div>
 </div>
 <div class="card"><h2>📋 جدول القص</h2><div id="cutTable"></div></div>
 </div>
@@ -175,32 +231,32 @@ img.thumb{width:50px;height:50px;object-fit:cover;border-radius:12px;border:2px 
 </div>
 <label style="margin-top:10px">📝 ملاحظات</label><textarea id="w_note" rows="2"></textarea>
 <button class="btn" id="w_btn" onclick="addWorkshop()">➕ حفظ الورشة</button>
-<div class="filterBox"><input id="w_search" placeholder="🔍 بحث..." oninput="render()"><select id="w_filter" onchange="render()"><option value="">كل الورش</option></select></div>
+<div class="filterBox"><input id="w_search" placeholder="🔍 بحث..." oninput="render()"><select id="w_filter" onchange="render()"><option value="">كل الورش ✨</option></select></div>
 </div>
 <div class="card"><h2>📋 جدول الورش</h2><div id="workTable"></div></div>
 </div>
 <div id="reports" class="sec" style="display:none">
-<div class="card"><h2>📊 لوحة التقارير 👑</h2>
-<div class="stat"><div><b id="r_f">0</b><span>🧵 قماش</span></div><div><b id="r_y">0</b><span>🧶 غزل</span></div><div><b id="r_c">0</b><span>✂️ قص</span></div><div><b id="r_w">0</b><span>🏭 ورش</span></div></div>
+<div class="card"><h2>📊 لوحة التقارير الملكية 👑</h2>
+<div class="stat"><div><b id="r_f">0</b><span>🧵 أصناف قماش</span></div><div><b id="r_y">0</b><span>🧶 أصناف غزل</span></div><div><b id="r_c">0</b><span>✂️ أوامر قص</span></div><div><b id="r_w">0</b><span>🏭 ورش</span></div></div>
 <div class="repRow">
-<div><label>1️⃣ التقرير</label><select id="repType" onchange="onRepTypeChange()"><option value="fabric">🧵 القماش</option><option value="yarn">🧶 الغزل</option><option value="cut">✂️ القص</option><option value="workshop">🏭 الورش</option></select></div>
-<div><label>2️⃣ الصنف</label><select id="repFilter1" onchange="renderReports()"><option value="">الكل</option></select></div>
-<div><label>3️⃣ المورد / العامل</label><select id="repFilter2" onchange="renderReports()"><option value="">الكل</option></select></div>
-<div><label>4️⃣ الورشة</label><select id="repFilter3" onchange="renderReports()"><option value="">الكل</option></select></div>
+<div><label>1️⃣ اختار التقرير</label><select id="repType" onchange="onRepTypeChange()"><option value="fabric">🧵 تقرير القماش</option><option value="yarn">🧶 تقرير الغزل</option><option value="cut">✂️ تقرير القص</option><option value="workshop">🏭 تقرير الورش</option></select></div>
+<div><label>2️⃣ اختار الصنف</label><select id="repFilter1" onchange="renderReports()"><option value="">الكل - كل الأصناف ✨</option></select></div>
+<div><label>3️⃣ اختار المورد</label><select id="repFilter2" onchange="renderReports()"><option value="">الكل - كل الموردين ✨</option></select></div>
+<div><label>4️⃣ اختار الورشة</label><select id="repFilter3" onchange="renderReports()"><option value="">الكل - كل الورش ✨</option></select></div>
 </div>
-<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;color:#065f46;text-align:center" id="repCount">عدد النتائج: 0</div>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
-<button class="btn green" onclick="exportExcel()">📥 Excel</button>
-<button class="btn purple" onclick="exportBackup()">💾 نسخة احتياطية</button>
+<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center" id="repCount">📋 عدد النتائج: 0</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+<button class="btn green" onclick="exportExcel()">📥 تصدير Excel</button>
+<button class="btn purple" onclick="exportBackup()">💾 تحميل نسخة احتياطية</button>
 <button class="btn orange" onclick="document.getElementById('importFile').click()">📂 استرجاع نسخة</button>
 </div>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
-<button class="btn" onclick="window.print()">🖨️ طباعة</button>
+<button class="btn" onclick="window.print()">🖨️ طباعة التقرير</button>
 <button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[]})}">🗑️ مسح كل البيانات</button>
 </div>
 <div class="card"><div id="reportBox"></div></div>
 </div>
-<div class="footer">صُنع بحب ❤️ لـ <b>JUNIOR</b> 👑 | النسخة الملكية - محمية 🔒</div>
+<div class="footer">صُنع بحب ❤️ لـ <b>JUNIOR</b> 👑💎 | أطفالنا يستحقون الأفضل ✨ | النسخة الملكية ULTRA - محمية 🔒</div>
 </div>
 <script>
 var APP_PASSWORD = "1711";
@@ -220,57 +276,60 @@ function checkPass(){
 }
 document.getElementById("loginBtn").addEventListener("click", checkPass);
 document.getElementById("passInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ checkPass(); } });
+var starsEl=document.getElementById("stars");
+for(var i=0;i<45;i++){ var s=document.createElement("div"); s.className="star"; var sz=Math.random()*4+1.5; s.style.width=sz+"px"; s.style.height=sz+"px"; s.style.left=Math.random()*100+"%"; s.style.top=Math.random()*100+"%"; s.style.animationDelay=(Math.random()*2)+"s"; starsEl.appendChild(s); }
 function celebrate(){ if(window.confetti){ confetti({particleCount:100,spread:70,origin:{y:0.25}}); } }
 var firebaseConfig={apiKey:"AIzaSyBfOX9CJaedUJH1gpVf8cU0i4tSn0Ck0fg",authDomain:"junior-app-bb0c5.firebaseapp.com",databaseURL:"https://junior-app-bb0c5-default-rtdb.firebaseio.com",projectId:"junior-app-bb0c5",storageBucket:"junior-app-bb0c5.firebasestorage.app",messagingSenderId:"892249991380",appId:"1:892249991380:web:589c82b5be593e52cab341",measurementId:"G-4Q3VGLMKYT"};
 firebase.initializeApp(firebaseConfig);
 var dbRef=firebase.database().ref("junior_db");
 var DB={fabric:[],yarn:[],cut:[],workshop:[]};
 var edit={type:null,idx:-1};
-dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات"; st.className="ok"; st.id="status"; render(); });
+dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات الآن"; st.className="ok"; st.id="status"; render(); });
 function save(){ dbRef.set(DB); celebrate(); }
 function fileToBase64(input,cb){ var f=input.files[0]; if(!f){cb("");return;} var r=new FileReader(); r.onload=function(e){cb(e.target.result);}; r.readAsDataURL(f); }
 function show(id,btn){ document.querySelectorAll(".sec").forEach(function(s){s.style.display="none";}); document.getElementById(id).style.display="block"; document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active");}); btn.classList.add("active"); render(); }
 function finalBal(o,i,out){ return (Number(o)||0)+(Number(i)||0)-(Number(out)||0); }
-function cancelEdit(){ edit={type:null,idx:-1}; document.getElementById("f_btn").innerText="➕ حفظ القماش"; document.getElementById("f_title").innerText="🧵 إضافة قماش جديد"; document.getElementById("f_cancel").style.display="none"; document.getElementById("y_btn").innerText="➕ حفظ الغزل"; document.getElementById("c_btn").innerText="➕ حفظ أمر القص"; document.getElementById("w_btn").innerText="➕ حفظ الورشة"; }
-function addFabric(){ fileToBase64(document.getElementById("f_img"), function(img){ var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(edit.type=="fabric"?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(edit.type=="fabric"&&edit.idx>=0){ DB.fabric[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); alert("تم حفظ القماش ✅"); } cancelEdit(); save(); }); }
+function cancelEdit(){ edit={type:null,idx:-1}; document.getElementById("f_btn").innerText="👑 ➕ حفظ القماش - ملكي"; document.getElementById("f_title").innerText="🧵 إضافة قماش جديد 💎"; document.getElementById("f_cancel").style.display="none"; document.getElementById("y_btn").innerText="➕ حفظ الغزل"; document.getElementById("c_btn").innerText="➕ حفظ أمر القص"; document.getElementById("w_btn").innerText="➕ حفظ الورشة"; }
+function addFabric(){ fileToBase64(document.getElementById("f_img"), function(img){ var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(edit.type=="fabric"?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(edit.type=="fabric"&&edit.idx>=0){ DB.fabric[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); alert("تم حفظ القماش ✅ بواسطة "+currentUser); } cancelEdit(); save(); }); }
 function addYarn(){ fileToBase64(document.getElementById("y_img"), function(img){ var obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img:img||(edit.type=="yarn"?DB.yarn[edit.idx].img:""),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser}; if(edit.type=="yarn"&&edit.idx>=0){ DB.yarn[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.yarn.push(obj); alert("تم حفظ الغزل ✅"); } cancelEdit(); save(); }); }
 function addCut(){ fileToBase64(document.getElementById("c_img"), function(img){ var obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img:img||(edit.type=="cut"?DB.cut[edit.idx].img:""),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser}; if(edit.type=="cut"&&edit.idx>=0){ DB.cut[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.cut.push(obj); alert("تم حفظ أمر القص ✅"); } cancelEdit(); save(); }); }
 function addWorkshop(){ fileToBase64(document.getElementById("w_img"), function(img){ var obj={name:w_name.value,item:w_item.value,color:w_color.value,img:img||(edit.type=="workshop"?DB.workshop[edit.idx].img:""),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser}; if(edit.type=="workshop"&&edit.idx>=0){ DB.workshop[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.workshop.push(obj); alert("تم حفظ الورشة ✅"); } cancelEdit(); save(); }); }
-function delItem(type,idx){ if(confirm("حذف؟")){ DB[type].splice(idx,1); save(); } }
+function delItem(type,idx){ if(confirm("حذف؟ - هيتسجل ان "+currentUser+" هو اللي حذف")){ DB[type].splice(idx,1); save(); } }
 function editItem(type,idx){
   edit={type:type,idx:idx};
-  if(type=="fabric"){ var x=DB.fabric[idx]; f_supplier.value=x.supplier; f_code.value=x.code; f_type.value=x.type; f_item.value=x.item; f_color.value=x.color; f_unit.value=x.unit; f_open.value=x.open; f_in.value=x.in; f_out.value=x.out; f_rolls.value=x.rolls; f_note.value=x.note; document.getElementById("f_btn").innerText="💾 تحديث القماش"; document.getElementById("f_cancel").style.display="block"; show("fabric",document.querySelector("nav button")); }
+  if(type=="fabric"){ var x=DB.fabric[idx]; f_supplier.value=x.supplier; f_code.value=x.code; f_type.value=x.type; f_item.value=x.item; f_color.value=x.color; f_unit.value=x.unit; f_open.value=x.open; f_in.value=x.in; f_out.value=x.out; f_rolls.value=x.rolls; f_note.value=x.note; document.getElementById("f_btn").innerText="💾 تحديث القماش"; document.getElementById("f_title").innerText="✏️ تعديل قماش"; document.getElementById("f_cancel").style.display="block"; show("fabric",document.querySelector("nav button")); }
   if(type=="yarn"){ var x=DB.yarn[idx]; y_supplier.value=x.supplier; y_code.value=x.code; y_item.value=x.item; y_color.value=x.color; y_open.value=x.open; y_in.value=x.in; y_out.value=x.out; y_note.value=x.note; document.getElementById("y_btn").innerText="💾 تحديث الغزل"; show("yarn",document.querySelectorAll("nav button")[1]); }
   if(type=="cut"){ var x=DB.cut[idx]; c_date.value=x.date; c_worker.value=x.worker; c_order.value=x.order; c_modelNo.value=x.modelNo; c_model.value=x.model; c_len.value=x.len; c_layers.value=x.layers; c_fabric.value=x.fabric; c_color.value=x.color; c_req.value=x.req; c_unit.value=x.unit; c_ret.value=x.ret; c_start.value=x.start; c_end.value=x.end; c_note.value=x.note; document.getElementById("c_btn").innerText="💾 تحديث أمر القص"; show("cut",document.querySelectorAll("nav button")[2]); }
   if(type=="workshop"){ var x=DB.workshop[idx]; w_name.value=x.name; w_item.value=x.item; w_color.value=x.color; w_sent.value=x.sent; w_unit.value=x.unit; w_ret.value=x.ret; w_deliver.value=x.deliver; w_receive.value=x.receive; w_note.value=x.note; document.getElementById("w_btn").innerText="💾 تحديث الورشة"; show("workshop",document.querySelectorAll("nav button")[3]); }
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function imgTag(src){ return src ? '<img class="thumb" src="'+src+'">' : '-'; }
-function fillFilter(id,arr,key){ var sel=document.getElementById(id); var cur=sel.value; var uniq=[]; arr.forEach(function(x){ if(x[key] && uniq.indexOf(x[key])<0){ uniq.push(x[key]); } }); var html='<option value="">كل الأصناف</option>'; uniq.forEach(function(u){ html+='<option value="'+u+'">'+u+'</option>'; }); sel.innerHTML=html; if(uniq.indexOf(cur)>=0){ sel.value=cur; } }
+function fillFilter(id,arr,key){ var sel=document.getElementById(id); var cur=sel.value; var uniq=[]; arr.forEach(function(x){ if(x[key] && uniq.indexOf(x[key])<0){ uniq.push(x[key]); } }); var html='<option value="">كل الأصناف ✨</option>'; uniq.forEach(function(u){ html+='<option value="'+u+'">'+u+'</option>'; }); sel.innerHTML=html; if(uniq.indexOf(cur)>=0){ sel.value=cur; } }
 function render(){
   fillFilter("f_filter",DB.fabric,"item"); fillFilter("y_filter",DB.yarn,"item"); fillFilter("c_filter",DB.cut,"model"); fillFilter("w_filter",DB.workshop,"name");
   var lows=[];
   DB.fabric.forEach(function(x){ var bal=finalBal(x.open,x.in,x.out); if(bal<100){ lows.push("🧵 قماش "+x.item+" ("+x.color+") - باقي "+bal+" "+x.unit+" بس"); } });
   DB.yarn.forEach(function(x){ var bal=finalBal(x.open,x.in,x.out); if(bal<100){ lows.push("🧶 غزل "+x.item+" ("+x.color+") - باقي "+bal+" بس"); } });
   var alertEl=document.getElementById("lowAlert");
-  if(lows.length){ alertEl.style.display="block"; document.getElementById("lowAlertText").innerText="تنبيه مخزون! قرب يخلص: "+lows.join(" | ")+" - الحق اطلب ⚠️"; }else{ alertEl.style.display="none"; }
+  if(lows.length){ alertEl.style.display="block"; document.getElementById("lowAlertText").innerText=lows.join(" | ")+" - قرب يخلص! الحق اطلب ⚠️"; }else{ alertEl.style.display="none"; }
   var q=(document.getElementById("f_search").value||"").toLowerCase(); var ff=document.getElementById("f_filter").value;
   var fh='<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>';
-  DB.fabric.forEach(function(x,i){ if(ff && x.item!==ff){return;} if(q && JSON.stringify(x).toLowerCase().indexOf(q)<0){return;} var bal=finalBal(x.open,x.in,x.out); var low=bal<100; fh+='<tr><td>'+x.supplier+'</td><td>'+x.code+'</td><td><span class="pill">'+x.type+'</span></td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td>'+imgTag(x.img)+'</td><td>'+x.unit+'</td><td>'+x.open+'</td><td>'+x.in+'</td><td>'+x.out+'</td><td>'+x.rolls+'</td><td><b style="color:'+(low?'#ef4444':'#00a651')+'">'+bal+' '+(low?'🔴':'')+'</b></td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'fabric\','+i+')">تعديل</span><span class="del" onclick="delItem(\'fabric\','+i+')">حذف</span></td></tr>'; });
+  DB.fabric.forEach(function(x,i){ if(ff && x.item!==ff){return;} if(q && JSON.stringify(x).toLowerCase().indexOf(q)<0){return;} var bal=finalBal(x.open,x.in,x.out); var low=bal<100; fh+='<tr><td>'+x.supplier+'</td><td>'+x.code+'</td><td><span class="pill">'+x.type+'</span></td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td>'+imgTag(x.img)+'</td><td>'+x.unit+'</td><td>'+x.open+'</td><td>'+x.in+'</td><td>'+x.out+'</td><td>'+x.rolls+'</td><td><b style="color:'+(low?'#ef4444':'#00a651')+'">'+bal+' '+(low?'🔴':'')+'</b></td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'fabric\','+i+')">✏️ تعديل</span><span class="del" onclick="delItem(\'fabric\','+i+')">🗑️ حذف</span></td></tr>'; });
   document.getElementById("fabricTable").innerHTML=fh+'</table>';
   var yq=(document.getElementById("y_search").value||"").toLowerCase(); var yf=document.getElementById("y_filter").value;
   var yh='<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>';
-  DB.yarn.forEach(function(x,i){ if(yf && x.item!==yf){return;} if(yq && JSON.stringify(x).toLowerCase().indexOf(yq)<0){return;} var bal=finalBal(x.open,x.in,x.out); var low=bal<100; yh+='<tr><td>'+x.supplier+'</td><td>'+x.code+'</td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td>'+imgTag(x.img)+'</td><td>'+x.open+'</td><td>'+x.in+'</td><td>'+x.out+'</td><td><b style="color:'+(low?'#ef4444':'#00a651')+'">'+bal+' '+(low?'🔴':'')+'</b></td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'yarn\','+i+')">تعديل</span><span class="del" onclick="delItem(\'yarn\','+i+')">حذف</span></td></tr>'; });
+  DB.yarn.forEach(function(x,i){ if(yf && x.item!==yf){return;} if(yq && JSON.stringify(x).toLowerCase().indexOf(yq)<0){return;} var bal=finalBal(x.open,x.in,x.out); var low=bal<100; yh+='<tr><td>'+x.supplier+'</td><td>'+x.code+'</td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td>'+imgTag(x.img)+'</td><td>'+x.open+'</td><td>'+x.in+'</td><td>'+x.out+'</td><td><b style="color:'+(low?'#ef4444':'#00a651')+'">'+bal+' '+(low?'🔴':'')+'</b></td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'yarn\','+i+')">✏️ تعديل</span><span class="del" onclick="delItem(\'yarn\','+i+')">🗑️ حذف</span></td></tr>'; });
   document.getElementById("yarnTable").innerHTML=yh+'</table>';
   var cq=(document.getElementById("c_search").value||"").toLowerCase(); var cf=document.getElementById("c_filter").value;
   var ch='<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>';
-  DB.cut.forEach(function(x,i){ if(cf && x.model!==cf){return;} if(cq && JSON.stringify(x).toLowerCase().indexOf(cq)<0){return;} ch+='<tr><td>'+x.date+'</td><td>'+x.worker+'</td><td>'+x.order+'</td><td>'+x.modelNo+'</td><td><b>'+x.model+'</b></td><td>'+imgTag(x.img)+'</td><td>'+x.len+'</td><td>'+x.layers+'</td><td>'+x.fabric+'</td><td>'+x.color+'</td><td>'+x.req+' '+x.unit+'</td><td>'+x.ret+'</td><td>'+x.start+'</td><td>'+x.end+'</td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'cut\','+i+')">تعديل</span><span class="del" onclick="delItem(\'cut\','+i+')">حذف</span></td></tr>'; });
+  DB.cut.forEach(function(x,i){ if(cf && x.model!==cf){return;} if(cq && JSON.stringify(x).toLowerCase().indexOf(cq)<0){return;} ch+='<tr><td>'+x.date+'</td><td>'+x.worker+'</td><td>'+x.order+'</td><td>'+x.modelNo+'</td><td><b>'+x.model+'</b></td><td>'+imgTag(x.img)+'</td><td>'+x.len+'</td><td>'+x.layers+'</td><td>'+x.fabric+'</td><td>'+x.color+'</td><td>'+x.req+' '+x.unit+'</td><td>'+x.ret+'</td><td>'+x.start+'</td><td>'+x.end+'</td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'cut\','+i+')">✏️ تعديل</span><span class="del" onclick="delItem(\'cut\','+i+')">🗑️ حذف</span></td></tr>'; });
   document.getElementById("cutTable").innerHTML=ch+'</table>';
   var wq=(document.getElementById("w_search").value||"").toLowerCase(); var wf=document.getElementById("w_filter").value;
   var wh='<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>';
-  DB.workshop.forEach(function(x,i){ if(wf && x.name!==wf){return;} if(wq && JSON.stringify(x).toLowerCase().indexOf(wq)<0){return;} wh+='<tr><td><b>'+x.name+'</b></td><td>'+x.item+'</td><td>'+x.color+'</td><td>'+imgTag(x.img)+'</td><td>'+x.sent+' '+x.unit+'</td><td>'+x.ret+' '+x.unit+'</td><td><b>'+((x.sent||0)-(x.ret||0))+' '+x.unit+'</b></td><td>'+x.deliver+'</td><td>'+x.receive+'</td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'workshop\','+i+')">تعديل</span><span class="del" onclick="delItem(\'workshop\','+i+')">حذف</span></td></tr>'; });
+  DB.workshop.forEach(function(x,i){ if(wf && x.name!==wf){return;} if(wq && JSON.stringify(x).toLowerCase().indexOf(wq)<0){return;} wh+='<tr><td><b>'+x.name+'</b></td><td>'+x.item+'</td><td>'+x.color+'</td><td>'+imgTag(x.img)+'</td><td>'+x.sent+' '+x.unit+'</td><td>'+x.ret+' '+x.unit+'</td><td><b>'+((x.sent||0)-(x.ret||0))+' '+x.unit+'</b></td><td>'+x.deliver+'</td><td>'+x.receive+'</td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'workshop\','+i+')">✏️ تعديل</span><span class="del" onclick="delItem(\'workshop\','+i+')">🗑️ حذف</span></td></tr>'; });
   document.getElementById("workTable").innerHTML=wh+'</table>';
   document.getElementById("r_f").innerText=DB.fabric.length; document.getElementById("r_y").innerText=DB.yarn.length; document.getElementById("r_c").innerText=DB.cut.length; document.getElementById("r_w").innerText=DB.workshop.length;
+  if(document.getElementById("m_f")){ document.getElementById("m_f").innerText=DB.fabric.length; document.getElementById("m_y").innerText=DB.yarn.length; document.getElementById("m_c").innerText=DB.cut.length; document.getElementById("m_w").innerText=DB.workshop.length; }
   onRepTypeChange(true); renderReports();
 }
 function onRepTypeChange(silent){
@@ -309,9 +368,9 @@ function getFilteredReport(){
 }
 function renderReports(){
   var r=getFilteredReport(); var t=r.t, list=r.list;
-  var title={fabric:"تقرير القماش 🧵",yarn:"تقرير الغزل 🧶",cut:"تقرير القص ✂️",workshop:"تقرير الورش 🏭"}[t];
+  var title={fabric:"تقرير القماش بالتفصيل 🧵",yarn:"تقرير الغزل بالتفصيل 🧶",cut:"تقرير القص بالتفصيل ✂️",workshop:"تقرير الورش بالتفصيل 🏭"}[t];
   document.getElementById("repCount").innerText="📋 عدد النتائج: "+list.length;
-  document.getElementById("reportBox").innerHTML="<h3>"+title+"</h3>"+(list.length?buildReportTable(t,list):"<p style='text-align:center;padding:20px;font-weight:900;color:#94a3b8'>مفيش نتائج</p>");
+  document.getElementById("reportBox").innerHTML="<h3>"+title+"</h3>"+(list.length?buildReportTable(t,list):"<p style='text-align:center;padding:20px;font-weight:900;color:#94a3b8'>مفيش نتائج للفلتر ده</p>");
 }
 function exportExcel(){
   var r=getFilteredReport(); var t=r.t, list=r.list;
