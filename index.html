@@ -45,8 +45,6 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 <button onclick="show('reports',this)">5 / التقارير</button>
 </nav>
 <div class="wrap">
-
-<!-- FABRIC -->
 <div id="fabric" class="sec">
 <div class="card"><h2>🧵 إضافة قماش</h2>
 <div class="grid">
@@ -68,8 +66,6 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 </div>
 <div class="card"><h2>📋 جدول القماش</h2><div id="fabricTable"></div></div>
 </div>
-
-<!-- YARN -->
 <div id="yarn" class="sec" style="display:none">
 <div class="card"><h2>🧶 إضافة غزل</h2>
 <div class="grid">
@@ -87,8 +83,6 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 </div>
 <div class="card"><h2>📋 جدول الغزل</h2><div id="yarnTable"></div></div>
 </div>
-
-<!-- CUT -->
 <div id="cut" class="sec" style="display:none">
 <div class="card"><h2>✂️ إضافة أمر قص</h2>
 <div class="grid">
@@ -113,8 +107,6 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 </div>
 <div class="card"><h2>📋 جدول القص</h2><div id="cutTable"></div></div>
 </div>
-
-<!-- WORKSHOP -->
 <div id="workshop" class="sec" style="display:none">
 <div class="card"><h2>🏭 إضافة ورشة</h2>
 <div class="grid">
@@ -133,8 +125,6 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 </div>
 <div class="card"><h2>📋 جدول الورش</h2><div id="workTable"></div></div>
 </div>
-
-<!-- REPORTS -->
 <div id="reports" class="sec" style="display:none">
 <div class="card"><h2>📊 التقارير</h2>
 <div class="stat"><div><b id="r_f">0</b><span>أصناف قماش</span></div><div><b id="r_y">0</b><span>أصناف غزل</span></div><div><b id="r_c">0</b><span>أوامر قص</span></div><div><b id="r_w">0</b><span>ورش</span></div></div>
@@ -145,7 +135,6 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 </div>
 <div class="card"><div id="reportBox"></div></div>
 </div>
-
 </div>
 <script>
 let DB=JSON.parse(localStorage.getItem('junior_db')||'{"fabric":[],"yarn":[],"cut":[],"workshop":[]}');
