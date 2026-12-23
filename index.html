@@ -48,6 +48,7 @@ header{position:relative;z-index:3;background:linear-gradient(135deg,#000 0%,#0f
 #status{max-width:1100px;margin:18px auto 0;position:relative;z-index:2;background:#fff;color:#111;border-radius:18px;padding:13px;text-align:center;font-size:14px;font-weight:900;border:2px solid #f5b301}
 #status.ok{background:#d1fae5;color:#065f46;border-color:#00e676}
 #lowAlert{max-width:1100px;margin:12px auto 0;position:relative;z-index:2;background:#fee2e2;border:2px solid #ef4444;border-radius:16px;padding:14px;text-align:center;color:#991b1b;font-weight:900;font-size:14px;display:none}
+#lateAlert{max-width:1100px;margin:10px auto 0;position:relative;z-index:2;background:#fef3c7;border:2px solid #f59e0b;border-radius:16px;padding:14px;text-align:center;color:#92400e;font-weight:900;font-size:14px;display:none}
 nav{display:flex;gap:10px;overflow-x:auto;padding:14px;max-width:1100px;margin:14px auto 0;position:relative;z-index:2}
 nav button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.18);padding:15px 10px;border-radius:20px;background:rgba(255,255,255,.08);font-weight:900;font-size:14.5px;cursor:pointer;color:#e2e8f0}
 nav button.active{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;transform:translateY(-4px) scale(1.03)}
@@ -137,6 +138,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 </header>
 <div id="status">⏳ جاري الاتصال بالسحابة...</div>
 <div id="lowAlert">🔔 <b>تنبيه مخزون!</b> <span id="lowAlertText"></span></div>
+<div id="lateAlert">⏰ <b>ورش متأخرة!</b> <span id="lateAlertText"></span></div>
 <nav>
 <button class="active" onclick="show('fabric',this)">🧵 القماش</button>
 <button onclick="show('yarn',this)">🧶 الغزل</button>
@@ -144,6 +146,8 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <button onclick="show('workshop',this)">🏭 الورش</button>
 <button onclick="show('reports',this)">📊 التقارير 👑</button>
 <button onclick="show('daily',this)">📒 سجل اليوم</button>
+<button onclick="show('inventory',this)">📦 الجرد</button>
+<button onclick="show('monthly',this)">📅 ملخص الشهر</button>
 </nav>
 <div class="wrap">
 <div class="heroMini">
@@ -253,13 +257,13 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 </div>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
 <button class="btn" onclick="window.print()">🖨️ طباعة التقرير</button>
-<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[],log:DB.log||[]})}">🗑️ مسح كل البيانات</button>
+<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[],log:[],lockedDays:[]})}">🗑️ مسح كل البيانات</button>
 </div>
 <div class="card"><div id="reportBox"></div></div>
 </div>
 <div id="daily" class="sec" style="display:none">
 <div class="card"><h2>📒 سجل حركة اليوم</h2>
-<p style="font-weight:800;color:#64748b;font-size:14px;margin-top:-8px">كل حاجة اتعملت في اليوم بتتسجل لوحدها هنا - من غير ما تغير أي حاجة في باقي البرنامج. اختار اليوم وشوف مين عمل ايه.</p>
+<p style="font-weight:800;color:#64748b;font-size:14px;margin-top:-8px">كل حاجة اتعملت في اليوم بتتسجل لوحدها هنا. اختار اليوم وشوف مين عمل ايه.</p>
 <div class="grid">
 <div><label>📅 اختار اليوم</label><input type="date" id="dailyDate"></div>
 <div><label>👤 اختار الموظف</label><select id="dailyUser" onchange="renderDaily()"><option value="">الكل - كل الموظفين</option><option>نجم</option><option>ياقوت</option><option>عمر</option><option>ناهد</option><option>حماده</option></select></div>
@@ -270,8 +274,44 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <button class="btn" onclick="window.print()">🖨️ طباعة سجل اليوم</button>
 </div>
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center;margin-top:12px" id="dailyCount">📋 عدد حركات اليوم: 0</div>
+<div style="background:#fffbeb;border:2px solid #f5b301;border-radius:14px;padding:14px;margin-top:12px">
+<div style="font-weight:900;font-size:15px;color:#92400e">🔒 قفل اليوم - عشان محدش يعدل في القديم</div>
+<div style="font-size:13px;font-weight:700;color:#64748b;margin:6px 0">لو قفلت اليوم المختار فوق، محدش هيعرف يضيف أو يعدل أو يمسح فيه تاني. اليوم الحالي بس اللي شغال.</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button class="btn red" onclick="lockDay()">🔒 قفل اليوم المختار</button>
+<button class="btn green" onclick="unlockDay()">🔓 فتح اليوم المختار</button>
+</div>
+<div id="lockStatus" style="margin-top:10px;font-weight:900;font-size:13px;text-align:center;color:#065f46"></div>
+</div>
 </div>
 <div class="card"><h2>📋 حركات اليوم بالتفصيل</h2><div id="dailyTable"></div></div>
+</div>
+<div id="inventory" class="sec" style="display:none">
+<div class="card"><h2>📦 الجرد - عد اللي موجود فعلاً وقارن بالسيستم</h2>
+<p style="font-weight:800;color:#64748b;font-size:14px;margin-top:-8px">روح المخزن، عد الصنف على الطبيعة، اكتب اللي لقيته، والبرنامج يقولك الفرق لوحده.</p>
+<div class="grid">
+<div><label>1️⃣ النوع</label><select id="invType" onchange="fillInvItems()"><option value="fabric">🧵 قماش</option><option value="yarn">🧶 غزل</option></select></div>
+<div><label>2️⃣ اختار الصنف</label><select id="invItem" onchange="showInvBalance()"></select></div>
+<div><label>📊 رصيد السيستم</label><input id="invSystem" readonly placeholder="هيظهر لوحده"></div>
+<div><label>👀 اللي لقيته فعلاً في المخزن</label><input type="number" id="invActual" value="0" oninput="calcInv()"></div>
+</div>
+<button class="btn gold" onclick="calcInv()">🧮 احسب الفرق</button>
+<div id="invResult" style="margin-top:14px;padding:16px;border-radius:16px;font-weight:900;font-size:16px;text-align:center;background:#f8fafc;border:2px solid #e2e8f0">اختار صنف واكتب اللي لقيته عشان يطلع الفرق</div>
+<button class="btn green" onclick="saveInvResult()">💾 حفظ نتيجة الجرد في سجل اليوم</button>
+</div>
+<div class="card"><h2>📋 كل الأصناف - رصيد السيستم جنب بعض</h2><div id="invTable"></div></div>
+</div>
+<div id="monthly" class="sec" style="display:none">
+<div class="card"><h2>📅 ملخص الشهر - الشهر كله في تقرير واحد</h2>
+<div class="grid">
+<div><label>📅 اختار الشهر</label><input type="month" id="monthPick"></div>
+<div><label>👤 اختار الموظف (اختياري)</label><select id="monthUser"><option value="">الكل - كل الموظفين</option><option>نجم</option><option>ياقوت</option><option>عمر</option><option>ناهد</option><option>حماده</option></select></div>
+</div>
+<button class="btn gold" onclick="renderMonthly()">📊 عرض ملخص الشهر</button>
+<button class="btn green" onclick="exportMonthlyExcel()">📥 تصدير ملخص الشهر Excel</button>
+<button class="btn" onclick="window.print()">🖨️ طباعة ملخص الشهر</button>
+</div>
+<div class="card"><div id="monthlyBox"><p style="text-align:center;font-weight:900;color:#94a3b8;padding:20px">اختار الشهر ودوس عرض</p></div></div>
 </div>
 <div class="footer">صُنع بحب ❤️ لـ <b>JUNIOR</b> 👑💎 | أطفالنا يستحقون الأفضل ✨ | النسخة الملكية ULTRA - محمية 🔒</div>
 </div>
@@ -299,22 +339,28 @@ function celebrate(){ if(window.confetti){ confetti({particleCount:100,spread:70
 var firebaseConfig={apiKey:"AIzaSyBfOX9CJaedUJH1gpVf8cU0i4tSn0Ck0fg",authDomain:"junior-app-bb0c5.firebaseapp.com",databaseURL:"https://junior-app-bb0c5-default-rtdb.firebaseio.com",projectId:"junior-app-bb0c5",storageBucket:"junior-app-bb0c5.firebasestorage.app",messagingSenderId:"892249991380",appId:"1:892249991380:web:589c82b5be593e52cab341",measurementId:"G-4Q3VGLMKYT"};
 firebase.initializeApp(firebaseConfig);
 var dbRef=firebase.database().ref("junior_db");
-var DB={fabric:[],yarn:[],cut:[],workshop:[],log:[]};
+var DB={fabric:[],yarn:[],cut:[],workshop:[],log:[],lockedDays:[]};
 var edit={type:null,idx:-1};
 document.getElementById("dailyDate").value=new Date().toISOString().slice(0,10);
-dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[],log:v.log||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات الآن"; st.className="ok"; st.id="status"; render(); });
+document.getElementById("monthPick").value=new Date().toISOString().slice(0,7);
+dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[],log:v.log||[],lockedDays:v.lockedDays||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات الآن"; st.className="ok"; st.id="status"; render(); });
 function save(){ dbRef.set(DB); celebrate(); }
 function addLog(action,details){ if(!DB.log){DB.log=[];} DB.log.push({day:new Date().toISOString().slice(0,10),time:new Date().toLocaleString("ar-EG"),user:currentUser,action:action,details:details}); }
+function isTodayLocked(){ var today=new Date().toISOString().slice(0,10); return (DB.lockedDays||[]).indexOf(today)>=0; }
+function blockIfLocked(){ if(isTodayLocked()){ alert("🔒 اليوم ده مقفول - مش هينفع تضيف أو تعدل أو تمسح. افتح اليوم من سجل اليوم الأول."); return true; } return false; }
+function lockDay(){ var d=document.getElementById("dailyDate").value; if(!d){alert("اختار اليوم الأول");return;} if((DB.lockedDays||[]).indexOf(d)<0){ DB.lockedDays.push(d); addLog("🔒 قفل يوم", "تم قفل يوم "+d+" بواسطة "+currentUser); save(); alert("تم قفل يوم "+d+" 🔒"); }else{ alert("اليوم ده مقفول أصلاً"); } }
+function unlockDay(){ var d=document.getElementById("dailyDate").value; var i=(DB.lockedDays||[]).indexOf(d); if(i>=0){ DB.lockedDays.splice(i,1); addLog("🔓 فتح يوم", "تم فتح يوم "+d+" بواسطة "+currentUser); save(); alert("تم فتح يوم "+d+" 🔓"); }else{ alert("اليوم ده مش مقفول"); } }
 function fileToBase64(input,cb){ var f=input.files[0]; if(!f){cb("");return;} var r=new FileReader(); r.onload=function(e){cb(e.target.result);}; r.readAsDataURL(f); }
-function show(id,btn){ document.querySelectorAll(".sec").forEach(function(s){s.style.display="none";}); document.getElementById(id).style.display="block"; document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active");}); btn.classList.add("active"); if(id=="daily"){ renderDaily(); } render(); }
+function show(id,btn){ document.querySelectorAll(".sec").forEach(function(s){s.style.display="none";}); document.getElementById(id).style.display="block"; document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active");}); btn.classList.add("active"); if(id=="daily"){ renderDaily(); } if(id=="inventory"){ fillInvItems(); renderInvTable(); } if(id=="monthly"){ renderMonthly(); } render(); }
 function finalBal(o,i,out){ return (Number(o)||0)+(Number(i)||0)-(Number(out)||0); }
 function cancelEdit(){ edit={type:null,idx:-1}; document.getElementById("f_btn").innerText="👑 ➕ حفظ القماش - ملكي"; document.getElementById("f_title").innerText="🧵 إضافة قماش جديد 💎"; document.getElementById("f_cancel").style.display="none"; document.getElementById("y_btn").innerText="➕ حفظ الغزل"; document.getElementById("c_btn").innerText="➕ حفظ أمر القص"; document.getElementById("w_btn").innerText="➕ حفظ الورشة"; }
-function addFabric(){ fileToBase64(document.getElementById("f_img"), function(img){ var isEdit=(edit.type=="fabric"&&edit.idx>=0); var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(isEdit?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(isEdit){ DB.fabric[edit.idx]=obj; addLog("✏️ تعديل قماش", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); addLog("🧵 إضافة قماش", obj.item+" - "+obj.color+" - وارد "+obj.in+" "+obj.unit+" - صرف "+obj.out); alert("تم حفظ القماش ✅ بواسطة "+currentUser); } cancelEdit(); save(); }); }
-function addYarn(){ fileToBase64(document.getElementById("y_img"), function(img){ var isEdit=(edit.type=="yarn"&&edit.idx>=0); var obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img:img||(isEdit?DB.yarn[edit.idx].img:""),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser}; if(isEdit){ DB.yarn[edit.idx]=obj; addLog("✏️ تعديل غزل", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)); alert("تم التعديل ✅"); }else{ DB.yarn.push(obj); addLog("🧶 إضافة غزل", obj.item+" - "+obj.color+" - وارد "+obj.in+" - صرف "+obj.out); alert("تم حفظ الغزل ✅"); } cancelEdit(); save(); }); }
-function addCut(){ fileToBase64(document.getElementById("c_img"), function(img){ var isEdit=(edit.type=="cut"&&edit.idx>=0); var obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img:img||(isEdit?DB.cut[edit.idx].img:""),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser}; if(isEdit){ DB.cut[edit.idx]=obj; addLog("✏️ تعديل أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.cut.push(obj); addLog("✂️ إضافة أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit+" - عامل "+obj.worker); alert("تم حفظ أمر القص ✅"); } cancelEdit(); save(); }); }
-function addWorkshop(){ fileToBase64(document.getElementById("w_img"), function(img){ var isEdit=(edit.type=="workshop"&&edit.idx>=0); var obj={name:w_name.value,item:w_item.value,color:w_color.value,img:img||(isEdit?DB.workshop[edit.idx].img:""),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser}; if(isEdit){ DB.workshop[edit.idx]=obj; addLog("✏️ تعديل ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent); alert("تم التعديل ✅"); }else{ DB.workshop.push(obj); addLog("🏭 إضافة ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent+" "+obj.unit+" - مرتجع "+obj.ret); alert("تم حفظ الورشة ✅"); } cancelEdit(); save(); }); }
-function delItem(type,idx){ if(confirm("حذف؟ - هيتسجل ان "+currentUser+" هو اللي حذف")){ var x=DB[type][idx]; var label=x.item||x.model||x.name||""; addLog("🗑️ حذف", type+" - "+label); DB[type].splice(idx,1); save(); } }
+function addFabric(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("f_img"), function(img){ var isEdit=(edit.type=="fabric"&&edit.idx>=0); var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(isEdit?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(isEdit){ DB.fabric[edit.idx]=obj; addLog("✏️ تعديل قماش", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); addLog("🧵 إضافة قماش", obj.item+" - "+obj.color+" - وارد "+obj.in+" "+obj.unit+" - صرف "+obj.out); alert("تم حفظ القماش ✅ بواسطة "+currentUser); } cancelEdit(); save(); }); }
+function addYarn(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("y_img"), function(img){ var isEdit=(edit.type=="yarn"&&edit.idx>=0); var obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img:img||(isEdit?DB.yarn[edit.idx].img:""),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser}; if(isEdit){ DB.yarn[edit.idx]=obj; addLog("✏️ تعديل غزل", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)); alert("تم التعديل ✅"); }else{ DB.yarn.push(obj); addLog("🧶 إضافة غزل", obj.item+" - "+obj.color+" - وارد "+obj.in+" - صرف "+obj.out); alert("تم حفظ الغزل ✅"); } cancelEdit(); save(); }); }
+function addCut(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("c_img"), function(img){ var isEdit=(edit.type=="cut"&&edit.idx>=0); var obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img:img||(isEdit?DB.cut[edit.idx].img:""),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser}; if(isEdit){ DB.cut[edit.idx]=obj; addLog("✏️ تعديل أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.cut.push(obj); addLog("✂️ إضافة أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit+" - عامل "+obj.worker); alert("تم حفظ أمر القص ✅"); } cancelEdit(); save(); }); }
+function addWorkshop(){ if(blockIfLocked()){return;} fileToBase64(document.getElementById("w_img"), function(img){ var isEdit=(edit.type=="workshop"&&edit.idx>=0); var obj={name:w_name.value,item:w_item.value,color:w_color.value,img:img||(isEdit?DB.workshop[edit.idx].img:""),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser}; if(isEdit){ DB.workshop[edit.idx]=obj; addLog("✏️ تعديل ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent); alert("تم التعديل ✅"); }else{ DB.workshop.push(obj); addLog("🏭 إضافة ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent+" "+obj.unit+" - مرتجع "+obj.ret); alert("تم حفظ الورشة ✅"); } cancelEdit(); save(); }); }
+function delItem(type,idx){ if(blockIfLocked()){return;} if(confirm("حذف؟ - هيتسجل ان "+currentUser+" هو اللي حذف")){ var x=DB[type][idx]; var label=x.item||x.model||x.name||""; addLog("🗑️ حذف", type+" - "+label); DB[type].splice(idx,1); save(); } }
 function editItem(type,idx){
+  if(blockIfLocked()){return;}
   edit={type:type,idx:idx};
   if(type=="fabric"){ var x=DB.fabric[idx]; f_supplier.value=x.supplier; f_code.value=x.code; f_type.value=x.type; f_item.value=x.item; f_color.value=x.color; f_unit.value=x.unit; f_open.value=x.open; f_in.value=x.in; f_out.value=x.out; f_rolls.value=x.rolls; f_note.value=x.note; document.getElementById("f_btn").innerText="💾 تحديث القماش"; document.getElementById("f_title").innerText="✏️ تعديل قماش"; document.getElementById("f_cancel").style.display="block"; show("fabric",document.querySelector("nav button")); }
   if(type=="yarn"){ var x=DB.yarn[idx]; y_supplier.value=x.supplier; y_code.value=x.code; y_item.value=x.item; y_color.value=x.color; y_open.value=x.open; y_in.value=x.in; y_out.value=x.out; y_note.value=x.note; document.getElementById("y_btn").innerText="💾 تحديث الغزل"; show("yarn",document.querySelectorAll("nav button")[1]); }
@@ -325,8 +371,15 @@ function editItem(type,idx){
 function imgTag(src){ return src ? '<img class="thumb" src="'+src+'">' : '-'; }
 function fillFilter(id,arr,key){ var sel=document.getElementById(id); var cur=sel.value; var uniq=[]; arr.forEach(function(x){ if(x[key] && uniq.indexOf(x[key])<0){ uniq.push(x[key]); } }); var html='<option value="">كل الأصناف ✨</option>'; uniq.forEach(function(u){ html+='<option value="'+u+'">'+u+'</option>'; }); sel.innerHTML=html; if(uniq.indexOf(cur)>=0){ sel.value=cur; } }
 function getDailyList(){ var d=document.getElementById("dailyDate").value; var u=document.getElementById("dailyUser").value; var list=(DB.log||[]).slice(); if(d){ list=list.filter(function(x){ return x.day===d; }); } if(u){ list=list.filter(function(x){ return x.user===u; }); } return list; }
-function renderDaily(){ var list=getDailyList(); document.getElementById("dailyCount").innerText="📋 عدد حركات اليوم: "+list.length; var h='<table><tr><th>الوقت</th><th>مين؟</th><th>الحركة</th><th>التفاصيل</th></tr>'; list.slice().reverse().forEach(function(x){ h+='<tr><td>'+x.time+'</td><td>👤 '+x.user+'</td><td>'+x.action+'</td><td>'+x.details+'</td></tr>'; }); document.getElementById("dailyTable").innerHTML=h+'</table>'; }
+function renderDaily(){ var list=getDailyList(); document.getElementById("dailyCount").innerText="📋 عدد حركات اليوم: "+list.length; var h='<table><tr><th>الوقت</th><th>مين؟</th><th>الحركة</th><th>التفاصيل</th></tr>'; list.slice().reverse().forEach(function(x){ h+='<tr><td>'+x.time+'</td><td>👤 '+x.user+'</td><td>'+x.action+'</td><td>'+x.details+'</td></tr>'; }); document.getElementById("dailyTable").innerHTML=h+'</table>'; var d=document.getElementById("dailyDate").value; var locked=(DB.lockedDays||[]).indexOf(d)>=0; document.getElementById("lockStatus").innerText=locked ? "🔒 اليوم ده مقفول حالياً - مفيش تعديل" : "🔓 اليوم ده مفتوح - التعديل شغال"; document.getElementById("lockStatus").style.color=locked ? "#ef4444" : "#065f46"; }
 function exportDailyExcel(){ var list=getDailyList(); var d=document.getElementById("dailyDate").value||"اليوم"; var headers=["الوقت","مين","الحركة","التفاصيل"]; var rows=list.map(function(x){ return [x.time,x.user,x.action,x.details]; }); var all=[headers].concat(rows); var csv="﻿"+all.map(function(row){ return row.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n"); var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="JUNIOR-سجل-"+d+".csv"; a.click(); alert("تم تحميل سجل اليوم ✅"); }
+function fillInvItems(){ var t=document.getElementById("invType").value; var arr=(t=="fabric"?DB.fabric:DB.yarn); var sel=document.getElementById("invItem"); var html=""; arr.forEach(function(x,i){ html+='<option value="'+i+'">'+x.item+" - "+x.color+" - رصيد "+finalBal(x.open,x.in,x.out)+'</option>'; }); sel.innerHTML=html; showInvBalance(); }
+function showInvBalance(){ var t=document.getElementById("invType").value; var arr=(t=="fabric"?DB.fabric:DB.yarn); var i=+document.getElementById("invItem").value||0; if(arr[i]){ document.getElementById("invSystem").value=finalBal(arr[i].open,arr[i].in,arr[i].out); calcInv(); } }
+function calcInv(){ var sys=+document.getElementById("invSystem").value||0; var act=+document.getElementById("invActual").value||0; var diff=act-sys; var el=document.getElementById("invResult"); if(diff===0){ el.innerText="✅ مظبوط 100% - السيستم زي الطبيعة بالظبط - رصيد "+sys; el.style.background="#d1fae5"; el.style.borderColor="#00e676"; el.style.color="#065f46"; }else if(diff>0){ el.innerText="📈 زيادة "+diff+" - الطبيعة أكتر من السيستم - السيستم "+sys+" والطبيعة "+act; el.style.background="#dbeafe"; el.style.borderColor="#3b82f6"; el.style.color="#1e40af"; }else{ el.innerText="📉 عجز "+Math.abs(diff)+" - الطبيعة أقل من السيستم - السيستم "+sys+" والطبيعة "+act+" - راجع المخزن!"; el.style.background="#fee2e2"; el.style.borderColor="#ef4444"; el.style.color="#991b1b"; } return diff; }
+function saveInvResult(){ if(blockIfLocked()){return;} var t=document.getElementById("invType").value; var arr=(t=="fabric"?DB.fabric:DB.yarn); var i=+document.getElementById("invItem").value||0; if(!arr[i]){alert("اختار صنف الأول");return;} var sys=+document.getElementById("invSystem").value||0; var act=+document.getElementById("invActual").value||0; var diff=act-sys; addLog("📦 جرد", (t=="fabric"?"قماش ":"غزل ")+arr[i].item+" - "+arr[i].color+" - سيستم "+sys+" - طبيعة "+act+" - فرق "+diff); save(); alert("تم حفظ نتيجة الجرد في سجل اليوم ✅"); }
+function renderInvTable(){ var h='<table><tr><th>النوع</th><th>الصنف</th><th>اللون</th><th>رصيد السيستم</th></tr>'; DB.fabric.forEach(function(x){ h+='<tr><td>🧵 قماش</td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td><b>'+finalBal(x.open,x.in,x.out)+' '+x.unit+'</b></td></tr>'; }); DB.yarn.forEach(function(x){ h+='<tr><td>🧶 غزل</td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td><b>'+finalBal(x.open,x.in,x.out)+'</b></td></tr>'; }); document.getElementById("invTable").innerHTML=h+'</table>'; }
+function renderMonthly(){ var m=document.getElementById("monthPick").value; var u=document.getElementById("monthUser").value; if(!m){ document.getElementById("monthlyBox").innerHTML="<p style='text-align:center;font-weight:900'>اختار الشهر</p>"; return; } var logs=(DB.log||[]).filter(function(x){ return x.day && x.day.slice(0,7)===m && (!u || x.user===u); }); var fabricIn=0, fabricOut=0, yarnIn=0, yarnOut=0; DB.fabric.forEach(function(x){ fabricIn+=Number(x.in)||0; fabricOut+=Number(x.out)||0; }); DB.yarn.forEach(function(x){ yarnIn+=Number(x.in)||0; yarnOut+=Number(x.out)||0; }); var cutCount=DB.cut.length; var cutReq=0; DB.cut.forEach(function(x){ cutReq+=Number(x.req)||0; }); var wSent=0, wRet=0; DB.workshop.forEach(function(x){ wSent+=Number(x.sent)||0; wRet+=Number(x.ret)||0; }); var html='<h3>📅 ملخص شهر '+m+(u?" - "+u:" - الكل")+'</h3><div class="stat"><div><b>'+logs.length+'</b><span>📒 حركة في الشهر</span></div><div><b>'+cutCount+'</b><span>✂️ أمر قص</span></div><div><b>'+cutReq+'</b><span>📦 مطلوب قص</span></div><div><b>'+(wSent-wRet)+'</b><span>🏭 باقي عند الورش</span></div></div><table><tr><th>البند</th><th>القيمة</th></tr><tr><td>🧵 قماش وارد (إجمالي)</td><td>'+fabricIn+'</td></tr><tr><td>🧵 قماش صرف (إجمالي)</td><td>'+fabricOut+'</td></tr><tr><td>🧶 غزل وارد (إجمالي)</td><td>'+yarnIn+'</td></tr><tr><td>🧶 غزل صرف (إجمالي)</td><td>'+yarnOut+'</td></tr><tr><td>🏭 ورش مرسل (إجمالي)</td><td>'+wSent+'</td></tr><tr><td>🏭 ورش مرتجع (إجمالي)</td><td>'+wRet+'</td></tr><tr><td>🏭 ورش باقي (مرسل - مرتجع)</td><td><b>'+(wSent-wRet)+'</b></td></tr><tr><td>📒 حركات مسجلة في الشهر</td><td>'+logs.length+'</td></tr></table><h3 style="margin-top:16px">📋 حركات الشهر</h3><table><tr><th>اليوم</th><th>الوقت</th><th>مين؟</th><th>الحركة</th><th>التفاصيل</th></tr>'+logs.slice().reverse().map(function(x){ return '<tr><td>'+x.day+'</td><td>'+x.time+'</td><td>'+x.user+'</td><td>'+x.action+'</td><td>'+x.details+'</td></tr>'; }).join('')+'</table>'; document.getElementById("monthlyBox").innerHTML=html; }
+function exportMonthlyExcel(){ var m=document.getElementById("monthPick").value; var u=document.getElementById("monthUser").value; var logs=(DB.log||[]).filter(function(x){ return x.day && x.day.slice(0,7)===m && (!u || x.user===u); }); var headers=["اليوم","الوقت","مين","الحركة","التفاصيل"]; var rows=logs.map(function(x){ return [x.day,x.time,x.user,x.action,x.details]; }); var all=[headers].concat(rows); var csv="﻿"+all.map(function(row){ return row.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n"); var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="JUNIOR-شهر-"+m+".csv"; a.click(); alert("تم تحميل ملخص الشهر ✅"); }
 function render(){
   fillFilter("f_filter",DB.fabric,"item"); fillFilter("y_filter",DB.yarn,"item"); fillFilter("c_filter",DB.cut,"model"); fillFilter("w_filter",DB.workshop,"name");
   var lows=[];
@@ -334,6 +387,11 @@ function render(){
   DB.yarn.forEach(function(x){ var bal=finalBal(x.open,x.in,x.out); if(bal<100){ lows.push("🧶 غزل "+x.item+" ("+x.color+") - باقي "+bal+" بس"); } });
   var alertEl=document.getElementById("lowAlert");
   if(lows.length){ alertEl.style.display="block"; document.getElementById("lowAlertText").innerText=lows.join(" | ")+" - قرب يخلص! الحق اطلب ⚠️"; }else{ alertEl.style.display="none"; }
+  var today=new Date().toISOString().slice(0,10);
+  var lates=[];
+  DB.workshop.forEach(function(x){ var remain=(Number(x.sent)||0)-(Number(x.ret)||0); var recv=x.receive||x.deliver||""; if(recv && recv<today && remain>0){ var days=Math.floor((new Date(today)-new Date(recv))/(1000*60*60*24)); lates.push("🏭 ورشة "+x.name+" - "+x.item+" - متأخرة "+days+" يوم - باقي "+remain+" "+x.unit+" - معاد الاستلام كان "+recv); } });
+  var lateEl=document.getElementById("lateAlert");
+  if(lates.length){ lateEl.style.display="block"; document.getElementById("lateAlertText").innerText=lates.join(" | "); }else{ lateEl.style.display="none"; }
   var q=(document.getElementById("f_search").value||"").toLowerCase(); var ff=document.getElementById("f_filter").value;
   var fh='<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>';
   DB.fabric.forEach(function(x,i){ if(ff && x.item!==ff){return;} if(q && JSON.stringify(x).toLowerCase().indexOf(q)<0){return;} var bal=finalBal(x.open,x.in,x.out); var low=bal<100; fh+='<tr><td>'+x.supplier+'</td><td>'+x.code+'</td><td><span class="pill">'+x.type+'</span></td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td>'+imgTag(x.img)+'</td><td>'+x.unit+'</td><td>'+x.open+'</td><td>'+x.in+'</td><td>'+x.out+'</td><td>'+x.rolls+'</td><td><b style="color:'+(low?'#ef4444':'#00a651')+'">'+bal+' '+(low?'🔴':'')+'</b></td><td>'+(x.note||'')+'</td><td>👤 '+(x.by||'-')+'</td><td><span class="edit" onclick="editItem(\'fabric\','+i+')">✏️ تعديل</span><span class="del" onclick="delItem(\'fabric\','+i+')">🗑️ حذف</span></td></tr>'; });
