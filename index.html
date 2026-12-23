@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>برنامج المخازن - جونيور - الكل مع بعض</title>
+<title>برنامج المخازن - جونيور</title>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <style>
@@ -23,9 +23,8 @@ nav button.active{background:#0f3d5c;color:#fff}
 @media(max-width:600px){.grid{grid-template-columns:1fr}}
 label{font-size:13px;font-weight:bold;display:block;margin-bottom:4px}
 input,select,textarea{width:100%;padding:11px;border:1px solid #ddd;border-radius:9px;font-size:15px;background:#fff}
-textarea{resize:vertical}
 .btn{background:#0f3d5c;color:#fff;border:0;padding:12px;border-radius:10px;width:100%;font-size:16px;font-weight:bold;cursor:pointer;margin-top:10px}
-.btn.green{background:#1a7f37}.btn.red{background:#c81e1e}
+.btn.green{background:#1a7f37}.btn.red{background:#c81e1e}.btn.orange{background:#e67e22}
 table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;overflow-x:auto;display:block}
 th,td{border:1px solid #e5e5e5;padding:8px;text-align:center;white-space:nowrap}
 th{background:#0f3d5c;color:#fff}
@@ -35,11 +34,14 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 @media(max-width:600px){.stat{grid-template-columns:1fr 1fr}}
 .stat div{background:#fff;padding:14px;border-radius:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05)}
 .stat b{font-size:20px;display:block;color:#0f3d5c}
-.del{color:#c81e1e;cursor:pointer;font-weight:bold}
+.del{color:#c81e1e;cursor:pointer;font-weight:bold;margin-right:8px}
+.edit{color:#0f3d5c;cursor:pointer;font-weight:bold}
+.filterBox{display:flex;gap:8px;margin-top:10px}
+.filterBox select{flex:1}
 </style>
 </head>
 <body>
-<header><h1>🏭 برنامج المخازن - جونيور</h1><p>قماش • غزل • قص • ورش • تقارير | الكل شغال مع بعض الآن ✅</p></header>
+<header><h1>🏭 برنامج المخازن - جونيور</h1><p>قماش • غزل • قص • ورش • تقارير | الكل شغال مع بعض ✅</p></header>
 <div id="status">⏳ جاري الاتصال بالسحابة...</div>
 <nav>
 <button class="active" onclick="show('fabric',this)">1 / القماش</button>
@@ -50,13 +52,13 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 </nav>
 <div class="wrap">
 <div id="fabric" class="sec">
-<div class="card"><h2>🧵 إضافة قماش</h2>
+<div class="card"><h2 id="f_title">🧵 إضافة قماش</h2>
 <div class="grid">
-<div><label>المورد</label><input id="f_supplier" placeholder="اسم المورد"></div>
-<div><label>الكود</label><input id="f_code" placeholder="مثال: Q-101"></div>
+<div><label>المورد</label><input id="f_supplier"></div>
+<div><label>الكود</label><input id="f_code"></div>
 <div><label>النوع</label><select id="f_type"><option>صيفي</option><option>شتوي</option><option>دبل</option></select></div>
-<div><label>الصنف</label><input id="f_item" placeholder="اسم الصنف"></div>
-<div><label>اللون</label><input id="f_color" placeholder="اللون"></div>
+<div><label>الصنف</label><input id="f_item"></div>
+<div><label>اللون</label><input id="f_color"></div>
 <div><label>صورة اللون</label><input type="file" id="f_img" accept="image/*"></div>
 <div><label>الوحدة</label><select id="f_unit"><option>متر</option><option>كيلو</option></select></div>
 <div><label>رصيد أول المدة</label><input type="number" id="f_open" value="0"></div>
@@ -65,13 +67,14 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 <div><label>عدد الأتواب</label><input type="number" id="f_rolls" value="0"></div>
 </div>
 <label style="margin-top:10px">ملاحظات</label><textarea id="f_note" rows="2"></textarea>
-<button class="btn" onclick="addFabric()">➕ حفظ القماش</button>
-<input class="search" id="f_search" placeholder="🔍 ابحث بالصنف / اللون / الكود / المورد..." oninput="render()">
+<button class="btn" id="f_btn" onclick="addFabric()">➕ حفظ القماش</button>
+<button class="btn orange" id="f_cancel" onclick="cancelEdit()" style="display:none">إلغاء التعديل</button>
+<div class="filterBox"><input id="f_search" placeholder="🔍 بحث..." oninput="render()"><select id="f_filter" onchange="render()"><option value="">كل الأصناف</option></select></div>
 </div>
 <div class="card"><h2>📋 جدول القماش</h2><div id="fabricTable"></div></div>
 </div>
 <div id="yarn" class="sec" style="display:none">
-<div class="card"><h2>🧶 إضافة غزل</h2>
+<div class="card"><h2 id="y_title">🧶 إضافة غزل</h2>
 <div class="grid">
 <div><label>المورد</label><input id="y_supplier"></div>
 <div><label>الكود</label><input id="y_code"></div>
@@ -83,12 +86,13 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 <div><label>صرف</label><input type="number" id="y_out" value="0"></div>
 </div>
 <label style="margin-top:10px">ملاحظات</label><textarea id="y_note" rows="2"></textarea>
-<button class="btn" onclick="addYarn()">➕ حفظ الغزل</button>
+<button class="btn" id="y_btn" onclick="addYarn()">➕ حفظ الغزل</button>
+<div class="filterBox"><input id="y_search" placeholder="🔍 بحث..." oninput="render()"><select id="y_filter" onchange="render()"><option value="">كل الأصناف</option></select></div>
 </div>
 <div class="card"><h2>📋 جدول الغزل</h2><div id="yarnTable"></div></div>
 </div>
 <div id="cut" class="sec" style="display:none">
-<div class="card"><h2>✂️ إضافة أمر قص</h2>
+<div class="card"><h2 id="c_title">✂️ إضافة أمر قص</h2>
 <div class="grid">
 <div><label>التاريخ</label><input type="date" id="c_date"></div>
 <div><label>اسم العامل</label><input id="c_worker"></div>
@@ -100,19 +104,20 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 <div><label>عدد الراقات</label><input type="number" id="c_layers" value="0"></div>
 <div><label>اسم صنف القماش</label><input id="c_fabric"></div>
 <div><label>لون القماش</label><input id="c_color"></div>
-<div><label>كمية القماش المطلوبة</label><input type="number" id="c_req" value="0"></div>
+<div><label>كمية المطلوبة</label><input type="number" id="c_req" value="0"></div>
 <div><label>الوحدة</label><select id="c_unit"><option>متر</option><option>كيلو</option></select></div>
-<div><label>كمية القماش المرتجعة</label><input type="number" id="c_ret" value="0"></div>
+<div><label>كمية المرتجعة</label><input type="number" id="c_ret" value="0"></div>
 <div><label>بداية الفرشة</label><input id="c_start"></div>
 <div><label>نهاية الفرشة</label><input id="c_end"></div>
 </div>
 <label style="margin-top:10px">ملاحظات</label><textarea id="c_note" rows="2"></textarea>
-<button class="btn" onclick="addCut()">➕ حفظ أمر القص</button>
+<button class="btn" id="c_btn" onclick="addCut()">➕ حفظ أمر القص</button>
+<div class="filterBox"><input id="c_search" placeholder="🔍 بحث بالموديل / العامل..." oninput="render()"><select id="c_filter" onchange="render()"><option value="">كل الموديلات</option></select></div>
 </div>
 <div class="card"><h2>📋 جدول القص</h2><div id="cutTable"></div></div>
 </div>
 <div id="workshop" class="sec" style="display:none">
-<div class="card"><h2>🏭 إضافة ورشة</h2>
+<div class="card"><h2 id="w_title">🏭 إضافة ورشة</h2>
 <div class="grid">
 <div><label>اسم الورشة</label><input id="w_name"></div>
 <div><label>اسم الصنف</label><input id="w_item"></div>
@@ -125,7 +130,8 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 <div><label>تاريخ الاستلام</label><input type="date" id="w_receive"></div>
 </div>
 <label style="margin-top:10px">ملاحظات</label><textarea id="w_note" rows="2"></textarea>
-<button class="btn" onclick="addWorkshop()">➕ حفظ الورشة</button>
+<button class="btn" id="w_btn" onclick="addWorkshop()">➕ حفظ الورشة</button>
+<div class="filterBox"><input id="w_search" placeholder="🔍 بحث..." oninput="render()"><select id="w_filter" onchange="render()"><option value="">كل الورش</option></select></div>
 </div>
 <div class="card"><h2>📋 جدول الورش</h2><div id="workTable"></div></div>
 </div>
@@ -154,31 +160,61 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const dbRef = firebase.database().ref('junior_db');
 let DB={fabric:[],yarn:[],cut:[],workshop:[]};
+let edit={type:null,idx:-1};
 dbRef.on('value', snap=>{
   let v=snap.val();
   if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[]}; }
   let st=document.getElementById('status');
-  st.innerText='✅ متصل بالسحابة - الكل شايف نفس البيانات الآن';
-  st.className='ok'; st.id='status';
+  st.innerText='✅ متصل بالسحابة - الكل شايف نفس البيانات الآن'; st.className='ok'; st.id='status';
   render();
-}, err=>{ document.getElementById('status').innerText='❌ مش متصل - راجع الـ Rules في Firebase'; });
+});
 function save(){ dbRef.set(DB); }
 function fileToBase64(input,cb){let f=input.files[0]; if(!f){cb('');return;} let r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(f);}
 function show(id,btn){document.querySelectorAll('.sec').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
 function finalBal(o,i,out){return (Number(o)||0)+(Number(i)||0)-(Number(out)||0);}
-function addFabric(){fileToBase64(document.getElementById('f_img'),img=>{DB.fabric.push({supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img,unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value});save();alert('تم حفظ القماش ✅ والكل هيشوفه');});}
-function addYarn(){fileToBase64(document.getElementById('y_img'),img=>{DB.yarn.push({supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img,open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value});save();alert('تم حفظ الغزل ✅');});}
-function addCut(){fileToBase64(document.getElementById('c_img'),img=>{DB.cut.push({date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img,len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value});save();alert('تم حفظ أمر القص ✅');});}
-function addWorkshop(){fileToBase64(document.getElementById('w_img'),img=>{DB.workshop.push({name:w_name.value,item:w_item.value,color:w_color.value,img,sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value});save();alert('تم حفظ الورشة ✅');});}
+function cancelEdit(){edit={type:null,idx:-1};document.getElementById('f_btn').innerText='➕ حفظ القماش';document.getElementById('f_title').innerText='🧵 إضافة قماش';document.getElementById('f_cancel').style.display='none';document.getElementById('y_btn').innerText='➕ حفظ الغزل';document.getElementById('c_btn').innerText='➕ حفظ أمر القص';document.getElementById('w_btn').innerText='➕ حفظ الورشة';}
+function addFabric(){fileToBase64(document.getElementById('f_img'),img=>{
+  let obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img: img || (edit.type=='fabric'? DB.fabric[edit.idx].img : ''),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value};
+  if(edit.type=='fabric'&&edit.idx>=0){DB.fabric[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.fabric.push(obj);alert('تم حفظ القماش ✅');}
+  cancelEdit(); save();
+});}
+function addYarn(){fileToBase64(document.getElementById('y_img'),img=>{
+  let obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img: img || (edit.type=='yarn'? DB.yarn[edit.idx].img : ''),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value};
+  if(edit.type=='yarn'&&edit.idx>=0){DB.yarn[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.yarn.push(obj);alert('تم حفظ الغزل ✅');}
+  cancelEdit(); save();
+});}
+function addCut(){fileToBase64(document.getElementById('c_img'),img=>{
+  let obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img: img || (edit.type=='cut'? DB.cut[edit.idx].img : ''),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value};
+  if(edit.type=='cut'&&edit.idx>=0){DB.cut[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.cut.push(obj);alert('تم حفظ أمر القص ✅');}
+  cancelEdit(); save();
+});}
+function addWorkshop(){fileToBase64(document.getElementById('w_img'),img=>{
+  let obj={name:w_name.value,item:w_item.value,color:w_color.value,img: img || (edit.type=='workshop'? DB.workshop[edit.idx].img : ''),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value};
+  if(edit.type=='workshop'&&edit.idx>=0){DB.workshop[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.workshop.push(obj);alert('تم حفظ الورشة ✅');}
+  cancelEdit(); save();
+});}
 function delItem(type,idx){if(confirm('حذف؟')){DB[type].splice(idx,1);save();}}
+function editItem(type,idx){
+  edit={type,idx};
+  if(type=='fabric'){let x=DB.fabric[idx]; f_supplier.value=x.supplier; f_code.value=x.code; f_type.value=x.type; f_item.value=x.item; f_color.value=x.color; f_unit.value=x.unit; f_open.value=x.open; f_in.value=x.in; f_out.value=x.out; f_rolls.value=x.rolls; f_note.value=x.note; document.getElementById('f_btn').innerText='💾 تحديث القماش'; document.getElementById('f_title').innerText='✏️ تعديل قماش'; document.getElementById('f_cancel').style.display='block'; show('fabric',document.querySelector('nav button')); }
+  if(type=='yarn'){let x=DB.yarn[idx]; y_supplier.value=x.supplier; y_code.value=x.code; y_item.value=x.item; y_color.value=x.color; y_open.value=x.open; y_in.value=x.in; y_out.value=x.out; y_note.value=x.note; document.getElementById('y_btn').innerText='💾 تحديث الغزل'; show('yarn',document.querySelectorAll('nav button')[1]); }
+  if(type=='cut'){let x=DB.cut[idx]; c_date.value=x.date; c_worker.value=x.worker; c_order.value=x.order; c_modelNo.value=x.modelNo; c_model.value=x.model; c_len.value=x.len; c_layers.value=x.layers; c_fabric.value=x.fabric; c_color.value=x.color; c_req.value=x.req; c_unit.value=x.unit; c_ret.value=x.ret; c_start.value=x.start; c_end.value=x.end; c_note.value=x.note; document.getElementById('c_btn').innerText='💾 تحديث أمر القص'; show('cut',document.querySelectorAll('nav button')[2]); }
+  if(type=='workshop'){let x=DB.workshop[idx]; w_name.value=x.name; w_item.value=x.item; w_color.value=x.color; w_sent.value=x.sent; w_unit.value=x.unit; w_ret.value=x.ret; w_deliver.value=x.deliver; w_receive.value=x.receive; w_note.value=x.note; document.getElementById('w_btn').innerText='💾 تحديث الورشة'; show('workshop',document.querySelectorAll('nav button')[3]); }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 function imgTag(src){return src?`<img class="thumb" src="${src}">`:'-';}
+function fillFilter(id,arr,key){let sel=document.getElementById(id); let cur=sel.value; let uniq=[...new Set(arr.map(x=>x[key]).filter(Boolean))]; sel.innerHTML='<option value="">كل الأصناف</option>'+uniq.map(u=>`<option value="${u}">${u}</option>`).join(''); if(uniq.includes(cur)) sel.value=cur;}
 function render(){
-let q=(document.getElementById('f_search')?.value||'').toLowerCase();
-let fHtml=`<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th><th></th></tr>`+DB.fabric.map((x,i)=>{if(q && !JSON.stringify(x).toLowerCase().includes(q)) return '';return `<tr><td>${x.supplier}</td><td>${x.code}</td><td>${x.type}</td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.unit}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td>${x.rolls}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td><td><span class="del" onclick="delItem('fabric',${i})">حذف</span></td></tr>`}).join('')+`</table>`;
+fillFilter('f_filter',DB.fabric,'item'); fillFilter('y_filter',DB.yarn,'item'); fillFilter('c_filter',DB.cut,'model'); fillFilter('w_filter',DB.workshop,'name');
+let q=(document.getElementById('f_search')?.value||'').toLowerCase(); let ff=document.getElementById('f_filter').value;
+let fHtml=`<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.fabric.map((x,i)=>{if(ff && x.item!==ff) return ''; if(q && !JSON.stringify(x).toLowerCase().includes(q)) return '';return `<tr><td>${x.supplier}</td><td>${x.code}</td><td>${x.type}</td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.unit}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td>${x.rolls}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td><td><span class="edit" onclick="editItem('fabric',${i})">تعديل</span><span class="del" onclick="delItem('fabric',${i})">حذف</span></td></tr>`}).join('')+`</table>`;
 document.getElementById('fabricTable').innerHTML=fHtml;
-document.getElementById('yarnTable').innerHTML=`<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th><th></th></tr>`+DB.yarn.map((x,i)=>`<tr><td>${x.supplier}</td><td>${x.code}</td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td><td><span class="del" onclick="delItem('yarn',${i})">حذف</span></td></tr>`).join('')+`</table>`;
-document.getElementById('cutTable').innerHTML=`<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th><th></th></tr>`+DB.cut.map((x,i)=>`<tr><td>${x.date}</td><td>${x.worker}</td><td>${x.order}</td><td>${x.modelNo}</td><td>${x.model}</td><td>${imgTag(x.img)}</td><td>${x.len}</td><td>${x.layers}</td><td>${x.fabric}</td><td>${x.color}</td><td>${x.req} ${x.unit}</td><td>${x.ret}</td><td>${x.start}</td><td>${x.end}</td><td>${x.note}</td><td><span class="del" onclick="delItem('cut',${i})">حذف</span></td></tr>`).join('')+`</table>`;
-document.getElementById('workTable').innerHTML=`<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي عند الورشة</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th><th></th></tr>`+DB.workshop.map((x,i)=>`<tr><td>${x.name}</td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b>${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note}</td><td><span class="del" onclick="delItem('workshop',${i})">حذف</span></td></tr>`).join('')+`</table>`;
+let yq=(document.getElementById('y_search')?.value||'').toLowerCase(); let yf=document.getElementById('y_filter').value;
+document.getElementById('yarnTable').innerHTML=`<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.yarn.map((x,i)=>{if(yf && x.item!==yf) return ''; if(yq && !JSON.stringify(x).toLowerCase().includes(yq)) return '';return `<tr><td>${x.supplier}</td><td>${x.code}</td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td><td><span class="edit" onclick="editItem('yarn',${i})">تعديل</span><span class="del" onclick="delItem('yarn',${i})">حذف</span></td></tr>`}).join('')+`</table>`;
+let cq=(document.getElementById('c_search')?.value||'').toLowerCase(); let cf=document.getElementById('c_filter').value;
+document.getElementById('cutTable').innerHTML=`<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.cut.map((x,i)=>{if(cf && x.model!==cf) return ''; if(cq && !JSON.stringify(x).toLowerCase().includes(cq)) return '';return `<tr><td>${x.date}</td><td>${x.worker}</td><td>${x.order}</td><td>${x.modelNo}</td><td>${x.model}</td><td>${imgTag(x.img)}</td><td>${x.len}</td><td>${x.layers}</td><td>${x.fabric}</td><td>${x.color}</td><td>${x.req} ${x.unit}</td><td>${x.ret}</td><td>${x.start}</td><td>${x.end}</td><td>${x.note}</td><td><span class="edit" onclick="editItem('cut',${i})">تعديل</span><span class="del" onclick="delItem('cut',${i})">حذف</span></td></tr>`}).join('')+`</table>`;
+let wq=(document.getElementById('w_search')?.value||'').toLowerCase(); let wf=document.getElementById('w_filter').value;
+document.getElementById('workTable').innerHTML=`<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.workshop.map((x,i)=>{if(wf && x.name!==wf) return ''; if(wq && !JSON.stringify(x).toLowerCase().includes(wq)) return '';return `<tr><td>${x.name}</td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b>${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note}</td><td><span class="edit" onclick="editItem('workshop',${i})">تعديل</span><span class="del" onclick="delItem('workshop',${i})">حذف</span></td></tr>`}).join('')+`</table>`;
 document.getElementById('r_f').innerText=DB.fabric.length;document.getElementById('r_y').innerText=DB.yarn.length;document.getElementById('r_c').innerText=DB.cut.length;document.getElementById('r_w').innerText=DB.workshop.length;
 renderReports();
 }
