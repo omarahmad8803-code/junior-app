@@ -250,7 +250,6 @@ const APP_PASSWORD = "1711";
 function checkPass(){
   let v=document.getElementById('passInput').value.trim();
   if(v===APP_PASSWORD){
-    localStorage.setItem('junior_auth','yes');
     document.getElementById('loginOverlay').style.display='none';
     if(window.confetti){confetti({particleCount:150,spread:90,origin:{y:.3},colors:['#f5b301','#f97316','#ec4899','#00e676']});}
   } else {
@@ -258,8 +257,7 @@ function checkPass(){
     document.getElementById('passInput').value='';
   }
 }
-function logout(){localStorage.removeItem('junior_auth');location.reload();}
-if(localStorage.getItem('junior_auth')==='yes'){document.getElementById('loginOverlay').style.display='none';}
+function logout(){location.reload();}
 let starsEl=document.getElementById('stars');
 for(let i=0;i<45;i++){let s=document.createElement('div');s.className='star';let sz=Math.random()*4+1.5;s.style.width=sz+'px';s.style.height=sz+'px';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=(Math.random()*2)+'s';starsEl.appendChild(s);}
 function celebrate(){if(window.confetti){confetti({particleCount:110,spread:75,origin:{y:.25},colors:['#f5b301','#f97316','#ec4899','#00e676','#fff']});}}
