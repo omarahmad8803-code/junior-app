@@ -12,7 +12,7 @@
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
 body{margin:0;background:#030712;color:#fff;min-height:100vh;overflow-x:hidden}
 #loginOverlay{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#000,#0f172a,#7c3aed);display:flex;align-items:center;justify-content:center;padding:16px}
-.loginCard{background:rgba(255,255,255,.98);color:#111;width:100%;max-width:420px;border-radius:28px;padding:28px 24px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.7);border:3px solid #f5b301;position:relative;z-index:2}
+.loginCard{background:#fff;color:#111;width:100%;max-width:420px;border-radius:28px;padding:28px 24px;text-align:center;border:3px solid #f5b301;position:relative;z-index:2}
 .loginCard img{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #f5b301}
 .loginCard h1{margin:14px 0 4px;font-size:28px;font-weight:900;color:#0f172a}
 .loginCard h1 span{color:#f59e0b}
@@ -89,7 +89,11 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 .footer{text-align:center;padding:20px;color:#94a3b8;font-size:13px;font-weight:800;position:relative;z-index:2}
 .footer b{color:#f5b301}
 .logoutBtn{position:absolute;top:14px;left:14px;z-index:5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer}
-.reportFilter{background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f5b301;border-radius:18px;padding:14px;margin:12px 0}
+.repRow{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #f5b301;border-radius:18px;padding:14px;margin:12px 0}
+@media(max-width:700px){.repRow{grid-template-columns:1fr 1fr}}
+@media(max-width:450px){.repRow{grid-template-columns:1fr}}
+.repRow div label{color:#92400e;font-size:12.5px}
+.repRow select{border-color:#f5b301;background:#fff}
 </style>
 </head>
 <body>
@@ -228,13 +232,11 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <div id="reports" class="sec" style="display:none">
 <div class="card"><h2>📊 لوحة التقارير الملكية 👑</h2>
 <div class="stat"><div><b id="r_f">0</b><span>🧵 أصناف قماش</span></div><div><b id="r_y">0</b><span>🧶 أصناف غزل</span></div><div><b id="r_c">0</b><span>✂️ أوامر قص</span></div><div><b id="r_w">0</b><span>🏭 ورش</span></div></div>
-<label>1️⃣ اختر التقرير - اختار من القايمة</label>
-<select id="repType" onchange="onRepTypeChange()"><option value="fabric">🧵 تقرير القماش بالتفصيل</option><option value="yarn">🧶 تقرير الغزل بالتفصيل</option><option value="cut">✂️ تقرير القص بالتفصيل</option><option value="workshop">🏭 تقرير الورش بالتفصيل</option></select>
-<div class="reportFilter">
-<label id="repLabel1">2️⃣ اختار الصنف - من القايمة</label>
-<select id="repFilter1" onchange="renderReports()"><option value="">الكل - كل الأصناف ✨</option></select>
-<label id="repLabel2" style="margin-top:12px">3️⃣ اختار المورد / الورشة - من القايمة</label>
-<select id="repFilter2" onchange="renderReports()"><option value="">الكل - كل الموردين ✨</option></select>
+<div class="repRow">
+<div><label>1️⃣ اختار التقرير</label><select id="repType" onchange="onRepTypeChange()"><option value="fabric">🧵 تقرير القماش</option><option value="yarn">🧶 تقرير الغزل</option><option value="cut">✂️ تقرير القص</option><option value="workshop">🏭 تقرير الورش</option></select></div>
+<div><label>2️⃣ اختار الصنف</label><select id="repFilter1" onchange="renderReports()"><option value="">الكل - كل الأصناف ✨</option></select></div>
+<div><label>3️⃣ اختار المورد</label><select id="repFilter2" onchange="renderReports()"><option value="">الكل - كل الموردين ✨</option></select></div>
+<div><label>4️⃣ اختار الورشة</label><select id="repFilter3" onchange="renderReports()"><option value="">الكل - كل الورش ✨</option></select></div>
 </div>
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center" id="repCount">📋 عدد النتائج: 0</div>
 <button class="btn green" onclick="window.print()">🖨️ طباعة التقرير</button>
@@ -335,18 +337,17 @@ renderReports();
 }
 function onRepTypeChange(silent){
   let t=document.getElementById('repType').value;
-  let s1=document.getElementById('repFilter1'); let s2=document.getElementById('repFilter2');
-  let l1=document.getElementById('repLabel1'); let l2=document.getElementById('repLabel2');
-  let list1=[], list2=[], lab1='', lab2='';
-  if(t=='fabric'){lab1='2️⃣ اختار الصنف - القماش'; lab2='3️⃣ اختار المورد - القماش'; list1=[...new Set(DB.fabric.map(x=>x.item).filter(Boolean))]; list2=[...new Set(DB.fabric.map(x=>x.supplier).filter(Boolean))];}
-  if(t=='yarn'){lab1='2️⃣ اختار الصنف - الغزل'; lab2='3️⃣ اختار المورد - الغزل'; list1=[...new Set(DB.yarn.map(x=>x.item).filter(Boolean))]; list2=[...new Set(DB.yarn.map(x=>x.supplier).filter(Boolean))];}
-  if(t=='cut'){lab1='2️⃣ اختار الموديل - القص'; lab2='3️⃣ اختار العامل - القص'; list1=[...new Set(DB.cut.map(x=>x.model).filter(Boolean))]; list2=[...new Set(DB.cut.map(x=>x.worker).filter(Boolean))];}
-  if(t=='workshop'){lab1='2️⃣ اختار اسم الورشة'; lab2='3️⃣ اختار الصنف - الورش'; list1=[...new Set(DB.workshop.map(x=>x.name).filter(Boolean))]; list2=[...new Set(DB.workshop.map(x=>x.item).filter(Boolean))];}
-  l1.innerText=lab1; l2.innerText=lab2;
-  let c1=s1.value, c2=s2.value;
+  let s1=document.getElementById('repFilter1'); let s2=document.getElementById('repFilter2'); let s3=document.getElementById('repFilter3');
+  let c1=s1.value, c2=s2.value, c3=s3.value;
+  let list1=[], list2=[], list3=[];
+  if(t=='fabric'){ list1=[...new Set(DB.fabric.map(x=>x.item).filter(Boolean))]; list2=[...new Set(DB.fabric.map(x=>x.supplier).filter(Boolean))]; list3=[...new Set(DB.workshop.map(x=>x.name).filter(Boolean))]; }
+  if(t=='yarn'){ list1=[...new Set(DB.yarn.map(x=>x.item).filter(Boolean))]; list2=[...new Set(DB.yarn.map(x=>x.supplier).filter(Boolean))]; list3=[...new Set(DB.workshop.map(x=>x.name).filter(Boolean))]; }
+  if(t=='cut'){ list1=[...new Set(DB.cut.map(x=>x.model).filter(Boolean))]; list2=[...new Set(DB.cut.map(x=>x.worker).filter(Boolean))]; list3=[...new Set(DB.workshop.map(x=>x.name).filter(Boolean))]; }
+  if(t=='workshop'){ list1=[...new Set(DB.workshop.map(x=>x.item).filter(Boolean))]; list2=[...new Set(DB.workshop.map(x=>x.supplier||'').filter(Boolean))]; list3=[...new Set(DB.workshop.map(x=>x.name).filter(Boolean))]; if(list2.length==0) list2=[...new Set(DB.fabric.map(x=>x.supplier).filter(Boolean))]; }
   s1.innerHTML='<option value="">الكل - كل الأصناف ✨</option>'+list1.map(u=>`<option value="${u}">${u}</option>`).join('');
-  s2.innerHTML='<option value="">الكل ✨</option>'+list2.map(u=>`<option value="${u}">${u}</option>`).join('');
-  if(list1.includes(c1)) s1.value=c1; if(list2.includes(c2)) s2.value=c2;
+  s2.innerHTML='<option value="">الكل - كل الموردين ✨</option>'+list2.map(u=>`<option value="${u}">${u}</option>`).join('');
+  s3.innerHTML='<option value="">الكل - كل الورش ✨</option>'+list3.map(u=>`<option value="${u}">${u}</option>`).join('');
+  if(list1.includes(c1)) s1.value=c1; if(list2.includes(c2)) s2.value=c2; if(list3.includes(c3)) s3.value=c3;
   if(!silent) renderReports();
 }
 function buildReportTable(type, list){
@@ -360,13 +361,14 @@ function renderReports(){
   let t=document.getElementById('repType').value;
   let f1=document.getElementById('repFilter1').value;
   let f2=document.getElementById('repFilter2').value;
+  let f3=document.getElementById('repFilter3').value;
   let list=[...DB[t]];
   if(t=='fabric'){ if(f1) list=list.filter(x=>x.item===f1); if(f2) list=list.filter(x=>x.supplier===f2); }
   if(t=='yarn'){ if(f1) list=list.filter(x=>x.item===f1); if(f2) list=list.filter(x=>x.supplier===f2); }
   if(t=='cut'){ if(f1) list=list.filter(x=>x.model===f1); if(f2) list=list.filter(x=>x.worker===f2); }
-  if(t=='workshop'){ if(f1) list=list.filter(x=>x.name===f1); if(f2) list=list.filter(x=>x.item===f2); }
+  if(t=='workshop'){ if(f1) list=list.filter(x=>x.item===f1); if(f3) list=list.filter(x=>x.name===f3); }
   let title={fabric:'تقرير القماش بالتفصيل 🧵',yarn:'تقرير الغزل بالتفصيل 🧶',cut:'تقرير القص بالتفصيل ✂️',workshop:'تقرير الورش بالتفصيل 🏭'}[t];
-  let extra=''; if(f1) extra+=` - ${f1}`; if(f2) extra+=` - ${f2}`;
+  let extra=''; if(f1) extra+=` - ${f1}`; if(f2) extra+=` - ${f2}`; if(f3 && t=='workshop') extra+=` - ${f3}`;
   document.getElementById('repCount').innerText=`📋 عدد النتائج: ${list.length} ${extra?'(مفلتر)':''}`;
   document.getElementById('reportBox').innerHTML=`<h3>${title}${extra}</h3>`+(list.length?buildReportTable(t,list):'<p style="text-align:center;padding:20px;font-weight:900;color:#94a3b8">مفيش نتائج للفلتر ده 😔 - جرب تختار الكل</p>');
 }
