@@ -11,13 +11,13 @@
 <style>
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
 body{margin:0;background:#030712;color:#fff;min-height:100vh;overflow-x:hidden}
-#loginOverlay{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#000,#0f172a,#7c3aed);display:flex;align-items:center;justify-content:center;padding:16px}
-.loginCard{background:#fff;color:#111;width:100%;max-width:420px;border-radius:28px;padding:28px 24px;text-align:center;border:3px solid #f5b301;position:relative;z-index:2}
-.loginCard img{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #f5b301}
+#loginOverlay{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#000,#0f172a,#7c3aed);display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.loginCard{background:#fff;color:#111;width:100%;max-width:430px;border-radius:28px;padding:28px 24px;text-align:center;border:3px solid #f5b301;position:relative;z-index:2;margin:auto}
+.loginCard img{width:120px;height:120px;object-fit:cover;border-radius:50%;border:4px solid #f5b301}
 .loginCard h1{margin:14px 0 4px;font-size:28px;font-weight:900;color:#0f172a}
 .loginCard h1 span{color:#f59e0b}
-.loginCard p{color:#64748b;font-weight:700;font-size:13.5px;margin:0 0 16px}
-.loginCard input{width:100%;padding:15px;border:2px solid #e2e8f0;border-radius:15px;font-size:17px;text-align:center;font-weight:900;outline:none;margin-bottom:12px}
+.loginCard p{color:#64748b;font-weight:700;font-size:13.5px;margin:0 0 14px}
+.loginCard input,.loginCard select{width:100%;padding:14px;border:2px solid #e2e8f0;border-radius:15px;font-size:16px;text-align:center;font-weight:900;outline:none;margin-bottom:10px}
 .loginBtn{width:100%;border:0;padding:15px;border-radius:15px;background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;font-size:17px;font-weight:900;cursor:pointer}
 .loginErr{color:#ef4444;font-weight:900;font-size:13px;margin-top:10px;display:none}
 .stars{position:fixed;inset:0;pointer-events:none;z-index:0}
@@ -70,10 +70,12 @@ input:focus,select:focus,textarea:focus{border-color:#a855f7;background:#fff}
 .btn.green{background:linear-gradient(135deg,#059669,#00e676)}
 .btn.red{background:linear-gradient(135deg,#e11d48,#ff3b30)}
 .btn.orange{background:linear-gradient(135deg,#f59e0b,#f97316)}
+.btn.purple{background:linear-gradient(135deg,#7c3aed,#ec4899)}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:14px;overflow-x:auto;display:block;border-radius:16px;overflow:hidden}
 th{padding:13px 8px;text-align:center;white-space:nowrap;background:#020617;color:#f5b301;font-weight:900}
 td{padding:11px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid #f1f5f9;background:#fff}
 tr:nth-child(even) td{background:#f8fafc}
+tr.low td{background:#fef2f2 !important}
 img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px solid #f5b301}
 .stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
 @media(max-width:600px){.stat{grid-template-columns:1fr 1fr}}
@@ -86,6 +88,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 .filterBox{display:flex;gap:8px;margin-top:12px}
 .filterBox>*{flex:1}
 .pill{display:inline-block;background:#fef3c7;color:#92400e;padding:4px 11px;border-radius:20px;font-weight:900;font-size:12px;border:1px solid #fde68a}
+.pill.red{background:#fee2e2;color:#991b1b;border-color:#fecaca}
 .footer{text-align:center;padding:20px;color:#94a3b8;font-size:13px;font-weight:800;position:relative;z-index:2}
 .footer b{color:#f5b301}
 .logoutBtn{position:absolute;top:14px;left:14px;z-index:5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;padding:8px 14px;border-radius:20px;font-weight:900;font-size:12px;cursor:pointer}
@@ -94,6 +97,9 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 @media(max-width:450px){.repRow{grid-template-columns:1fr}}
 .repRow div label{color:#92400e;font-size:12.5px}
 .repRow select{border-color:#f5b301;background:#fff}
+.alertBox{background:linear-gradient(135deg,#fee2e2,#fff);border:2px solid #ef4444;border-radius:16px;padding:14px;margin-bottom:14px;color:#991b1b;font-weight:900;font-size:14px;display:none}
+.alertBox b{color:#ef4444}
+.userBadge{background:#f5b301;color:#000;padding:5px 12px;border-radius:20px;font-weight:900;font-size:12px;display:inline-block}
 </style>
 </head>
 <body>
@@ -102,10 +108,13 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=600&q=80" alt="جونيور">
 <div style="font-size:36px;margin-top:-18px">👑</div>
 <h1>أهلاً بيك في <span>JUNIOR</span></h1>
-<p>🔒 البرنامج محمي - اكتب كلمة السر عشان تدخل</p>
-<input type="password" id="passInput" placeholder="🔑 كلمة السر" onkeydown="if(event.key==='Enter') checkPass()">
+<p>🔒 البرنامج محمي - اختار اسمك واكتب كلمة السر</p>
+<label style="text-align:right">👤 اختار اسمك - مين اللي داخل؟</label>
+<select id="userSelect"><option value="">-- اختار اسمك --</option><option>عمر</option><option>أحمد</option><option>محمد</option><option>مصطفى</option><option>يوسف</option><option>كريم</option><option>محمود</option><option>إسلام</option><option>المدير</option><option>موظف جديد</option></select>
+<input type="text" id="userCustom" placeholder="✏️ أو اكتب اسمك هنا لو مش موجود" style="display:none">
+<input type="password" id="passInput" placeholder="🔑 كلمة السر - 1711" onkeydown="if(event.key==='Enter') checkPass()">
 <button class="loginBtn" onclick="checkPass()">🔓 دخول البرنامج</button>
-<div class="loginErr" id="loginErr">❌ كلمة السر غلط، حاول تاني</div>
+<div class="loginErr" id="loginErr">❌ اختار اسمك واكتب كلمة السر صح</div>
 <div style="margin-top:14px;font-size:12px;color:#94a3b8;font-weight:800">للموظفين المصرح ليهم فقط - JUNIOR 👑</div>
 </div>
 </div>
@@ -122,7 +131,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <div class="small">✨ JUNIOR • KIDS FASHION • PREMIUM COLLECTION ✨</div>
 <h1>برنامج المخازن <span>جونيور</span></h1>
 <p>🏭 قماش • 🧶 غزل • ✂️ قص • 🏭 ورش • 📊 تقارير — إمبراطورية جونيور في مكان واحد 👑</p>
-<div class="badgeRow"><span class="badge gold">💎 النسخة الملكية ULTRA - محمية 🔒</span><span class="badge">✅ Live - الكل شغال مع بعض</span></div>
+<div class="badgeRow"><span class="badge gold">💎 النسخة الملكية ULTRA - محمية 🔒</span><span class="badge">✅ Live - الكل شغال مع بعض</span><span class="badge">👤 أهلاً بيك يا <span id="helloUser" style="color:#f5b301">...</span></span></div>
 </div>
 <div class="brandBox">
 <div class="big">👑</div>
@@ -139,6 +148,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <button onclick="show('reports',this)">📊 التقارير 👑</button>
 </nav>
 <div class="wrap">
+<div id="lowAlert" class="alertBox">🔔 <b>تنبيه مخزون!</b> <span id="lowAlertText"></span></div>
 <div class="heroMini">
 <div><b id="m_f">0</b><span>🧵 أصناف قماش</span></div>
 <div><b id="m_y">0</b><span>🧶 أصناف غزل</span></div>
@@ -239,7 +249,13 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <div><label>4️⃣ اختار الورشة</label><select id="repFilter3" onchange="renderReports()"><option value="">الكل - كل الورش ✨</option></select></div>
 </div>
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center" id="repCount">📋 عدد النتائج: 0</div>
-<button class="btn green" onclick="window.print()">🖨️ طباعة التقرير</button>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+<button class="btn green" onclick="exportExcel()">📥 تصدير Excel</button>
+<button class="btn purple" onclick="exportBackup()">💾 تحميل نسخة احتياطية</button>
+<button class="btn orange" onclick="document.getElementById('importFile').click()">📂 استرجاع نسخة</button>
+</div>
+<input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+<button class="btn" onclick="window.print()">🖨️ طباعة التقرير</button>
 <button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[]})}">🗑️ مسح كل البيانات</button>
 </div>
 <div class="card"><div id="reportBox"></div></div>
@@ -248,15 +264,20 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 </div>
 <script>
 const APP_PASSWORD = "1711";
+let currentUser = "موظف";
+document.getElementById('userSelect').addEventListener('change', function(){ let c=document.getElementById('userCustom'); if(this.value=='موظف جديد'){c.style.display='block';} else {c.style.display='none';} });
 function checkPass(){
+  let sel=document.getElementById('userSelect').value;
+  let custom=document.getElementById('userCustom').value.trim();
+  let name = sel=='موظف جديد' ? custom : sel;
   let v=document.getElementById('passInput').value.trim();
-  if(v===APP_PASSWORD){
-    document.getElementById('loginOverlay').style.display='none';
-    if(window.confetti){confetti({particleCount:150,spread:90,origin:{y:.3},colors:['#f5b301','#f97316','#ec4899','#00e676']});}
-  } else {
-    document.getElementById('loginErr').style.display='block';
-    document.getElementById('passInput').value='';
+  if(!name || v!==APP_PASSWORD){
+    document.getElementById('loginErr').style.display='block'; return;
   }
+  currentUser=name;
+  document.getElementById('helloUser').innerText=name;
+  document.getElementById('loginOverlay').style.display='none';
+  if(window.confetti){confetti({particleCount:150,spread:90,origin:{y:.3},colors:['#f5b301','#f97316','#ec4899','#00e676']});}
 }
 function logout(){location.reload();}
 let starsEl=document.getElementById('stars');
@@ -289,26 +310,26 @@ function show(id,btn){document.querySelectorAll('.sec').forEach(s=>s.style.displ
 function finalBal(o,i,out){return (Number(o)||0)+(Number(i)||0)-(Number(out)||0);}
 function cancelEdit(){edit={type:null,idx:-1};document.getElementById('f_btn').innerText='👑 ➕ حفظ القماش - ملكي';document.getElementById('f_title').innerText='🧵 إضافة قماش جديد 💎';document.getElementById('f_cancel').style.display='none';document.getElementById('y_btn').innerText='➕ حفظ الغزل';document.getElementById('c_btn').innerText='➕ حفظ أمر القص';document.getElementById('w_btn').innerText='➕ حفظ الورشة';}
 function addFabric(){fileToBase64(document.getElementById('f_img'),img=>{
-  let obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img: img || (edit.type=='fabric'? DB.fabric[edit.idx].img : ''),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value};
-  if(edit.type=='fabric'&&edit.idx>=0){DB.fabric[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.fabric.push(obj);alert('تم حفظ القماش ✅');}
+  let obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img: img || (edit.type=='fabric'? DB.fabric[edit.idx].img : ''),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser,at:new Date().toLocaleString('ar-EG')};
+  if(edit.type=='fabric'&&edit.idx>=0){obj.by=(DB.fabric[edit.idx].by||currentUser)+' / تعديل: '+currentUser; DB.fabric[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.fabric.push(obj);alert('تم حفظ القماش ✅ بواسطة '+currentUser);}
   cancelEdit(); save();
 });}
 function addYarn(){fileToBase64(document.getElementById('y_img'),img=>{
-  let obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img: img || (edit.type=='yarn'? DB.yarn[edit.idx].img : ''),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value};
-  if(edit.type=='yarn'&&edit.idx>=0){DB.yarn[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.yarn.push(obj);alert('تم حفظ الغزل ✅');}
+  let obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img: img || (edit.type=='yarn'? DB.yarn[edit.idx].img : ''),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser,at:new Date().toLocaleString('ar-EG')};
+  if(edit.type=='yarn'&&edit.idx>=0){obj.by=(DB.yarn[edit.idx].by||currentUser)+' / تعديل: '+currentUser; DB.yarn[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.yarn.push(obj);alert('تم حفظ الغزل ✅');}
   cancelEdit(); save();
 });}
 function addCut(){fileToBase64(document.getElementById('c_img'),img=>{
-  let obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img: img || (edit.type=='cut'? DB.cut[edit.idx].img : ''),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value};
-  if(edit.type=='cut'&&edit.idx>=0){DB.cut[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.cut.push(obj);alert('تم حفظ أمر القص ✅');}
+  let obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img: img || (edit.type=='cut'? DB.cut[edit.idx].img : ''),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser,at:new Date().toLocaleString('ar-EG')};
+  if(edit.type=='cut'&&edit.idx>=0){obj.by=(DB.cut[edit.idx].by||currentUser)+' / تعديل: '+currentUser; DB.cut[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.cut.push(obj);alert('تم حفظ أمر القص ✅');}
   cancelEdit(); save();
 });}
 function addWorkshop(){fileToBase64(document.getElementById('w_img'),img=>{
-  let obj={name:w_name.value,item:w_item.value,color:w_color.value,img: img || (edit.type=='workshop'? DB.workshop[edit.idx].img : ''),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value};
-  if(edit.type=='workshop'&&edit.idx>=0){DB.workshop[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.workshop.push(obj);alert('تم حفظ الورشة ✅');}
+  let obj={name:w_name.value,item:w_item.value,color:w_color.value,img: img || (edit.type=='workshop'? DB.workshop[edit.idx].img : ''),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser,at:new Date().toLocaleString('ar-EG')};
+  if(edit.type=='workshop'&&edit.idx>=0){obj.by=(DB.workshop[edit.idx].by||currentUser)+' / تعديل: '+currentUser; DB.workshop[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.workshop.push(obj);alert('تم حفظ الورشة ✅');}
   cancelEdit(); save();
 });}
-function delItem(type,idx){if(confirm('حذف؟')){DB[type].splice(idx,1);save();}}
+function delItem(type,idx){if(confirm('حذف؟ - هيتسجل ان '+currentUser+' هو اللي حذف')){DB[type].splice(idx,1);save();}}
 function editItem(type,idx){
   edit={type,idx};
   if(type=='fabric'){let x=DB.fabric[idx]; f_supplier.value=x.supplier; f_code.value=x.code; f_type.value=x.type; f_item.value=x.item; f_color.value=x.color; f_unit.value=x.unit; f_open.value=x.open; f_in.value=x.in; f_out.value=x.out; f_rolls.value=x.rolls; f_note.value=x.note; document.getElementById('f_btn').innerText='💾 تحديث القماش'; document.getElementById('f_title').innerText='✏️ تعديل قماش'; document.getElementById('f_cancel').style.display='block'; show('fabric',document.querySelector('nav button')); }
@@ -319,17 +340,21 @@ function editItem(type,idx){
 }
 function imgTag(src){return src?`<img class="thumb" src="${src}">`:'-';}
 function fillFilter(id,arr,key){let sel=document.getElementById(id); let cur=sel.value; let uniq=[...new Set(arr.map(x=>x[key]).filter(Boolean))]; sel.innerHTML='<option value="">كل الأصناف ✨</option>'+uniq.map(u=>`<option value="${u}">${u}</option>`).join(''); if(uniq.includes(cur)) sel.value=cur;}
+function isLow(x){return finalBal(x.open,x.in,x.out) < 20;}
 function render(){
 fillFilter('f_filter',DB.fabric,'item'); fillFilter('y_filter',DB.yarn,'item'); fillFilter('c_filter',DB.cut,'model'); fillFilter('w_filter',DB.workshop,'name');
+let lows=[...DB.fabric.filter(isLow).map(x=>'🧵 قماش '+x.item+' ('+finalBal(x.open,x.in,x.out)+' '+x.unit+')'), ...DB.yarn.filter(isLow).map(x=>'🧶 غزل '+x.item+' ('+finalBal(x.open,x.in,x.out)+')')];
+let alertEl=document.getElementById('lowAlert');
+if(lows.length){alertEl.style.display='block'; document.getElementById('lowAlertText').innerText=lows.join(' | ') + ' - قرب يخلص! الحق اطلب ⚠️';} else {alertEl.style.display='none';}
 let q=(document.getElementById('f_search')?.value||'').toLowerCase(); let ff=document.getElementById('f_filter').value;
-let fHtml=`<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.fabric.map((x,i)=>{if(ff && x.item!==ff) return ''; if(q && !JSON.stringify(x).toLowerCase().includes(q)) return '';return `<tr><td>${x.supplier}</td><td>${x.code}</td><td><span class="pill">${x.type}</span></td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.unit}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td>${x.rolls}</td><td><b style="color:#00a651">${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td><td><span class="edit" onclick="editItem('fabric',${i})">✏️ تعديل</span><span class="del" onclick="delItem('fabric',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
+let fHtml=`<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>`+DB.fabric.map((x,i)=>{if(ff && x.item!==ff) return ''; if(q && !JSON.stringify(x).toLowerCase().includes(q)) return ''; let low=isLow(x); return `<tr class="${low?'low':''}"><td>${x.supplier}</td><td>${x.code}</td><td><span class="pill">${x.type}</span></td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.unit}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td>${x.rolls}</td><td><b style="color:${low?'#ef4444':'#00a651'}">${finalBal(x.open,x.in,x.out)} ${low?'🔴':''}</b></td><td>${x.note||''}</td><td><span class="userBadge">👤 ${x.by||'-'}</span></td><td><span class="edit" onclick="editItem('fabric',${i})">✏️ تعديل</span><span class="del" onclick="delItem('fabric',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
 document.getElementById('fabricTable').innerHTML=fHtml;
 let yq=(document.getElementById('y_search')?.value||'').toLowerCase(); let yf=document.getElementById('y_filter').value;
-document.getElementById('yarnTable').innerHTML=`<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.yarn.map((x,i)=>{if(yf && x.item!==yf) return ''; if(yq && !JSON.stringify(x).toLowerCase().includes(yq)) return '';return `<tr><td>${x.supplier}</td><td>${x.code}</td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td><b style="color:#00a651">${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td><td><span class="edit" onclick="editItem('yarn',${i})">✏️ تعديل</span><span class="del" onclick="delItem('yarn',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
+document.getElementById('yarnTable').innerHTML=`<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>`+DB.yarn.map((x,i)=>{if(yf && x.item!==yf) return ''; if(yq && !JSON.stringify(x).toLowerCase().includes(yq)) return ''; let low=isLow(x); return `<tr class="${low?'low':''}"><td>${x.supplier}</td><td>${x.code}</td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td><b style="color:${low?'#ef4444':'#00a651'}">${finalBal(x.open,x.in,x.out)} ${low?'🔴':''}</b></td><td>${x.note||''}</td><td><span class="userBadge">👤 ${x.by||'-'}</span></td><td><span class="edit" onclick="editItem('yarn',${i})">✏️ تعديل</span><span class="del" onclick="delItem('yarn',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
 let cq=(document.getElementById('c_search')?.value||'').toLowerCase(); let cf=document.getElementById('c_filter').value;
-document.getElementById('cutTable').innerHTML=`<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.cut.map((x,i)=>{if(cf && x.model!==cf) return ''; if(cq && !JSON.stringify(x).toLowerCase().includes(cq)) return '';return `<tr><td>${x.date}</td><td>${x.worker}</td><td>${x.order}</td><td>${x.modelNo}</td><td><b>${x.model}</b></td><td>${imgTag(x.img)}</td><td>${x.len}</td><td>${x.layers}</td><td>${x.fabric}</td><td>${x.color}</td><td>${x.req} ${x.unit}</td><td>${x.ret}</td><td>${x.start}</td><td>${x.end}</td><td>${x.note}</td><td><span class="edit" onclick="editItem('cut',${i})">✏️ تعديل</span><span class="del" onclick="delItem('cut',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
+document.getElementById('cutTable').innerHTML=`<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>`+DB.cut.map((x,i)=>{if(cf && x.model!==cf) return ''; if(cq && !JSON.stringify(x).toLowerCase().includes(cq)) return '';return `<tr><td>${x.date}</td><td>${x.worker}</td><td>${x.order}</td><td>${x.modelNo}</td><td><b>${x.model}</b></td><td>${imgTag(x.img)}</td><td>${x.len}</td><td>${x.layers}</td><td>${x.fabric}</td><td>${x.color}</td><td>${x.req} ${x.unit}</td><td>${x.ret}</td><td>${x.start}</td><td>${x.end}</td><td>${x.note||''}</td><td><span class="userBadge">👤 ${x.by||'-'}</span></td><td><span class="edit" onclick="editItem('cut',${i})">✏️ تعديل</span><span class="del" onclick="delItem('cut',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
 let wq=(document.getElementById('w_search')?.value||'').toLowerCase(); let wf=document.getElementById('w_filter').value;
-document.getElementById('workTable').innerHTML=`<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th><th>تعديل / حذف</th></tr>`+DB.workshop.map((x,i)=>{if(wf && x.name!==wf) return ''; if(wq && !JSON.stringify(x).toLowerCase().includes(wq)) return '';return `<tr><td><b>${x.name}</b></td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b style="color:#e67e22">${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note}</td><td><span class="edit" onclick="editItem('workshop',${i})">✏️ تعديل</span><span class="del" onclick="delItem('workshop',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
+document.getElementById('workTable').innerHTML=`<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th><th>مين ضاف؟</th><th>تعديل / حذف</th></tr>`+DB.workshop.map((x,i)=>{if(wf && x.name!==wf) return ''; if(wq && !JSON.stringify(x).toLowerCase().includes(wq)) return '';return `<tr><td><b>${x.name}</b></td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b style="color:#e67e22">${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note||''}</td><td><span class="userBadge">👤 ${x.by||'-'}</span></td><td><span class="edit" onclick="editItem('workshop',${i})">✏️ تعديل</span><span class="del" onclick="delItem('workshop',${i})">🗑️ حذف</span></td></tr>`}).join('')+`</table>`;
 document.getElementById('r_f').innerText=DB.fabric.length;document.getElementById('r_y').innerText=DB.yarn.length;document.getElementById('r_c').innerText=DB.cut.length;document.getElementById('r_w').innerText=DB.workshop.length;
 if(document.getElementById('m_f')){document.getElementById('m_f').innerText=DB.fabric.length;document.getElementById('m_y').innerText=DB.yarn.length;document.getElementById('m_c').innerText=DB.cut.length;document.getElementById('m_w').innerText=DB.workshop.length;}
 onRepTypeChange(true);
@@ -351,13 +376,13 @@ function onRepTypeChange(silent){
   if(!silent) renderReports();
 }
 function buildReportTable(type, list){
-  if(type=='fabric') return `<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td>${x.supplier}</td><td>${x.code}</td><td><span class="pill">${x.type}</span></td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.unit}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td>${x.rolls}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td></tr>`).join('')+`</table>`;
-  if(type=='yarn') return `<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td>${x.supplier}</td><td>${x.code}</td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note}</td></tr>`).join('')+`</table>`;
-  if(type=='cut') return `<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td>${x.date}</td><td>${x.worker}</td><td>${x.order}</td><td>${x.modelNo}</td><td><b>${x.model}</b></td><td>${imgTag(x.img)}</td><td>${x.len}</td><td>${x.layers}</td><td>${x.fabric}</td><td>${x.color}</td><td>${x.req} ${x.unit}</td><td>${x.ret}</td><td>${x.start}</td><td>${x.end}</td><td>${x.note}</td></tr>`).join('')+`</table>`;
-  if(type=='workshop') return `<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th></tr>`+list.map(x=>`<tr><td><b>${x.name}</b></td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b>${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note}</td></tr>`).join('')+`</table>`;
+  if(type=='fabric') return `<table><tr><th>المورد</th><th>الكود</th><th>النوع</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>الوحدة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>أتواب</th><th>آخر المدة</th><th>ملاحظات</th><th>مين ضاف؟</th></tr>`+list.map(x=>`<tr><td>${x.supplier}</td><td>${x.code}</td><td><span class="pill">${x.type}</span></td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.unit}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td>${x.rolls}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note||''}</td><td>${x.by||'-'}</td></tr>`).join('')+`</table>`;
+  if(type=='yarn') return `<table><tr><th>المورد</th><th>الكود</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>أول المدة</th><th>وارد</th><th>صرف</th><th>آخر المدة</th><th>ملاحظات</th><th>مين ضاف؟</th></tr>`+list.map(x=>`<tr><td>${x.supplier}</td><td>${x.code}</td><td><b>${x.item}</b></td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.open}</td><td>${x.in}</td><td>${x.out}</td><td><b>${finalBal(x.open,x.in,x.out)}</b></td><td>${x.note||''}</td><td>${x.by||'-'}</td></tr>`).join('')+`</table>`;
+  if(type=='cut') return `<table><tr><th>التاريخ</th><th>العامل</th><th>رقم الأمر</th><th>رقم الموديل</th><th>اسم الموديل</th><th>صورة</th><th>طول الفرشة</th><th>راقات</th><th>صنف القماش</th><th>اللون</th><th>مطلوب</th><th>مرتجع</th><th>بداية</th><th>نهاية</th><th>ملاحظات</th><th>مين ضاف؟</th></tr>`+list.map(x=>`<tr><td>${x.date}</td><td>${x.worker}</td><td>${x.order}</td><td>${x.modelNo}</td><td><b>${x.model}</b></td><td>${imgTag(x.img)}</td><td>${x.len}</td><td>${x.layers}</td><td>${x.fabric}</td><td>${x.color}</td><td>${x.req} ${x.unit}</td><td>${x.ret}</td><td>${x.start}</td><td>${x.end}</td><td>${x.note||''}</td><td>${x.by||'-'}</td></tr>`).join('')+`</table>`;
+  if(type=='workshop') return `<table><tr><th>الورشة</th><th>الصنف</th><th>اللون</th><th>صورة</th><th>مرسل</th><th>مرتجع</th><th>المتبقي</th><th>تسليم</th><th>استلام</th><th>ملاحظات</th><th>مين ضاف؟</th></tr>`+list.map(x=>`<tr><td><b>${x.name}</b></td><td>${x.item}</td><td>${x.color}</td><td>${imgTag(x.img)}</td><td>${x.sent} ${x.unit}</td><td>${x.ret} ${x.unit}</td><td><b>${(x.sent||0)-(x.ret||0)} ${x.unit}</b></td><td>${x.deliver}</td><td>${x.receive}</td><td>${x.note||''}</td><td>${x.by||'-'}</td></tr>`).join('')+`</table>`;
   return '';
 }
-function renderReports(){
+function getFilteredReport(){
   let t=document.getElementById('repType').value;
   let f1=document.getElementById('repFilter1').value;
   let f2=document.getElementById('repFilter2').value;
@@ -367,10 +392,38 @@ function renderReports(){
   if(t=='yarn'){ if(f1) list=list.filter(x=>x.item===f1); if(f2) list=list.filter(x=>x.supplier===f2); }
   if(t=='cut'){ if(f1) list=list.filter(x=>x.model===f1); if(f2) list=list.filter(x=>x.worker===f2); }
   if(t=='workshop'){ if(f1) list=list.filter(x=>x.item===f1); if(f3) list=list.filter(x=>x.name===f3); }
+  return {t,list,f1,f2,f3};
+}
+function renderReports(){
+  let {t,list,f1,f2,f3}=getFilteredReport();
   let title={fabric:'تقرير القماش بالتفصيل 🧵',yarn:'تقرير الغزل بالتفصيل 🧶',cut:'تقرير القص بالتفصيل ✂️',workshop:'تقرير الورش بالتفصيل 🏭'}[t];
   let extra=''; if(f1) extra+=` - ${f1}`; if(f2) extra+=` - ${f2}`; if(f3 && t=='workshop') extra+=` - ${f3}`;
   document.getElementById('repCount').innerText=`📋 عدد النتائج: ${list.length} ${extra?'(مفلتر)':''}`;
   document.getElementById('reportBox').innerHTML=`<h3>${title}${extra}</h3>`+(list.length?buildReportTable(t,list):'<p style="text-align:center;padding:20px;font-weight:900;color:#94a3b8">مفيش نتائج للفلتر ده 😔 - جرب تختار الكل</p>');
+}
+function exportExcel(){
+  let {t,list}=getFilteredReport();
+  let headers={fabric:['المورد','الكود','النوع','الصنف','اللون','الوحدة','اول المدة','وارد','صرف','اتوب','اخر المدة','ملاحظات','مين ضاف'],yarn:['المورد','الكود','الصنف','اللون','اول المدة','وارد','صرف','اخر المدة','ملاحظات','مين ضاف'],cut:['التاريخ','العامل','رقم الامر','رقم الموديل','اسم الموديل','طول الفرشة','راقات','صنف القماش','اللون','مطلوب','مرتجع','بداية','نهاية','ملاحظات','مين ضاف'],workshop:['الورشة','الصنف','اللون','مرسل','مرتجع','المتبقي','تسليم','استلام','ملاحظات','مين ضاف']}[t];
+  let rows=list.map(x=>{
+    if(t=='fabric') return [x.supplier,x.code,x.type,x.item,x.color,x.unit,x.open,x.in,x.out,x.rolls,finalBal(x.open,x.in,x.out),x.note||'',x.by||''];
+    if(t=='yarn') return [x.supplier,x.code,x.item,x.color,x.open,x.in,x.out,finalBal(x.open,x.in,x.out),x.note||'',x.by||''];
+    if(t=='cut') return [x.date,x.worker,x.order,x.modelNo,x.model,x.len,x.layers,x.fabric,x.color,x.req,x.ret,x.start,x.end,x.note||'',x.by||''];
+    if(t=='workshop') return [x.name,x.item,x.color,x.sent,x.ret,(x.sent||0)-(x.ret||0),x.deliver,x.receive,x.note||'',x.by||''];
+  });
+  let csv='\uFEFF'+[headers,...rows].map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  let blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='JUNIOR-'+t+'-'+new Date().toISOString().slice(0,10)+'.csv'; a.click();
+  alert('تم تحميل ملف Excel ✅ افتحه هتلاقي التقرير كله');
+}
+function exportBackup(){
+  let data=JSON.stringify({date:new Date().toLocaleString('ar-EG'),by:currentUser,data:DB},null,2);
+  let blob=new Blob([data],{type:'application/json'});
+  let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='JUNIOR-Backup-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  alert('تم تحميل النسخة الاحتياطية ✅ احتفظ بيها في مكان آمن');
+}
+function importBackup(e){
+  let f=e.target.files[0]; if(!f) return;
+  let r=new FileReader(); r.onload=()=>{ try{ let j=JSON.parse(r.result); let d=j.data||j; if(confirm('متأكد ترجع النسخة دي؟ البيانات الحالية هتتبدل بالنسخة')){ dbRef.set(d); alert('تم استرجاع النسخة ✅'); } }catch(err){ alert('الملف مش نسخة صحيحة ❌'); } }; r.readAsText(f);
 }
 </script>
 </body>
