@@ -11,12 +11,15 @@
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
 :root{--main:#0f3d5c;--main2:#1a6b9e;--gold:#f5b301;--bg:#eef2f7}
 body{margin:0;background:var(--bg);color:#111;min-height:100vh}
-header{background:linear-gradient(135deg,rgba(15,61,92,.88) 0%,rgba(26,107,158,.72) 50%,rgba(15,118,110,.75) 100%),url('https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=1200&q=80');background-size:cover;background-position:center 25%;color:#fff;padding:32px 16px 26px;text-align:center;position:sticky;top:0;z-index:20;box-shadow:0 8px 30px rgba(15,61,92,.35);border-radius:0 0 28px 28px}
-header .logo{font-size:38px;line-height:1;text-shadow:0 4px 15px rgba(0,0,0,.4)}
-header h1{margin:4px 0 0;font-size:28px;font-weight:900;letter-spacing:.3px;text-shadow:0 2px 10px rgba(0,0,0,.5)}
-header h1 span{color:var(--gold)}
-header p{margin:6px 0 0;opacity:.95;font-size:14px;font-weight:700;text-shadow:0 1px 5px rgba(0,0,0,.5)}
-header .badge{display:inline-block;margin-top:11px;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(8px);padding:6px 16px;border-radius:20px;font-size:12.5px;font-weight:800}
+header{background:linear-gradient(135deg,#0f3d5c 0%,#1a6b9e 60%,#0f766e 100%);color:#fff;padding:16px;position:sticky;top:0;z-index:20;box-shadow:0 8px 30px rgba(15,61,92,.35);border-radius:0 0 28px 28px}
+.headerInner{max-width:1100px;margin:auto;display:flex;align-items:center;gap:16px}
+.headerText{flex:1;text-align:center}
+.headerText h1{margin:0;font-size:28px;font-weight:900}
+.headerText h1 span{color:var(--gold)}
+.headerText p{margin:6px 0 0;opacity:.9;font-size:14px;font-weight:700}
+.headerText .badge{display:inline-block;margin-top:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:20px;font-size:12.5px;font-weight:800}
+.headerImg{width:210px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.3);flex-shrink:0}
+@media(max-width:600px){.headerInner{flex-direction:column}.headerImg{width:100%;height:150px} .headerText h1{font-size:22px}}
 #status{max-width:1100px;margin:14px auto 0;background:#fff;border-radius:14px;padding:10px;text-align:center;font-size:13px;font-weight:800;box-shadow:0 4px 15px rgba(0,0,0,.06);border:1px solid #ffe08a}
 #status.ok{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
 nav{display:flex;gap:8px;overflow-x:auto;padding:12px;max-width:1100px;margin:12px auto 0;scrollbar-width:none}
@@ -28,7 +31,7 @@ nav button.active{background:linear-gradient(135deg,#0f3d5c,#1a6b9e);color:#fff;
 .card h2{margin:0 0 16px;color:var(--main);font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px}
 .card h2::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:600px){.grid{grid-template-columns:1fr} header h1{font-size:22px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
 label{font-size:13px;font-weight:800;display:block;margin-bottom:5px;color:#334155}
 input,select,textarea{width:100%;padding:12px 13px;border:2px solid #e2e8f0;border-radius:13px;font-size:15px;background:#f8fafc;outline:none;transition:.2s;font-weight:600}
 input:focus,select:focus,textarea:focus{border-color:#1a6b9e;background:#fff;box-shadow:0 0 0 4px rgba(26,107,158,.12)}
@@ -59,10 +62,16 @@ img.thumb{width:48px;height:48px;object-fit:cover;border-radius:12px;border:2px 
 </head>
 <body>
 <header>
-<div class="logo">🏭</div>
+<div class="headerInner">
+<img class="headerImg" src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=800&q=80" alt="اطفال جونيور">
+<div class="headerText">
+<div style="font-size:30px">🏭</div>
 <h1>برنامج المخازن - <span>جونيور JUNIOR</span></h1>
 <p>قماش • غزل • قص • ورش • تقارير</p>
-<div class="badge">✨ النسخة الفاخرة - الكل شغال مع بعض في نفس الوقت ✅</div>
+<div class="badge">✨ الكل شغال مع بعض في نفس الوقت ✅</div>
+</div>
+<img class="headerImg" src="https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=800&q=80" alt="اطفال" style="display:none" id="img2">
+</div>
 </header>
 <div id="status">⏳ جاري الاتصال بالسحابة...</div>
 <nav>
