@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Junior App</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Tahoma, sans-serif; }
+body { background:#f0f2f5; color:#1c1e21; }
+header { background:#1877f2; color:white; padding:20px; text-align:center; }
+header h1 { font-size:28px; }
+header p { opacity:.9; margin-top:5px; }
+.container { max-width:800px; margin:20px auto; padding:0 15px; }
+.card { background:white; border-radius:12px; padding:20px; margin-bottom:15px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+.card h2 { margin-bottom:10px; color:#1877f2; }
+.btn { background:#1877f2; color:white; border:none; padding:12px 20px; border-radius:8px; font-size:16px; cursor:pointer; width:100%; margin-top:10px; }
+.btn:hover { background:#166fe5; }
+input { width:100%; padding:12px; border:1px solid #ddd; border-radius:8px; margin-top:10px; font-size:16px; }
+.grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; }
+.item { background:#f0f2f5; padding:15px; border-radius:10px; text-align:center; font-weight:bold; cursor:pointer; }
+.item:hover { background:#e4e6eb; }
+</style>
+</head>
+<body>
+<header>
+<h1>Junior App 👋</h1>
+<p>أهلا بيك في تطبيق جونيور</p>
+</header>
+<div class="container">
+<div class="card">
+<h2>أهلا بيك يا عمر</h2>
+<p>ده الموقع بتاعك، والعربي هنا هيظهر مظبوط.</p>
+<input id="nameInput" placeholder="اكتب اسمك هنا...">
+<button class="btn" onclick="sayHi()">اضغط هنا</button>
+<p id="result" style="margin-top:10px; font-weight:bold; text-align:center;"></p>
+</div>
+<div class="card">
+<h2>الأقسام</h2>
+<div class="grid">
+<div class="item" onclick="alert('قسم المذاكرة')">📚 المذاكرة</div>
+<div class="item" onclick="alert('قسم الواجبات')">📝 الواجبات</div>
+<div class="item" onclick="alert('قسم الجدول')">📅 الجدول</div>
+<div class="item" onclick="alert('قسم الألعاب')">🎮 ألعاب</div>
+</div>
+</div>
+<div class="card">
+<h2>عن التطبيق</h2>
+<p>تطبيق جونيور معمول عشان يساعدك تنظم يومك ومذاكرتك بسهولة.</p>
+</div>
+</div>
+<script>
+function sayHi(){
+var n = document.getElementById('nameInput').value;
+if(n){ document.getElementById('result').innerText = 'أهلا بيك يا ' + n + ' ❤️'; }
+else { document.getElementById('result').innerText = 'اكتب اسمك الأول'; }
+}
+</script>
+</body>
+</html>
