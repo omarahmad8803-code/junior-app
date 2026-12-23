@@ -143,6 +143,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <button onclick="show('cut',this)">✂️ القص</button>
 <button onclick="show('workshop',this)">🏭 الورش</button>
 <button onclick="show('reports',this)">📊 التقارير 👑</button>
+<button onclick="show('daily',this)">📒 سجل اليوم</button>
 </nav>
 <div class="wrap">
 <div class="heroMini">
@@ -252,9 +253,25 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 </div>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
 <button class="btn" onclick="window.print()">🖨️ طباعة التقرير</button>
-<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[]})}">🗑️ مسح كل البيانات</button>
+<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[],log:DB.log||[]})}">🗑️ مسح كل البيانات</button>
 </div>
 <div class="card"><div id="reportBox"></div></div>
+</div>
+<div id="daily" class="sec" style="display:none">
+<div class="card"><h2>📒 سجل حركة اليوم</h2>
+<p style="font-weight:800;color:#64748b;font-size:14px;margin-top:-8px">كل حاجة اتعملت في اليوم بتتسجل لوحدها هنا - من غير ما تغير أي حاجة في باقي البرنامج. اختار اليوم وشوف مين عمل ايه.</p>
+<div class="grid">
+<div><label>📅 اختار اليوم</label><input type="date" id="dailyDate"></div>
+<div><label>👤 اختار الموظف</label><select id="dailyUser" onchange="renderDaily()"><option value="">الكل - كل الموظفين</option><option>نجم</option><option>ياقوت</option><option>عمر</option><option>ناهد</option><option>حماده</option></select></div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
+<button class="btn gold" onclick="renderDaily()">🔍 عرض سجل اليوم</button>
+<button class="btn green" onclick="exportDailyExcel()">📥 تصدير سجل اليوم Excel</button>
+<button class="btn" onclick="window.print()">🖨️ طباعة سجل اليوم</button>
+</div>
+<div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center;margin-top:12px" id="dailyCount">📋 عدد حركات اليوم: 0</div>
+</div>
+<div class="card"><h2>📋 حركات اليوم بالتفصيل</h2><div id="dailyTable"></div></div>
 </div>
 <div class="footer">صُنع بحب ❤️ لـ <b>JUNIOR</b> 👑💎 | أطفالنا يستحقون الأفضل ✨ | النسخة الملكية ULTRA - محمية 🔒</div>
 </div>
@@ -282,19 +299,21 @@ function celebrate(){ if(window.confetti){ confetti({particleCount:100,spread:70
 var firebaseConfig={apiKey:"AIzaSyBfOX9CJaedUJH1gpVf8cU0i4tSn0Ck0fg",authDomain:"junior-app-bb0c5.firebaseapp.com",databaseURL:"https://junior-app-bb0c5-default-rtdb.firebaseio.com",projectId:"junior-app-bb0c5",storageBucket:"junior-app-bb0c5.firebasestorage.app",messagingSenderId:"892249991380",appId:"1:892249991380:web:589c82b5be593e52cab341",measurementId:"G-4Q3VGLMKYT"};
 firebase.initializeApp(firebaseConfig);
 var dbRef=firebase.database().ref("junior_db");
-var DB={fabric:[],yarn:[],cut:[],workshop:[]};
+var DB={fabric:[],yarn:[],cut:[],workshop:[],log:[]};
 var edit={type:null,idx:-1};
-dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات الآن"; st.className="ok"; st.id="status"; render(); });
+document.getElementById("dailyDate").value=new Date().toISOString().slice(0,10);
+dbRef.on("value", function(snap){ var v=snap.val(); if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[],log:v.log||[]}; } var st=document.getElementById("status"); st.innerText="✅ متصل بالسحابة - الكل شايف نفس البيانات الآن"; st.className="ok"; st.id="status"; render(); });
 function save(){ dbRef.set(DB); celebrate(); }
+function addLog(action,details){ if(!DB.log){DB.log=[];} DB.log.push({day:new Date().toISOString().slice(0,10),time:new Date().toLocaleString("ar-EG"),user:currentUser,action:action,details:details}); }
 function fileToBase64(input,cb){ var f=input.files[0]; if(!f){cb("");return;} var r=new FileReader(); r.onload=function(e){cb(e.target.result);}; r.readAsDataURL(f); }
-function show(id,btn){ document.querySelectorAll(".sec").forEach(function(s){s.style.display="none";}); document.getElementById(id).style.display="block"; document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active");}); btn.classList.add("active"); render(); }
+function show(id,btn){ document.querySelectorAll(".sec").forEach(function(s){s.style.display="none";}); document.getElementById(id).style.display="block"; document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("active");}); btn.classList.add("active"); if(id=="daily"){ renderDaily(); } render(); }
 function finalBal(o,i,out){ return (Number(o)||0)+(Number(i)||0)-(Number(out)||0); }
 function cancelEdit(){ edit={type:null,idx:-1}; document.getElementById("f_btn").innerText="👑 ➕ حفظ القماش - ملكي"; document.getElementById("f_title").innerText="🧵 إضافة قماش جديد 💎"; document.getElementById("f_cancel").style.display="none"; document.getElementById("y_btn").innerText="➕ حفظ الغزل"; document.getElementById("c_btn").innerText="➕ حفظ أمر القص"; document.getElementById("w_btn").innerText="➕ حفظ الورشة"; }
-function addFabric(){ fileToBase64(document.getElementById("f_img"), function(img){ var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(edit.type=="fabric"?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(edit.type=="fabric"&&edit.idx>=0){ DB.fabric[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); alert("تم حفظ القماش ✅ بواسطة "+currentUser); } cancelEdit(); save(); }); }
-function addYarn(){ fileToBase64(document.getElementById("y_img"), function(img){ var obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img:img||(edit.type=="yarn"?DB.yarn[edit.idx].img:""),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser}; if(edit.type=="yarn"&&edit.idx>=0){ DB.yarn[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.yarn.push(obj); alert("تم حفظ الغزل ✅"); } cancelEdit(); save(); }); }
-function addCut(){ fileToBase64(document.getElementById("c_img"), function(img){ var obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img:img||(edit.type=="cut"?DB.cut[edit.idx].img:""),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser}; if(edit.type=="cut"&&edit.idx>=0){ DB.cut[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.cut.push(obj); alert("تم حفظ أمر القص ✅"); } cancelEdit(); save(); }); }
-function addWorkshop(){ fileToBase64(document.getElementById("w_img"), function(img){ var obj={name:w_name.value,item:w_item.value,color:w_color.value,img:img||(edit.type=="workshop"?DB.workshop[edit.idx].img:""),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser}; if(edit.type=="workshop"&&edit.idx>=0){ DB.workshop[edit.idx]=obj; alert("تم التعديل ✅"); }else{ DB.workshop.push(obj); alert("تم حفظ الورشة ✅"); } cancelEdit(); save(); }); }
-function delItem(type,idx){ if(confirm("حذف؟ - هيتسجل ان "+currentUser+" هو اللي حذف")){ DB[type].splice(idx,1); save(); } }
+function addFabric(){ fileToBase64(document.getElementById("f_img"), function(img){ var isEdit=(edit.type=="fabric"&&edit.idx>=0); var obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img:img||(isEdit?DB.fabric[edit.idx].img:""),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value,by:currentUser}; if(isEdit){ DB.fabric[edit.idx]=obj; addLog("✏️ تعديل قماش", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.fabric.push(obj); addLog("🧵 إضافة قماش", obj.item+" - "+obj.color+" - وارد "+obj.in+" "+obj.unit+" - صرف "+obj.out); alert("تم حفظ القماش ✅ بواسطة "+currentUser); } cancelEdit(); save(); }); }
+function addYarn(){ fileToBase64(document.getElementById("y_img"), function(img){ var isEdit=(edit.type=="yarn"&&edit.idx>=0); var obj={supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img:img||(isEdit?DB.yarn[edit.idx].img:""),open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value,by:currentUser}; if(isEdit){ DB.yarn[edit.idx]=obj; addLog("✏️ تعديل غزل", obj.item+" - "+obj.color+" - رصيد "+finalBal(obj.open,obj.in,obj.out)); alert("تم التعديل ✅"); }else{ DB.yarn.push(obj); addLog("🧶 إضافة غزل", obj.item+" - "+obj.color+" - وارد "+obj.in+" - صرف "+obj.out); alert("تم حفظ الغزل ✅"); } cancelEdit(); save(); }); }
+function addCut(){ fileToBase64(document.getElementById("c_img"), function(img){ var isEdit=(edit.type=="cut"&&edit.idx>=0); var obj={date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img:img||(isEdit?DB.cut[edit.idx].img:""),len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value,by:currentUser}; if(isEdit){ DB.cut[edit.idx]=obj; addLog("✏️ تعديل أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit); alert("تم التعديل ✅"); }else{ DB.cut.push(obj); addLog("✂️ إضافة أمر قص", "موديل "+obj.model+" - أمر "+obj.order+" - مطلوب "+obj.req+" "+obj.unit+" - عامل "+obj.worker); alert("تم حفظ أمر القص ✅"); } cancelEdit(); save(); }); }
+function addWorkshop(){ fileToBase64(document.getElementById("w_img"), function(img){ var isEdit=(edit.type=="workshop"&&edit.idx>=0); var obj={name:w_name.value,item:w_item.value,color:w_color.value,img:img||(isEdit?DB.workshop[edit.idx].img:""),sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value,by:currentUser}; if(isEdit){ DB.workshop[edit.idx]=obj; addLog("✏️ تعديل ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent); alert("تم التعديل ✅"); }else{ DB.workshop.push(obj); addLog("🏭 إضافة ورشة", "ورشة "+obj.name+" - "+obj.item+" - مرسل "+obj.sent+" "+obj.unit+" - مرتجع "+obj.ret); alert("تم حفظ الورشة ✅"); } cancelEdit(); save(); }); }
+function delItem(type,idx){ if(confirm("حذف؟ - هيتسجل ان "+currentUser+" هو اللي حذف")){ var x=DB[type][idx]; var label=x.item||x.model||x.name||""; addLog("🗑️ حذف", type+" - "+label); DB[type].splice(idx,1); save(); } }
 function editItem(type,idx){
   edit={type:type,idx:idx};
   if(type=="fabric"){ var x=DB.fabric[idx]; f_supplier.value=x.supplier; f_code.value=x.code; f_type.value=x.type; f_item.value=x.item; f_color.value=x.color; f_unit.value=x.unit; f_open.value=x.open; f_in.value=x.in; f_out.value=x.out; f_rolls.value=x.rolls; f_note.value=x.note; document.getElementById("f_btn").innerText="💾 تحديث القماش"; document.getElementById("f_title").innerText="✏️ تعديل قماش"; document.getElementById("f_cancel").style.display="block"; show("fabric",document.querySelector("nav button")); }
@@ -305,6 +324,9 @@ function editItem(type,idx){
 }
 function imgTag(src){ return src ? '<img class="thumb" src="'+src+'">' : '-'; }
 function fillFilter(id,arr,key){ var sel=document.getElementById(id); var cur=sel.value; var uniq=[]; arr.forEach(function(x){ if(x[key] && uniq.indexOf(x[key])<0){ uniq.push(x[key]); } }); var html='<option value="">كل الأصناف ✨</option>'; uniq.forEach(function(u){ html+='<option value="'+u+'">'+u+'</option>'; }); sel.innerHTML=html; if(uniq.indexOf(cur)>=0){ sel.value=cur; } }
+function getDailyList(){ var d=document.getElementById("dailyDate").value; var u=document.getElementById("dailyUser").value; var list=(DB.log||[]).slice(); if(d){ list=list.filter(function(x){ return x.day===d; }); } if(u){ list=list.filter(function(x){ return x.user===u; }); } return list; }
+function renderDaily(){ var list=getDailyList(); document.getElementById("dailyCount").innerText="📋 عدد حركات اليوم: "+list.length; var h='<table><tr><th>الوقت</th><th>مين؟</th><th>الحركة</th><th>التفاصيل</th></tr>'; list.slice().reverse().forEach(function(x){ h+='<tr><td>'+x.time+'</td><td>👤 '+x.user+'</td><td>'+x.action+'</td><td>'+x.details+'</td></tr>'; }); document.getElementById("dailyTable").innerHTML=h+'</table>'; }
+function exportDailyExcel(){ var list=getDailyList(); var d=document.getElementById("dailyDate").value||"اليوم"; var headers=["الوقت","مين","الحركة","التفاصيل"]; var rows=list.map(function(x){ return [x.time,x.user,x.action,x.details]; }); var all=[headers].concat(rows); var csv="﻿"+all.map(function(row){ return row.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n"); var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="JUNIOR-سجل-"+d+".csv"; a.click(); alert("تم تحميل سجل اليوم ✅"); }
 function render(){
   fillFilter("f_filter",DB.fabric,"item"); fillFilter("y_filter",DB.yarn,"item"); fillFilter("c_filter",DB.cut,"model"); fillFilter("w_filter",DB.workshop,"name");
   var lows=[];
@@ -330,7 +352,7 @@ function render(){
   document.getElementById("workTable").innerHTML=wh+'</table>';
   document.getElementById("r_f").innerText=DB.fabric.length; document.getElementById("r_y").innerText=DB.yarn.length; document.getElementById("r_c").innerText=DB.cut.length; document.getElementById("r_w").innerText=DB.workshop.length;
   if(document.getElementById("m_f")){ document.getElementById("m_f").innerText=DB.fabric.length; document.getElementById("m_y").innerText=DB.yarn.length; document.getElementById("m_c").innerText=DB.cut.length; document.getElementById("m_w").innerText=DB.workshop.length; }
-  onRepTypeChange(true); renderReports();
+  onRepTypeChange(true); renderReports(); renderDaily();
 }
 function onRepTypeChange(silent){
   var t=document.getElementById("repType").value;
