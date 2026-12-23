@@ -49,6 +49,7 @@ header{position:relative;z-index:3;background:linear-gradient(135deg,#000 0%,#0f
 #status.ok{background:#d1fae5;color:#065f46;border-color:#00e676}
 #lowAlert{max-width:1100px;margin:12px auto 0;position:relative;z-index:2;background:#fee2e2;border:2px solid #ef4444;border-radius:16px;padding:14px;text-align:center;color:#991b1b;font-weight:900;font-size:14px;display:none}
 #lateAlert{max-width:1100px;margin:10px auto 0;position:relative;z-index:2;background:#fef3c7;border:2px solid #f59e0b;border-radius:16px;padding:14px;text-align:center;color:#92400e;font-weight:900;font-size:14px;display:none}
+#autoBackupBanner{max-width:1100px;margin:10px auto 0;position:relative;z-index:2;background:#dbeafe;border:2px solid #3b82f6;border-radius:16px;padding:14px;text-align:center;color:#1e40af;font-weight:900;font-size:14px;display:none}
 nav{display:flex;gap:10px;overflow-x:auto;padding:14px;max-width:1100px;margin:14px auto 0;position:relative;z-index:2}
 nav button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.18);padding:15px 10px;border-radius:20px;background:rgba(255,255,255,.08);font-weight:900;font-size:14.5px;cursor:pointer;color:#e2e8f0}
 nav button.active{background:linear-gradient(135deg,#f5b301,#f97316,#ec4899);color:#fff;transform:translateY(-4px) scale(1.03)}
@@ -139,6 +140,7 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <div id="status">⏳ جاري الاتصال بالسحابة...</div>
 <div id="lowAlert">🔔 <b>تنبيه مخزون!</b> <span id="lowAlertText"></span></div>
 <div id="lateAlert">⏰ <b>ورش متأخرة!</b> <span id="lateAlertText"></span></div>
+<div id="autoBackupBanner">💾 <span id="autoBackupText">جه وقت النسخة الاحتياطية - الساعة 5</span> <button onclick="doAutoBackup(true)" style="border:0;background:#1e40af;color:#fff;padding:8px 16px;border-radius:20px;font-weight:900;cursor:pointer;margin-right:10px">📥 تحميل النسخة دلوقتي</button> <button onclick="document.getElementById('autoBackupBanner').style.display='none'" style="border:0;background:#fff;color:#1e40af;padding:8px 14px;border-radius:20px;font-weight:900;cursor:pointer">إخفاء</button></div>
 <nav>
 <button class="active" onclick="show('fabric',this)">🧵 القماش</button>
 <button onclick="show('yarn',this)">🧶 الغزل</button>
@@ -250,6 +252,11 @@ img.thumb{width:52px;height:52px;object-fit:cover;border-radius:14px;border:2px 
 <div><label>4️⃣ اختار الورشة</label><select id="repFilter3" onchange="renderReports()"><option value="">الكل - كل الورش ✨</option></select></div>
 </div>
 <div style="background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:12px;font-weight:900;font-size:14px;color:#065f46;text-align:center" id="repCount">📋 عدد النتائج: 0</div>
+<div style="background:#dbeafe;border:2px solid #3b82f6;border-radius:14px;padding:12px;margin-top:12px;text-align:center">
+<div style="font-weight:900;color:#1e40af">💾 النسخة الاحتياطية الأوتوماتيك - الساعة 5 كل يوم</div>
+<div style="font-size:13px;font-weight:700;color:#475569;margin:6px 0">البرنامج لازم يبقى مفتوح الساعة 5 عشان يحمل النسخة لوحده. آخر نسخة أوتوماتيك: <b id="lastAutoBackup">لسه متحملتش النهارده</b></div>
+<button class="btn purple" onclick="doAutoBackup(true)" style="margin-top:4px">💾 تحميل نسخة دلوقتي - تجربة</button>
+</div>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px">
 <button class="btn green" onclick="exportExcel()">📥 تصدير Excel</button>
 <button class="btn purple" onclick="exportBackup()">💾 تحميل نسخة احتياطية</button>
@@ -380,6 +387,34 @@ function saveInvResult(){ if(blockIfLocked()){return;} var t=document.getElement
 function renderInvTable(){ var h='<table><tr><th>النوع</th><th>الصنف</th><th>اللون</th><th>رصيد السيستم</th></tr>'; DB.fabric.forEach(function(x){ h+='<tr><td>🧵 قماش</td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td><b>'+finalBal(x.open,x.in,x.out)+' '+x.unit+'</b></td></tr>'; }); DB.yarn.forEach(function(x){ h+='<tr><td>🧶 غزل</td><td><b>'+x.item+'</b></td><td>'+x.color+'</td><td><b>'+finalBal(x.open,x.in,x.out)+'</b></td></tr>'; }); document.getElementById("invTable").innerHTML=h+'</table>'; }
 function renderMonthly(){ var m=document.getElementById("monthPick").value; var u=document.getElementById("monthUser").value; if(!m){ document.getElementById("monthlyBox").innerHTML="<p style='text-align:center;font-weight:900'>اختار الشهر</p>"; return; } var logs=(DB.log||[]).filter(function(x){ return x.day && x.day.slice(0,7)===m && (!u || x.user===u); }); var fabricIn=0, fabricOut=0, yarnIn=0, yarnOut=0; DB.fabric.forEach(function(x){ fabricIn+=Number(x.in)||0; fabricOut+=Number(x.out)||0; }); DB.yarn.forEach(function(x){ yarnIn+=Number(x.in)||0; yarnOut+=Number(x.out)||0; }); var cutCount=DB.cut.length; var cutReq=0; DB.cut.forEach(function(x){ cutReq+=Number(x.req)||0; }); var wSent=0, wRet=0; DB.workshop.forEach(function(x){ wSent+=Number(x.sent)||0; wRet+=Number(x.ret)||0; }); var html='<h3>📅 ملخص شهر '+m+(u?" - "+u:" - الكل")+'</h3><div class="stat"><div><b>'+logs.length+'</b><span>📒 حركة في الشهر</span></div><div><b>'+cutCount+'</b><span>✂️ أمر قص</span></div><div><b>'+cutReq+'</b><span>📦 مطلوب قص</span></div><div><b>'+(wSent-wRet)+'</b><span>🏭 باقي عند الورش</span></div></div><table><tr><th>البند</th><th>القيمة</th></tr><tr><td>🧵 قماش وارد (إجمالي)</td><td>'+fabricIn+'</td></tr><tr><td>🧵 قماش صرف (إجمالي)</td><td>'+fabricOut+'</td></tr><tr><td>🧶 غزل وارد (إجمالي)</td><td>'+yarnIn+'</td></tr><tr><td>🧶 غزل صرف (إجمالي)</td><td>'+yarnOut+'</td></tr><tr><td>🏭 ورش مرسل (إجمالي)</td><td>'+wSent+'</td></tr><tr><td>🏭 ورش مرتجع (إجمالي)</td><td>'+wRet+'</td></tr><tr><td>🏭 ورش باقي (مرسل - مرتجع)</td><td><b>'+(wSent-wRet)+'</b></td></tr><tr><td>📒 حركات مسجلة في الشهر</td><td>'+logs.length+'</td></tr></table><h3 style="margin-top:16px">📋 حركات الشهر</h3><table><tr><th>اليوم</th><th>الوقت</th><th>مين؟</th><th>الحركة</th><th>التفاصيل</th></tr>'+logs.slice().reverse().map(function(x){ return '<tr><td>'+x.day+'</td><td>'+x.time+'</td><td>'+x.user+'</td><td>'+x.action+'</td><td>'+x.details+'</td></tr>'; }).join('')+'</table>'; document.getElementById("monthlyBox").innerHTML=html; }
 function exportMonthlyExcel(){ var m=document.getElementById("monthPick").value; var u=document.getElementById("monthUser").value; var logs=(DB.log||[]).filter(function(x){ return x.day && x.day.slice(0,7)===m && (!u || x.user===u); }); var headers=["اليوم","الوقت","مين","الحركة","التفاصيل"]; var rows=logs.map(function(x){ return [x.day,x.time,x.user,x.action,x.details]; }); var all=[headers].concat(rows); var csv="﻿"+all.map(function(row){ return row.map(function(c){ return '"'+String(c==null?"":c).replace(/"/g,'""')+'"'; }).join(","); }).join("\n"); var blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}); var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="JUNIOR-شهر-"+m+".csv"; a.click(); alert("تم تحميل ملخص الشهر ✅"); }
+function doAutoBackup(manual){
+  var now=new Date();
+  var today=now.toISOString().slice(0,10);
+  var data=JSON.stringify({date:now.toLocaleString("ar-EG"),by:currentUser,auto:true,data:DB}, null, 2);
+  try{ localStorage.setItem("JUNIOR_AUTO_BACKUP_"+today, data); localStorage.setItem("JUNIOR_LAST_AUTO_BACKUP", today+" "+now.toLocaleTimeString("ar-EG")); }catch(e){}
+  var blob=new Blob([data],{type:"application/json"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="JUNIOR-AUTO-Backup-"+today+"-5PM.json"; a.click();
+  try{ localStorage.setItem("JUNIOR_AUTO_BACKUP_DONE_"+today, "1"); }catch(e){}
+  var el=document.getElementById("lastAutoBackup"); if(el){ el.innerText=today+" الساعة 5 - بواسطة "+currentUser; }
+  var banner=document.getElementById("autoBackupBanner"); if(banner){ banner.style.display="none"; }
+  if(manual){ alert("تم تحميل النسخة الاحتياطية ✅ - واتحفظت نسخة جوه المتصفح كمان"); }else{ addLog("💾 نسخة أوتوماتيك 5", "تم تحميل نسخة احتياطية أوتوماتيك الساعة 5 بواسطة "+currentUser); save(); }
+}
+function checkAutoBackup(){
+  var now=new Date();
+  var h=now.getHours(); var m=now.getMinutes(); var today=now.toISOString().slice(0,10);
+  var done=null; try{ done=localStorage.getItem("JUNIOR_AUTO_BACKUP_DONE_"+today); }catch(e){}
+  var last=null; try{ last=localStorage.getItem("JUNIOR_LAST_AUTO_BACKUP"); }catch(e){}
+  var el=document.getElementById("lastAutoBackup"); if(el && last){ el.innerText=last; }
+  if(h===17 && m>=0 && m<10 && !done){
+    var banner=document.getElementById("autoBackupBanner"); if(banner){ banner.style.display="block"; document.getElementById("autoBackupText").innerText="⏰ جه وقت النسخة الاحتياطية - الساعة 5 بالظبط - جاري تحميل النسخة لوحدها..."; }
+    doAutoBackup(false);
+  }
+  if(h===17 && m>=0 && m<10 && done){
+    var banner2=document.getElementById("autoBackupBanner"); if(banner2){ banner2.style.display="block"; document.getElementById("autoBackupText").innerText="✅ نسخة الساعة 5 اتعملت النهارده خلاص"; }
+  }
+}
+setInterval(checkAutoBackup, 30000);
+setTimeout(checkAutoBackup, 3000);
 function render(){
   fillFilter("f_filter",DB.fabric,"item"); fillFilter("y_filter",DB.yarn,"item"); fillFilter("c_filter",DB.cut,"model"); fillFilter("w_filter",DB.workshop,"name");
   var lows=[];
