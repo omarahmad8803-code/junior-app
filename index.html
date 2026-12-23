@@ -3,12 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>برنامج المخازن - جونيور</title>
+<title>برنامج المخازن - جونيور - الكل مع بعض</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
 body{margin:0;background:#f1f3f6;color:#111}
 header{background:#0f3d5c;color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
 header h1{margin:0;font-size:22px} header p{margin:5px 0 0;opacity:.8;font-size:13px}
+#status{background:#fff3cd;text-align:center;padding:8px;font-size:13px;font-weight:bold}
+#status.ok{background:#d1e7dd;color:#0f5132}
 nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#fff;position:sticky;top:68px;z-index:9}
 nav button{white-space:nowrap;border:0;padding:10px 16px;border-radius:20px;background:#e8eef3;font-weight:bold;cursor:pointer}
 nav button.active{background:#0f3d5c;color:#fff}
@@ -31,12 +35,12 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 @media(max-width:600px){.stat{grid-template-columns:1fr 1fr}}
 .stat div{background:#fff;padding:14px;border-radius:12px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.05)}
 .stat b{font-size:20px;display:block;color:#0f3d5c}
-.small{font-size:12px;color:#666}
 .del{color:#c81e1e;cursor:pointer;font-weight:bold}
 </style>
 </head>
 <body>
-<header><h1>🏭 برنامج المخازن - جونيور</h1><p>قماش • غزل • قص • ورش • تقارير | يعمل على الكمبيوتر والموبايل</p></header>
+<header><h1>🏭 برنامج المخازن - جونيور</h1><p>قماش • غزل • قص • ورش • تقارير | الكل شغال مع بعض الآن ✅</p></header>
+<div id="status">⏳ جاري الاتصال بالسحابة...</div>
 <nav>
 <button class="active" onclick="show('fabric',this)">1 / القماش</button>
 <button onclick="show('yarn',this)">2 / الغزل</button>
@@ -131,18 +135,38 @@ img.thumb{width:45px;height:45px;object-fit:cover;border-radius:8px;border:1px s
 <label>اختر التقرير</label>
 <select id="repType" onchange="renderReports()"><option value="fabric">تقرير القماش بالتفصيل</option><option value="yarn">تقرير الغزل بالتفصيل</option><option value="cut">تقرير القص بالتفصيل</option><option value="workshop">تقرير الورش بالتفصيل</option></select>
 <button class="btn green" onclick="window.print()">🖨️ طباعة التقرير</button>
-<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){localStorage.clear();location.reload()}">🗑️ مسح كل البيانات</button>
+<button class="btn red" onclick="if(confirm('متأكد تمسح كل البيانات؟')){dbRef.set({fabric:[],yarn:[],cut:[],workshop:[]})}">🗑️ مسح كل البيانات</button>
 </div>
 <div class="card"><div id="reportBox"></div></div>
 </div>
 </div>
 <script>
-let DB=JSON.parse(localStorage.getItem('junior_db')||'{"fabric":[],"yarn":[],"cut":[],"workshop":[]}');
-function save(){localStorage.setItem('junior_db',JSON.stringify(DB));render();}
+const firebaseConfig = {
+  apiKey: "AIzaSyBfOX9CJaedUJH1gpVf8cU0i4tSn0Ck0fg",
+  authDomain: "junior-app-bb0c5.firebaseapp.com",
+  databaseURL: "https://junior-app-bb0c5-default-rtdb.firebaseio.com",
+  projectId: "junior-app-bb0c5",
+  storageBucket: "junior-app-bb0c5.firebasestorage.app",
+  messagingSenderId: "892249991380",
+  appId: "1:892249991380:web:589c82b5be593e52cab341",
+  measurementId: "G-4Q3VGLMKYT"
+};
+firebase.initializeApp(firebaseConfig);
+const dbRef = firebase.database().ref('junior_db');
+let DB={fabric:[],yarn:[],cut:[],workshop:[]};
+dbRef.on('value', snap=>{
+  let v=snap.val();
+  if(v){ DB={fabric:v.fabric||[],yarn:v.yarn||[],cut:v.cut||[],workshop:v.workshop||[]}; }
+  let st=document.getElementById('status');
+  st.innerText='✅ متصل بالسحابة - الكل شايف نفس البيانات الآن';
+  st.className='ok'; st.id='status';
+  render();
+}, err=>{ document.getElementById('status').innerText='❌ مش متصل - راجع الـ Rules في Firebase'; });
+function save(){ dbRef.set(DB); }
 function fileToBase64(input,cb){let f=input.files[0]; if(!f){cb('');return;} let r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(f);}
 function show(id,btn){document.querySelectorAll('.sec').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
 function finalBal(o,i,out){return (Number(o)||0)+(Number(i)||0)-(Number(out)||0);}
-function addFabric(){fileToBase64(document.getElementById('f_img'),img=>{DB.fabric.push({supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img,unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value});save();alert('تم حفظ القماش ✅');});}
+function addFabric(){fileToBase64(document.getElementById('f_img'),img=>{DB.fabric.push({supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img,unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value});save();alert('تم حفظ القماش ✅ والكل هيشوفه');});}
 function addYarn(){fileToBase64(document.getElementById('y_img'),img=>{DB.yarn.push({supplier:y_supplier.value,code:y_code.value,item:y_item.value,color:y_color.value,img,open:+y_open.value||0,in:+y_in.value||0,out:+y_out.value||0,note:y_note.value});save();alert('تم حفظ الغزل ✅');});}
 function addCut(){fileToBase64(document.getElementById('c_img'),img=>{DB.cut.push({date:c_date.value,worker:c_worker.value,order:c_order.value,modelNo:c_modelNo.value,model:c_model.value,img,len:+c_len.value||0,layers:+c_layers.value||0,fabric:c_fabric.value,color:c_color.value,req:+c_req.value||0,unit:c_unit.value,ret:+c_ret.value||0,start:c_start.value,end:c_end.value,note:c_note.value});save();alert('تم حفظ أمر القص ✅');});}
 function addWorkshop(){fileToBase64(document.getElementById('w_img'),img=>{DB.workshop.push({name:w_name.value,item:w_item.value,color:w_color.value,img,sent:+w_sent.value||0,unit:w_unit.value,ret:+w_ret.value||0,deliver:w_deliver.value,receive:w_receive.value,note:w_note.value});save();alert('تم حفظ الورشة ✅');});}
@@ -167,7 +191,6 @@ if(t=='cut'){html='<h3>تقرير القص بالتفصيل</h3>'+document.getEl
 if(t=='workshop'){html='<h3>تقرير الورش بالتفصيل</h3>'+document.getElementById('workTable').innerHTML;}
 document.getElementById('reportBox').innerHTML=html;
 }
-render();
 </script>
 </body>
 </html>
