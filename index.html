@@ -3,74 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>برنامج المخازن - جونيور | Junior</title>
+<title>JUNIOR 👑 برنامج المخازن - جونيور</title>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Almarai:wght@800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;font-family:'Cairo',sans-serif}
-:root{--main:#0f3d5c;--main2:#1a6b9e;--gold:#f5b301;--bg:#eef2f7}
-body{margin:0;background:var(--bg);color:#111;min-height:100vh}
-header{background:linear-gradient(135deg,#0f3d5c 0%,#1a6b9e 60%,#0f766e 100%);color:#fff;padding:16px;position:sticky;top:0;z-index:20;box-shadow:0 8px 30px rgba(15,61,92,.35);border-radius:0 0 28px 28px}
-.headerInner{max-width:1100px;margin:auto;display:flex;align-items:center;gap:16px}
-.headerText{flex:1;text-align:center}
-.headerText h1{margin:0;font-size:28px;font-weight:900}
-.headerText h1 span{color:var(--gold)}
-.headerText p{margin:6px 0 0;opacity:.9;font-size:14px;font-weight:700}
-.headerText .badge{display:inline-block;margin-top:10px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);padding:5px 14px;border-radius:20px;font-size:12.5px;font-weight:800}
-.headerImg{width:210px;height:130px;object-fit:cover;border-radius:18px;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.3);flex-shrink:0}
-@media(max-width:600px){.headerInner{flex-direction:column}.headerImg{width:100%;height:150px} .headerText h1{font-size:22px}}
-#status{max-width:1100px;margin:14px auto 0;background:#fff;border-radius:14px;padding:10px;text-align:center;font-size:13px;font-weight:800;box-shadow:0 4px 15px rgba(0,0,0,.06);border:1px solid #ffe08a}
-#status.ok{background:#d1fae5;color:#065f46;border-color:#a7f3d0}
-nav{display:flex;gap:8px;overflow-x:auto;padding:12px;max-width:1100px;margin:12px auto 0;scrollbar-width:none}
+body{margin:0;background:#070b14;color:#fff;min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 20% 0%,rgba(245,179,1,.25) 0%,transparent 40%),radial-gradient(circle at 90% 20%,rgba(0,200,83,.18) 0%,transparent 40%),radial-gradient(circle at 50% 100%,rgba(26,107,158,.25) 0%,transparent 50%);pointer-events:none;z-index:0}
+header{position:relative;z-index:2;background:linear-gradient(135deg,#05070d 0%,#0f3d5c 45%,#0f766e 100%);padding:0;overflow:hidden;border-radius:0 0 32px 32px;box-shadow:0 20px 60px rgba(0,0,0,.6);border-bottom:3px solid #f5b301}
+header::after{content:'';position:absolute;top:0;left:-50%;width:50%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:shine 3.5s infinite}
+@keyframes shine{0%{left:-50%}60%,100%{left:110%}}
+.headerInner{max-width:1150px;margin:auto;display:flex;align-items:center;gap:20px;padding:22px 18px;position:relative;z-index:2}
+.headerImgBox{position:relative;flex-shrink:0}
+.headerImg{width:150px;height:150px;object-fit:cover;border-radius:50%;border:4px solid #f5b301;box-shadow:0 0 0 5px rgba(245,179,1,.25),0 15px 35px rgba(0,0,0,.5);animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.crown{position:absolute;top:-8px;right:50%;transform:translateX(50%);background:#f5b301;color:#000;font-size:18px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-weight:900;z-index:3}
+.headerText{flex:1}
+.headerText .small{color:#f5b301;font-weight:900;letter-spacing:2px;font-size:13px}
+.headerText h1{margin:2px 0;font-size:38px;font-weight:900;line-height:1.1;text-shadow:0 4px 20px rgba(0,0,0,.6)}
+.headerText h1 span{background:linear-gradient(90deg,#f5b301,#fff3a6,#f5b301);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-size:200% auto;animation:gold 3s linear infinite}
+@keyframes gold{to{background-position:200% center}}
+.headerText p{margin:8px 0 0;color:#cbd5e1;font-weight:700;font-size:15px}
+.badgeRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px);padding:6px 13px;border-radius:20px;font-size:12.5px;font-weight:800}
+.badge.gold{background:#f5b301;color:#000;border-color:#f5b301}
+@media(max-width:700px){.headerInner{flex-direction:column;text-align:center}.headerText h1{font-size:28px}.headerImg{width:130px;height:130px}}
+#status{max-width:1100px;margin:16px auto 0;position:relative;z-index:2;background:linear-gradient(135deg,#fff,#fef3c7);color:#111;border-radius:16px;padding:12px;text-align:center;font-size:13.5px;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.3);border:2px solid #f5b301}
+#status.ok{background:linear-gradient(135deg,#d1fae5,#fff);color:#065f46;border-color:#00c853}
+nav{display:flex;gap:10px;overflow-x:auto;padding:14px;max-width:1100px;margin:14px auto 0;position:relative;z-index:2;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{flex:1;white-space:nowrap;border:0;padding:13px 10px;border-radius:16px;background:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.06);transition:.2s;color:#334155}
-nav button.active{background:linear-gradient(135deg,#0f3d5c,#1a6b9e);color:#fff;transform:translateY(-2px);box-shadow:0 10px 20px rgba(15,61,92,.3)}
-.wrap{max-width:1100px;margin:auto;padding:12px}
-.card{background:#fff;border-radius:22px;padding:20px;margin-bottom:16px;box-shadow:0 10px 30px rgba(0,0,0,.07);border:1px solid #fff}
-.card h2{margin:0 0 16px;color:var(--main);font-size:20px;font-weight:900;display:flex;align-items:center;gap:8px}
-.card h2::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--gold),transparent);border-radius:10px}
+nav button{flex:1;white-space:nowrap;border:1px solid rgba(255,255,255,.15);padding:14px 10px;border-radius:18px;background:rgba(255,255,255,.08);backdrop-filter:blur(12px);font-weight:900;font-size:14.5px;cursor:pointer;color:#e2e8f0;transition:.25s}
+nav button:hover{transform:translateY(-3px);border-color:#f5b301;color:#fff}
+nav button.active{background:linear-gradient(135deg,#f5b301,#f97316);color:#000;box-shadow:0 12px 25px rgba(245,179,1,.4);border-color:#f5b301;transform:translateY(-3px) scale(1.02)}
+.wrap{max-width:1100px;margin:auto;padding:14px;position:relative;z-index:2}
+.card{background:rgba(255,255,255,.98);color:#111;border-radius:24px;padding:22px;margin-bottom:18px;box-shadow:0 20px 50px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);transition:.25s}
+.card:hover{transform:translateY(-2px);box-shadow:0 25px 60px rgba(0,0,0,.5)}
+.card h2{margin:0 0 16px;color:#0f3d5c;font-size:21px;font-weight:900;display:flex;align-items:center;gap:10px}
+.card h2::after{content:'';flex:1;height:3px;background:linear-gradient(90deg,#f5b301,transparent);border-radius:10px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:600px){.grid{grid-template-columns:1fr}}
-label{font-size:13px;font-weight:800;display:block;margin-bottom:5px;color:#334155}
-input,select,textarea{width:100%;padding:12px 13px;border:2px solid #e2e8f0;border-radius:13px;font-size:15px;background:#f8fafc;outline:none;transition:.2s;font-weight:600}
-input:focus,select:focus,textarea:focus{border-color:#1a6b9e;background:#fff;box-shadow:0 0 0 4px rgba(26,107,158,.12)}
-.btn{border:0;padding:14px;border-radius:14px;width:100%;font-size:16px;font-weight:900;cursor:pointer;margin-top:12px;transition:.2s;box-shadow:0 6px 16px rgba(0,0,0,.12)}
-.btn:active{transform:scale(.98)}
-.btn{background:linear-gradient(135deg,#0f3d5c,#1a6b9e);color:#fff}
-.btn.green{background:linear-gradient(135deg,#00a651,#00c853);color:#fff}
-.btn.red{background:linear-gradient(135deg,#e11d48,#ff3b30);color:#fff}
+label{font-size:13px;font-weight:900;display:block;margin-bottom:5px;color:#334155}
+input,select,textarea{width:100%;padding:13px;border:2px solid #e2e8f0;border-radius:14px;font-size:15px;background:#f8fafc;outline:none;transition:.2s;font-weight:700;color:#111}
+input:focus,select:focus,textarea:focus{border-color:#f5b301;background:#fff;box-shadow:0 0 0 4px rgba(245,179,1,.18)}
+.btn{border:0;padding:15px;border-radius:15px;width:100%;font-size:16.5px;font-weight:900;cursor:pointer;margin-top:12px;transition:.2s;color:#fff;background:linear-gradient(135deg,#0f3d5c,#1a6b9e);box-shadow:0 10px 25px rgba(15,61,92,.35)}
+.btn:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 15px 30px rgba(15,61,92,.45)}
+.btn.green{background:linear-gradient(135deg,#00a651,#00e676)}
+.btn.red{background:linear-gradient(135deg,#e11d48,#ff3b30)}
 .btn.orange{background:linear-gradient(135deg,#f59e0b,#f97316);color:#fff}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:14px;overflow-x:auto;display:block;border-radius:14px;overflow:hidden}
-th{padding:12px 8px;text-align:center;white-space:nowrap;background:linear-gradient(135deg,#0f3d5c,#1a6b9e);color:#fff;font-weight:800}
-td{padding:10px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid #f1f5f9;background:#fff}
+.btn.gold{background:linear-gradient(135deg,#f5b301,#f59e0b);color:#000}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;margin-top:14px;overflow-x:auto;display:block;border-radius:16px;overflow:hidden}
+th{padding:13px 8px;text-align:center;white-space:nowrap;background:#0f172a;color:#f5b301;font-weight:900}
+td{padding:11px 8px;text-align:center;white-space:nowrap;border-bottom:1px solid #f1f5f9;background:#fff}
 tr:nth-child(even) td{background:#f8fafc}
-tr:hover td{background:#eff6ff}
-img.thumb{width:48px;height:48px;object-fit:cover;border-radius:12px;border:2px solid #e2e8f0;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+tr:hover td{background:#fffbeb}
+img.thumb{width:50px;height:50px;object-fit:cover;border-radius:12px;border:2px solid #f5b301}
 .stat{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-bottom:14px}
 @media(max-width:600px){.stat{grid-template-columns:1fr 1fr}}
-.stat div{background:#fff;padding:18px 10px;border-radius:18px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.06);border-top:4px solid var(--gold)}
-.stat div:nth-child(2){border-top-color:#1a6b9e}.stat div:nth-child(3){border-top-color:#00c853}.stat div:nth-child(4){border-top-color:#f97316}
-.stat b{font-size:26px;display:block;color:#0f3d5c;line-height:1.1}
-.stat span{font-size:13px;font-weight:700;color:#64748b}
-.del{color:#fff;background:#ef4444;padding:5px 10px;border-radius:20px;cursor:pointer;font-weight:800;font-size:12px;margin-right:6px;display:inline-block}
-.edit{color:#fff;background:#0f3d5c;padding:5px 10px;border-radius:20px;cursor:pointer;font-weight:800;font-size:12px;display:inline-block}
+.stat div{background:linear-gradient(135deg,#0f3d5c,#1a6b9e);color:#fff;padding:20px 10px;border-radius:20px;text-align:center;box-shadow:0 12px 25px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.15)}
+.stat div:nth-child(2){background:linear-gradient(135deg,#7c3aed,#a855f7)}.stat div:nth-child(3){background:linear-gradient(135deg,#059669,#00c853)}.stat div:nth-child(4){background:linear-gradient(135deg,#ea580c,#f5b301)}
+.stat b{font-size:30px;display:block;line-height:1.1}
+.stat span{font-size:13px;font-weight:800;opacity:.9}
+.del{color:#fff;background:linear-gradient(135deg,#ef4444,#e11d48);padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:900;font-size:12px;margin-right:6px;display:inline-block;box-shadow:0 4px 10px rgba(239,68,68,.3)}
+.edit{color:#fff;background:linear-gradient(135deg,#0f3d5c,#1a6b9e);padding:6px 12px;border-radius:20px;cursor:pointer;font-weight:900;font-size:12px;display:inline-block;box-shadow:0 4px 10px rgba(15,61,92,.3)}
 .filterBox{display:flex;gap:8px;margin-top:12px}
 .filterBox>*{flex:1}
-.pill{display:inline-block;background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-weight:800;font-size:12px}
+.pill{display:inline-block;background:#fef3c7;color:#92400e;padding:4px 11px;border-radius:20px;font-weight:900;font-size:12px;border:1px solid #fde68a}
+.footer{text-align:center;padding:18px;color:#94a3b8;font-size:13px;font-weight:700;position:relative;z-index:2}
+.footer b{color:#f5b301}
 </style>
 </head>
 <body>
 <header>
 <div class="headerInner">
+<div class="headerImgBox">
+<div class="crown">👑</div>
 <img class="headerImg" src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?w=800&q=80" alt="اطفال جونيور">
-<div class="headerText">
-<div style="font-size:30px">🏭</div>
-<h1>برنامج المخازن - <span>جونيور JUNIOR</span></h1>
-<p>قماش • غزل • قص • ورش • تقارير</p>
-<div class="badge">✨ الكل شغال مع بعض في نفس الوقت ✅</div>
 </div>
-<img class="headerImg" src="https://images.unsplash.com/photo-1519457431-44ccd64a579b?w=800&q=80" alt="اطفال" style="display:none" id="img2">
+<div class="headerText">
+<div class="small">✨ JUNIOR • KIDS FASHION • EST. 2026 ✨</div>
+<h1>برنامج المخازن <span>جونيور</span></h1>
+<p>🏭 قماش • 🧶 غزل • ✂️ قص • 🏭 ورش • 📊 تقارير — كله في مكان واحد</p>
+<div class="badgeRow"><span class="badge gold">🔥 النسخة الملكية VIP</span><span class="badge">✅ الكل شغال مع بعض Live</span><span class="badge">👶 أطفالنا يستحقون الأفضل</span></div>
+</div>
+<div style="text-align:center;flex-shrink:0">
+<div style="font-size:52px;line-height:1">👑</div>
+<div style="font-weight:900;color:#f5b301;font-size:22px;letter-spacing:1px">JUNIOR</div>
+<div style="font-size:11px;color:#cbd5e1;font-weight:800">KIDS WEAR</div>
+</div>
 </div>
 </header>
 <div id="status">⏳ جاري الاتصال بالسحابة...</div>
@@ -79,11 +99,11 @@ img.thumb{width:48px;height:48px;object-fit:cover;border-radius:12px;border:2px 
 <button onclick="show('yarn',this)">🧶 الغزل</button>
 <button onclick="show('cut',this)">✂️ القص</button>
 <button onclick="show('workshop',this)">🏭 الورش</button>
-<button onclick="show('reports',this)">📊 التقارير</button>
+<button onclick="show('reports',this)">📊 التقارير 👑</button>
 </nav>
 <div class="wrap">
 <div id="fabric" class="sec">
-<div class="card"><h2 id="f_title">🧵 إضافة قماش جديد</h2>
+<div class="card"><h2 id="f_title">🧵 إضافة قماش جديد 👑</h2>
 <div class="grid">
 <div><label>🏢 المورد</label><input id="f_supplier" placeholder="اسم المورد"></div>
 <div><label>🏷️ الكود</label><input id="f_code" placeholder="كود القماش"></div>
@@ -98,7 +118,7 @@ img.thumb{width:48px;height:48px;object-fit:cover;border-radius:12px;border:2px 
 <div><label>🧻 عدد الأتواب</label><input type="number" id="f_rolls" value="0"></div>
 </div>
 <label style="margin-top:10px">📝 ملاحظات</label><textarea id="f_note" rows="2" placeholder="اكتب أي ملاحظة..."></textarea>
-<button class="btn" id="f_btn" onclick="addFabric()">➕ حفظ القماش</button>
+<button class="btn gold" id="f_btn" onclick="addFabric()">👑 ➕ حفظ القماش</button>
 <button class="btn orange" id="f_cancel" onclick="cancelEdit()" style="display:none">إلغاء التعديل</button>
 <div class="filterBox"><input id="f_search" placeholder="🔍 بحث..." oninput="render()"><select id="f_filter" onchange="render()"><option value="">كل الأصناف ✨</option></select></div>
 </div>
@@ -167,7 +187,7 @@ img.thumb{width:48px;height:48px;object-fit:cover;border-radius:12px;border:2px 
 <div class="card"><h2>📋 جدول الورش</h2><div id="workTable"></div></div>
 </div>
 <div id="reports" class="sec" style="display:none">
-<div class="card"><h2>📊 لوحة التقارير</h2>
+<div class="card"><h2>📊 لوحة التقارير 👑</h2>
 <div class="stat"><div><b id="r_f">0</b><span>🧵 أصناف قماش</span></div><div><b id="r_y">0</b><span>🧶 أصناف غزل</span></div><div><b id="r_c">0</b><span>✂️ أوامر قص</span></div><div><b id="r_w">0</b><span>🏭 ورش</span></div></div>
 <label>اختر التقرير</label>
 <select id="repType" onchange="renderReports()"><option value="fabric">تقرير القماش بالتفصيل</option><option value="yarn">تقرير الغزل بالتفصيل</option><option value="cut">تقرير القص بالتفصيل</option><option value="workshop">تقرير الورش بالتفصيل</option></select>
@@ -176,6 +196,7 @@ img.thumb{width:48px;height:48px;object-fit:cover;border-radius:12px;border:2px 
 </div>
 <div class="card"><div id="reportBox"></div></div>
 </div>
+<div class="footer">صُنع بحب ❤️ لـ <b>JUNIOR</b> 👑 | أطفالنا يستحقون الأفضل ✨</div>
 </div>
 <script>
 const firebaseConfig = {
@@ -203,7 +224,7 @@ function save(){ dbRef.set(DB); }
 function fileToBase64(input,cb){let f=input.files[0]; if(!f){cb('');return;} let r=new FileReader(); r.onload=e=>cb(e.target.result); r.readAsDataURL(f);}
 function show(id,btn){document.querySelectorAll('.sec').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
 function finalBal(o,i,out){return (Number(o)||0)+(Number(i)||0)-(Number(out)||0);}
-function cancelEdit(){edit={type:null,idx:-1};document.getElementById('f_btn').innerText='➕ حفظ القماش';document.getElementById('f_title').innerText='🧵 إضافة قماش جديد';document.getElementById('f_cancel').style.display='none';document.getElementById('y_btn').innerText='➕ حفظ الغزل';document.getElementById('c_btn').innerText='➕ حفظ أمر القص';document.getElementById('w_btn').innerText='➕ حفظ الورشة';}
+function cancelEdit(){edit={type:null,idx:-1};document.getElementById('f_btn').innerText='👑 ➕ حفظ القماش';document.getElementById('f_title').innerText='🧵 إضافة قماش جديد 👑';document.getElementById('f_cancel').style.display='none';document.getElementById('y_btn').innerText='➕ حفظ الغزل';document.getElementById('c_btn').innerText='➕ حفظ أمر القص';document.getElementById('w_btn').innerText='➕ حفظ الورشة';}
 function addFabric(){fileToBase64(document.getElementById('f_img'),img=>{
   let obj={supplier:f_supplier.value,code:f_code.value,type:f_type.value,item:f_item.value,color:f_color.value,img: img || (edit.type=='fabric'? DB.fabric[edit.idx].img : ''),unit:f_unit.value,open:+f_open.value||0,in:+f_in.value||0,out:+f_out.value||0,rolls:+f_rolls.value||0,note:f_note.value};
   if(edit.type=='fabric'&&edit.idx>=0){DB.fabric[edit.idx]=obj;alert('تم التعديل ✅');} else {DB.fabric.push(obj);alert('تم حفظ القماش ✅');}
