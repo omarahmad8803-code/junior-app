@@ -124,6 +124,7 @@ function importBackup(inp){var f=inp.files[0];if(!f)return;var r=new FileReader(
 function printReport(){window.print()}
 function setToday(){var t=new Date().toISOString().slice(0,10);var d=document.getElementById("dailyDate");if(d&&!d.value)d.value=t;var c=document.getElementById("c_date");if(c&&!c.value)c.value=t;var m=document.getElementById("monthPick");if(m&&!m.value)m.value=t.slice(0,7)}
 window.addEventListener("load",function(){setToday();try{renderAll()}catch(e){}});
+  function render(){renderAll()}
 </script>
 </body>
 </html>
